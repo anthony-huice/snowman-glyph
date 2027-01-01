@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>snowman.ts — a snowman in code</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23000'/><circle cx='16' cy='22' r='7' fill='%23e2f1ff'/><circle cx='16' cy='12' r='4.8' fill='%23f1f8ff'/><rect x='11' y='5' width='10' height='2.2' rx='1' fill='%237dd3fc'/><rect x='13' y='2' width='6' height='4' rx='1' fill='%237dd3fc'/></svg>" />
+  <title>penguin.ts — a thumbs-up penguin in code</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23000'/><ellipse cx='14' cy='19' rx='7.5' ry='9' fill='%2333496b'/><ellipse cx='14' cy='21' rx='4.6' ry='6.2' fill='%23eef6ff'/><circle cx='14' cy='10' r='5.4' fill='%2333496b'/><circle cx='12' cy='9.5' r='1.1' fill='%23fff'/><circle cx='16' cy='9.5' r='1.1' fill='%23fff'/><polygon points='14,14 11.5,11.2 16.5,11.2' fill='%23fb923c'/><rect x='23' y='13' width='4.2' height='5.2' rx='1.8' fill='%235978a8'/><rect x='23.8' y='8.5' width='2.4' height='5.5' rx='1.2' fill='%237dd3fc'/></svg>" />
   <style>
     :root {
       color-scheme: dark;
@@ -18,7 +18,7 @@
       --text-muted: #4b5266;
       --accent: #7dd3fc;
       --accent-soft: rgba(125, 211, 252, 0.14);
-      --scarf: #ef5b6c;
+      --beak: #fb923c;
       --active-line: rgba(114, 154, 198, 0.14);
       --tok-comment: #58627a;
       --tok-keyword: #cf8ef4;
@@ -75,7 +75,7 @@
       flex: 1 1 86%;
     }
 
-    #snowman-canvas {
+    #penguin-canvas {
       width: 100%;
       height: 100%;
       object-fit: contain;
@@ -514,7 +514,7 @@
 </head>
 <body>
   <main class="stage" id="stage">
-    <section class="canvas-stage" aria-label="Escena generativa del muñeco de nieve">
+    <section class="canvas-stage" aria-label="Escena generativa del pingüino sacando el pulgar">
       <div class="hud-top" role="toolbar" aria-label="Controles de animación">
         <div class="hud-controls">
           <button id="btn-play" class="hud-btn" type="button" title="Pausar / Reanudar (Espacio)">pausar</button>
@@ -528,19 +528,19 @@
         </div>
       </div>
 
-      <canvas id="snowman-canvas" width="760" height="1032"></canvas>
+      <canvas id="penguin-canvas" width="760" height="1032"></canvas>
     </section>
 
     <section class="telemetry" aria-label="Estado y dedicatoria">
       <div class="dedication-bar" id="dedication-bar">
-        <span class="dedication-target" id="dedication-target">@snowman</span>
+        <span class="dedication-target" id="dedication-target">@penguin</span>
         <span class="dedication-note" id="dedication-note"></span>
         <span class="dedication-from" id="dedication-from"></span>
       </div>
       <div class="metrics-row">
         <span class="phase-label" id="phase-label">snowing</span>
-        <span class="metric">spheres<strong id="m-spheres">0/3</strong></span>
-        <span class="metric">details<strong id="m-details">0/12</strong></span>
+        <span class="metric">parts<strong id="m-parts">0/4</strong></span>
+        <span class="metric">details<strong id="m-details">0/10</strong></span>
         <span class="metric">flakes<strong id="m-flakes">0</strong></span>
       </div>
       <div class="metrics-row">
@@ -550,7 +550,7 @@
 
     <section class="code-panel" aria-label="Código fuente sincronizado">
       <div class="code-header">
-        <span>snowman.ts</span>
+        <span>penguin.ts</span>
         <span class="code-status">
           <span class="pulse-dot" id="fps-dot"></span>
           <span id="fps-text">running · 60 fps</span>
@@ -564,8 +564,8 @@
     <form class="dialog-inner" id="dedication-form" method="dialog">
       <div class="dialog-head">
         <div>
-          <h2 class="dialog-title" id="dialog-title">Dedicar este muñeco de nieve</h2>
-          <p class="dialog-sub">Personaliza la dedicatoria y genera un enlace listo para enviar a esa persona especial.</p>
+          <h2 class="dialog-title" id="dialog-title">Dedicar este pingüino</h2>
+          <p class="dialog-sub">Personaliza la dedicatoria y genera un enlace listo para enviar con buena vibra.</p>
         </div>
         <button class="dialog-close" id="btn-dialog-close" type="button" aria-label="Cerrar ventana">✕</button>
       </div>
@@ -577,7 +577,7 @@
 
       <div class="form-field">
         <label for="input-msg">Mensaje corto</label>
-        <input id="input-msg" name="msg" type="text" maxlength="120" placeholder="Ej. para quien abriga mis inviernos" />
+        <input id="input-msg" name="msg" type="text" maxlength="120" placeholder="Ej. todo va a salir increíble" />
       </div>
 
       <div class="form-field">
@@ -609,66 +609,58 @@
       'use strict';
 
       // ================================================================
-      // 1. SYNCHRONIZED SOURCE CODE PANEL (snowman.ts)
+      // 1. SYNCHRONIZED SOURCE CODE PANEL (penguin.ts)
       // ================================================================
       const SOURCE_LINES = [
-        '# a snowman shaped from a few seconds of snowfall, in code.',
-        '# snowfall() stacks three spheres, dress() wraps scarf & hat,',
-        '# then an aurora() lights up the winter sky.',
+        '# a thumbs-up penguin shaped from polar snowfall, in code.',
+        '# buildPenguin() sculpts tuxedo & belly, raiseThumbsUp() approves,',
+        '# then an aurora() lights up the antarctic sky.',
         '',
-        'const DURATION = 15.0, SPHERES = 3, DETAILS = 12',
-        'const AURORA = 6.5, PEAK = 8.0, DIM = 9.6, GONE = 11.4',
-        'const SLANT = -0.14, ACCENT = rgb(125, 211, 252)',
-        "const WORDS = ['snow', 'frost', 'scarf', 'hat', 'carrot', 'coal']",
+        'const DURATION = 15.0, PARTS = 4, DETAILS = 10',
+        'const THUMB_AT = 4.55, AURORA = 6.5, PEAK = 8.0, GONE = 11.4',
+        'const ACCENT = rgb(125, 211, 252), BEAK = rgb(251, 146, 60)',
+        "const WORDS = ['penguin', 'tuxedo', 'flipper', 'thumb', 'nice']",
         '',
         'function snowfall(g, t) {',
-        '  // icy flakes drift diagonally; each settles into a soft puff',
+        '  // polar flakes drift diagonally and settle into soft puffs',
         '  for (const flake of FLAKES) {',
         '    const r = (t - flake.t0) * SPEED',
         '    if (r <= 0) continue',
         '    for (let k = max(0, r - 9); k < min(r, flake.ground); k++)',
         '      chill(g, k, flake.col + sway(k), (k - r + 10) / 10)',
-        '    driftPuff(g, (r - flake.ground) / SPEED / 0.34, flake.ground, flake.col)',
+        '    driftPuff(g, (r - flake.ground) / SPEED / 0.36, flake.ground, flake.col)',
         '  }',
         '}',
         '',
-        'function driftPuff(g, a, r, c) {',
-        '  if (a <= 0 || a >= 1) return',
-        '  const dx = [-1, -0.45, 0.45, 1].map(v => v * 6 * a)',
-        '  const dy = [1.4, 2.8, 2.8, 1.4].map(v => 4 * a * (1 - a) * v)',
-        '  for (let i = 0; i < 4; i++) chill(g, r - dy[i], c + dx[i], 1 - a)',
+        'function buildPenguin(g, t) {',
+        '  // ice floe, webbed orange feet, tuxedo torso & rounded head',
+        '  drawIceFloe(g, smoothstep(0.25, 1.55, t))',
+        '  drawWebbedFeet(g, smootherstep(0.85, 1.90, t), BEAK)',
+        '  drawTuxedoBody(g, smootherstep(1.10, 2.45, t), lightDir(t))',
+        '  drawSnowBelly(g, smootherstep(1.55, 2.75, t))',
+        '  drawHead(g, smootherstep(1.95, 3.15, t), lightDir(t))',
         '}',
         '',
-        'function rollSpheres(g, t) {',
-        '  // three volumetric snowballs pack & rise from the snowbank',
-        '  const base = smoothstep(0.85, 2.05, t)',
-        '  const mid  = smootherstep(1.50, 2.75, t)',
-        '  const head = smootherstep(2.15, 3.35, t)',
-        '  drawSnowbank(g, smoothstep(0.25, 1.65, t))',
-        '  for (const ball of [BASE, TORSO, HEAD]) {',
-        '    splatSphere(g, ball, [base, mid, head][ball.id], lightDir(t))',
-        '  }',
+        'function paintFace(g, t, wink) {',
+        '  // white cheeks, rosy blush, sparkling eyes, tuft & golden beak',
+        '  drawCheeksAndBlush(g, smoothstep(3.05, 4.05, t))',
+        '  drawEyes(g, smoothstep(3.30, 4.20, t), wink)',
+        '  drawBeak(g, smootherstep(3.65, 4.55, t), BEAK)',
+        '  drawLeftFlipper(g, smootherstep(3.40, 4.45, t))',
         '}',
         '',
-        'function dress(g, t, wave) {',
-        '  // crimson scarf, twig arms, coal smile, carrot nose & top hat',
-        '  drawScarf(g, scarfReveal(t), t)',
-        '  drawTwigArms(g, armReveal(t), wave)',
-        '  drawCoalFeatures(g, coalReveal(t))',
-        '  drawCarrotNose(g, noseReveal(t), lightDir(t))',
-        '  drawTopHat(g, SLANT, hatReveal(t), lightDir(t))',
-        '}',
-        '',
-        'function moonlight(t) {',
-        '  // northern lights wake: snow shimmers & twig arms wave',
-        '  const rise = smootherstep(AURORA, PEAK, t)',
-        '  const fall = 1 - smootherstep(DIM, GONE, t)',
-        '  return rise * fall',
+        'function raiseThumbsUp(g, t, bounce) {',
+        '  // right flipper swings up, 4 fingers curl, thumb locks high!',
+        '  const pop = easeOutBack(clamp((t - THUMB_AT) / 1.35, 0, 1))',
+        '  drawRaisedFlipper(g, pop, bounce)',
+        '  drawCurledFingers(g, smoothstep(4.95, 5.65, t), bounce)',
+        '  drawThumb(g, easeOutBack(clamp((t - 5.15) / 0.95, 0, 1)), bounce)',
+        '  drawApprovalSparkles(g, smoothstep(5.65, 6.25, t), t)',
         '}',
         '',
         'function aurora(g, glow) {',
         '  if (glow <= 0.005) return',
-        '  // undulating spectral ribbons painted across the night sky',
+        '  // southern lights dance across the polar sky behind the penguin',
         '  for (const cell of emptySky(g)) {',
         '    const band = ribbonWave(cell.x, cell.y, t)',
         '    if (band > 0) paintGlyph(g, cell, polarPalette(band), glow)',
@@ -676,7 +668,7 @@
         '}',
         '',
         'function driftFlakes(g, t) {',
-        '  // luminous snow crystals float gently across the dark',
+        '  // luminous ice crystals float gently across the dark',
         '  for (const f of FLOATING) {',
         '    if (t < f.birth) continue',
         '    drawFloatingFlake(g, f.pos(t), ACCENT)',
@@ -695,7 +687,7 @@
           return `<span class="tok-comment">${escapeHtml(line)}</span>`;
         }
         let out = '';
-        const tokenRe = /('[^']*'|\b(?:const|let|for|of|if|return|continue|function)\b|\b(?:DURATION|SPHERES|DETAILS|AURORA|PEAK|DIM|GONE|SLANT|ACCENT|WORDS|FLAKES|SPEED|BASE|TORSO|HEAD|FLOATING)\b|\b\d+(?:\.\d+)?\b|\b[a-zA-Z_]\w*(?=\s*\()|[{}()[\].,=<>+\-*/:!]+)/g;
+        const tokenRe = /('[^']*'|\b(?:const|let|for|of|if|return|continue|function)\b|\b(?:DURATION|PARTS|DETAILS|THUMB_AT|AURORA|PEAK|GONE|ACCENT|BEAK|WORDS|FLAKES|SPEED|FLOATING)\b|\b\d+(?:\.\d+)?\b|\b[a-zA-Z_]\w*(?=\s*\()|[{}()[\].,=<>+\-*/:!]+)/g;
         let last = 0;
         let m;
         while ((m = tokenRe.exec(line)) !== null) {
@@ -745,6 +737,7 @@
       // 2. MATH & DETERMINISTIC RNG HELPERS
       // ================================================================
       const DURATION = 15.0;
+      const THUMB_START = 4.55;
       const AURORA_START = 6.5;
       const AURORA_PEAK = 8.0;
       const AURORA_DIM = 9.6;
@@ -760,6 +753,12 @@
         const t = clamp((x - e0) / (e1 - e0), 0, 1);
         return t * t * t * (t * (t * 6 - 15) + 10);
       }
+      function easeOutBack(x) {
+        const t = clamp(x, 0, 1);
+        const c1 = 1.55;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+      }
       function hash(n) {
         const x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
         return x - Math.floor(x);
@@ -768,7 +767,7 @@
       // ================================================================
       // 3. GLYPH GRID & CANVAS ENGINE
       // ================================================================
-      const canvas = document.getElementById('snowman-canvas');
+      const canvas = document.getElementById('penguin-canvas');
       const ctx = canvas.getContext('2d', { alpha: false });
       const W = canvas.width;   // 760
       const H = canvas.height;  // 1032
@@ -813,7 +812,7 @@
         if (ci < 0 || ci >= COLS || ri < 0 || ri >= ROWS) return;
         if (alpha <= 0.015) return;
         const idx = ri * COLS + ci;
-        if (gridChar[idx] !== 0) return; // only paint empty sky behind snowman
+        if (gridChar[idx] !== 0) return;
         gridZ[idx] = -500;
         gridChar[idx] = chCode;
         gridR[idx] = cr;
@@ -826,15 +825,14 @@
         return word.charCodeAt(((idx % word.length) + word.length) % word.length);
       }
 
-      // 3D world-to-grid projection (center of snowman stage)
-      // World coordinates: x in [-2.6, 2.6], y in [-3.4, 3.4] (+y is up), z (+z toward viewer)
-      const SCALE_X = 17.2;
+      // World-to-grid projection (shifted slightly left so penguin + right thumbs-up are balanced)
+      const SCALE_X = 16.8;
       const SCALE_Y = 16.0;
-      const ORIGIN_C = COLS * 0.5;
-      const ORIGIN_R = ROWS * 0.60;
+      const ORIGIN_C = COLS * 0.455;
+      const ORIGIN_R = ROWS * 0.59;
 
       function project(wx, wy, wz) {
-        const persp = 1 / (1 - wz * 0.075);
+        const persp = 1 / (1 - wz * 0.072);
         return {
           c: ORIGIN_C + wx * SCALE_X * persp,
           r: ORIGIN_R - wy * SCALE_Y * persp,
@@ -885,13 +883,13 @@
       }
 
       // ================================================================
-      // 5. 3D SCENE PRIMITIVES (SNOWBANK, SPHERES, SCARF, ARMS, COAL, CARROT, HAT)
+      // 5. 3D PENGUIN PRIMITIVES
       // ================================================================
       function getLightDir(t, auroraAmt) {
-        const angle = -0.55 + Math.sin(t * 0.45) * 0.25 + auroraAmt * 0.35;
-        const lx = Math.sin(angle) * 0.72;
-        const ly = 0.52 + auroraAmt * 0.18;
-        const lz = 0.68;
+        const angle = -0.50 + Math.sin(t * 0.45) * 0.22 + auroraAmt * 0.30;
+        const lx = Math.sin(angle) * 0.68;
+        const ly = 0.56 + auroraAmt * 0.16;
+        const lz = 0.72;
         const len = Math.hypot(lx, ly, lz);
         return [lx / len, ly / len, lz / len];
       }
@@ -899,7 +897,7 @@
       function drawSnowfall(t) {
         const stormFade = 1 - smoothstep(1.8, 3.6, t);
         if (stormFade <= 0.01) return;
-        const trailGlyphs = 'snowfrost*·.';
+        const trailGlyphs = 'icepolar*·.';
         for (let i = 0; i < FALL_DROPS.length; i++) {
           const d = FALL_DROPS[i];
           const dt = t - d.t0;
@@ -913,7 +911,6 @@
             const alpha = clamp(frac * 0.92 * stormFade, 0, 1);
             setCell(c, k, 2.2, ch, 168, 224, 255, alpha);
           }
-          // soft snow puff on landing
           const a = (headR - d.ground) / d.speed / 0.36;
           if (a > 0 && a < 1) {
             const dxs = [-1, -0.45, 0.45, 1];
@@ -927,395 +924,687 @@
         }
       }
 
-      function drawSnowbank(reveal, light, auroraAmt) {
+      // Sculpted icy snow floe under the penguin
+      function drawIceFloe(reveal, light, auroraAmt) {
         if (reveal <= 0.01) return;
-        const word = 'snowdriftfrost';
-        const baseY = -2.25;
-        const stepsX = 76;
-        const stepsZ = 22;
+        const word = 'icefloesnow';
+        const baseY = -2.26;
+        const stepsX = 80;
+        const stepsZ = 24;
         for (let ix = 0; ix <= stepsX; ix++) {
-          const u = (ix / stepsX) * 2 - 1; // -1..1
-          const wx = u * 2.45;
+          const u = (ix / stepsX) * 2 - 1;
+          const wx = u * 2.55 + 0.22;
           for (let iz = 0; iz <= stepsZ; iz++) {
-            const v = (iz / stepsZ) * 2 - 1; // -1..1
+            const v = (iz / stepsZ) * 2 - 1;
             const wz = v * 1.15;
-            const distSq = (u * u) * 0.95 + (v * v) * 0.85;
+            const distSq = (u * u) * 0.94 + (v * v) * 0.86;
             if (distSq > 1.0) continue;
-            const dome = Math.cos(Math.sqrt(distSq) * Math.PI * 0.5);
-            const wy = baseY + dome * 0.46 * reveal;
-            const nx = u * 0.32;
-            const ny = 0.92;
-            const nz = v * 0.25;
+            const dist = Math.sqrt(distSq);
+            const plateau = smoothstep(1.0, 0.62, dist);
+            const wy = baseY + plateau * 0.38 * reveal;
+            const nx = u * 0.28;
+            const ny = 0.93;
+            const nz = v * 0.24;
             const ndl = clamp(nx * light[0] + ny * light[1] + nz * light[2], 0, 1);
-            const edgeFade = smoothstep(1.0, 0.45, Math.sqrt(distSq));
+            const isRim = dist > 0.80 && v > 0.05;
+            const edgeFade = smoothstep(1.0, 0.50, dist);
             const p = project(wx, wy, wz);
-            const r = Math.round(lerp(56, 224, ndl) + auroraAmt * 10);
-            const g = Math.round(lerp(82, 240, ndl) + auroraAmt * 22);
-            const b = Math.round(lerp(122, 252, ndl) + auroraAmt * 14);
-            setCell(p.c, p.r, p.z - 0.1, wordChar(word, ix + iz * 3), r, g, b, edgeFade * reveal * 0.88);
+            let cr, cg, cb;
+            if (isRim) {
+              cr = Math.round(74 + auroraAmt * 20);
+              cg = Math.round(176 + auroraAmt * 34);
+              cb = Math.round(238 + auroraAmt * 12);
+            } else {
+              cr = Math.round(lerp(66, 224, ndl) + auroraAmt * 12);
+              cg = Math.round(lerp(106, 242, ndl) + auroraAmt * 24);
+              cb = Math.round(lerp(156, 255, ndl) + auroraAmt * 16);
+            }
+            setCell(p.c, p.r, p.z - 0.12, wordChar(word, ix + iz * 3), cr, cg, cb, edgeFade * reveal * 0.90);
           }
         }
       }
 
-      function drawSnowSphere(cx, cy, cz, rx, ry, rz, reveal, light, auroraAmt, word, swayX) {
+      // Reusable 3D shaded ellipsoid helper (for body parts, fingers, thumb, feet)
+      function drawEllipsoid(cx, cy, cz, rx, ry, rz, opts) {
+        const {
+          reveal = 1,
+          light,
+          auroraAmt = 0,
+          word = 'penguin',
+          palette = 'tuxedo',
+          tilt = 0,
+          zBias = 0,
+          taperTop = 0, // >0 makes pear-shape (narrower at top, wider at bottom)
+          bellyMask = false,
+          headCheeks = false
+        } = opts;
         if (reveal <= 0.01) return;
-        const scale = 0.15 + 0.85 * reveal;
-        const yOff = (1 - reveal) * -0.45;
-        const sx = rx * scale;
-        const sy = ry * scale;
-        const sz = rz * scale;
-        const centerX = cx + swayX;
-        const centerY = cy + yOff;
 
-        const centerP = project(centerX, centerY, cz);
-        const radC = Math.ceil(sx * SCALE_X * 1.16) + 2;
-        const radR = Math.ceil(sy * SCALE_Y * 1.16) + 2;
+        const cosT = Math.cos(tilt);
+        const sinT = Math.sin(tilt);
+        const centerP = project(cx, cy, cz);
+        const maxR = Math.max(rx, ry) * (1 + Math.abs(taperTop) * 0.25);
+        const radC = Math.ceil(maxR * SCALE_X * 1.24) + 3;
+        const radR = Math.ceil(maxR * SCALE_Y * 1.24) + 3;
         const cMin = Math.max(0, Math.floor(centerP.c - radC));
         const cMax = Math.min(COLS - 1, Math.ceil(centerP.c + radC));
         const rMin = Math.max(0, Math.floor(centerP.r - radR));
         const rMax = Math.min(ROWS - 1, Math.ceil(centerP.r + radR));
 
         for (let ri = rMin; ri <= rMax; ri++) {
-          const uy = (centerP.r - ri) / (sy * SCALE_Y * 1.05);
-          const uy2 = uy * uy;
-          if (uy2 >= 1.0) continue;
           for (let ci = cMin; ci <= cMax; ci++) {
-            const ux = (ci - centerP.c) / (sx * SCALE_X * 1.05);
+            const dx = (ci - centerP.c) / (SCALE_X * 1.04);
+            const dy = (centerP.r - ri) / (SCALE_Y * 1.04);
+            // Rotate into local ellipsoid frame
+            const lx = dx * cosT + dy * sinT;
+            const ly = -dx * sinT + dy * cosT;
+            const uy = ly / ry;
+            const uy2 = uy * uy;
+            if (uy2 >= 1.0) continue;
+
+            // Optional pear-taper along y
+            const widthFactor = clamp(1 - uy * taperTop, 0.55, 1.35);
+            const ux = lx / (rx * widthFactor);
             const r2 = ux * ux + uy2;
             if (r2 >= 1.0) continue;
 
             const uz = Math.sqrt(1.0 - r2);
-            // Smooth ellipsoid surface normal
-            const nx = ux / sx;
-            const ny = uy / sy;
-            const nz = uz / sz;
-            const nLen = Math.hypot(nx, ny, nz) || 1;
-            const nnx = nx / nLen;
-            const nny = ny / nLen;
-            const nnz = nz / nLen;
+            const nx0 = ux / (rx * widthFactor);
+            const ny0 = uy / ry;
+            const nz0 = uz / rz;
+            const nLen = Math.hypot(nx0, ny0, nz0) || 1;
+            const nnx = (nx0 * cosT - ny0 * sinT) / nLen;
+            const nny = (nx0 * sinT + ny0 * cosT) / nLen;
+            const nnz = nz0 / nLen;
 
-            const wz = cz + uz * sz;
+            const wz = cz + uz * rz + zBias;
             const ndl = clamp(nnx * light[0] + nny * light[1] + nnz * light[2], 0, 1);
-            const rim = Math.pow(1 - clamp(nnz, 0, 1), 2.0);
-            const ao = 0.65 + 0.35 * clamp((nny + 1) * 0.55, 0, 1);
-            const shade = clamp((0.24 + 0.76 * ndl) * ao, 0, 1);
+            const rim = Math.pow(1 - clamp(nnz, 0, 1), 1.85);
+            const ao = 0.68 + 0.32 * clamp((nny + 1) * 0.55, 0, 1);
+            const shade = clamp((0.26 + 0.74 * ndl) * ao, 0, 1);
 
-            let cr = lerp(64, 246, shade) + rim * (24 + auroraAmt * 28);
-            let cg = lerp(92, 250, shade) + rim * (68 + auroraAmt * 78);
-            let cb = lerp(138, 255, shade) + rim * (96 + auroraAmt * 56);
+            let activePalette = palette;
+            let activeWord = word;
 
-            // Specular frost sparkle
-            const spec = Math.pow(clamp(nnx * 0.25 + nny * 0.55 + nnz * 0.8, 0, 1), 14);
-            cr += spec * 48;
-            cg += spec * 48;
-            cb += spec * 48;
+            // Optional front white belly on tuxedo body
+            if (bellyMask && uz > 0.16) {
+              const bScaleX = 0.72 - clamp(uy, -1, 1) * 0.14;
+              const bux = ux / bScaleX;
+              const buy = (uy + 0.08) / 0.86;
+              const br2 = bux * bux + buy * buy;
+              if (br2 < 1.0) {
+                activePalette = 'belly';
+                activeWord = 'snowdownbelly';
+              }
+            }
 
-            const edgeAlpha = smoothstep(1.0, 0.86, r2);
-            const ch = wordChar(word, ri * 3 + ci);
+            // Optional iconic white face cheeks / heart mask on head
+            if (headCheeks && uz > 0.20 && uy < 0.48) {
+              const cL = Math.hypot((ux + 0.34) / 0.48, (uy - 0.04) / 0.50);
+              const cR = Math.hypot((ux - 0.34) / 0.48, (uy - 0.04) / 0.50);
+              const chin = Math.hypot(ux / 0.62, (uy + 0.28) / 0.48);
+              if (cL < 1.0 || cR < 1.0 || chin < 1.0) {
+                activePalette = 'belly';
+                activeWord = 'cheeksoft';
+              }
+            }
+
+            let cr, cg, cb;
+            if (activePalette === 'tuxedo') {
+              // Glossy dark slate-navy plumage with crisp icy-cyan silhouette rim
+              cr = lerp(46, 114, shade) + rim * (52 + auroraAmt * 24);
+              cg = lerp(64, 146, shade) + rim * (112 + auroraAmt * 56);
+              cb = lerp(100, 194, shade) + rim * (156 + auroraAmt * 42);
+              const sheen = Math.pow(clamp(nnx * 0.2 + nny * 0.55 + nnz * 0.8, 0, 1), 9);
+              cr += sheen * 36;
+              cg += sheen * 48;
+              cb += sheen * 66;
+            } else if (activePalette === 'thumb') {
+              // Heroic bright icy-slate flipper hand/thumb so 👍 pops unmistakably
+              cr = lerp(70, 162, shade) + rim * (78 + auroraAmt * 26);
+              cg = lerp(104, 206, shade) + rim * (132 + auroraAmt * 50);
+              cb = lerp(152, 246, shade) + rim * (162 + auroraAmt * 28);
+              const spec = Math.pow(clamp(nnx * 0.15 + nny * 0.62 + nnz * 0.78, 0, 1), 8);
+              cr += spec * 58;
+              cg += spec * 72;
+              cb += spec * 86;
+            } else if (activePalette === 'knuckle') {
+              // Crisp stacked curled fingers with strong top-to-bottom 3D ridge contrast
+              const ridge = clamp(nny * 0.55 + 0.5, 0, 1);
+              cr = lerp(44, 152, shade * (0.45 + 0.55 * ridge)) + rim * 52;
+              cg = lerp(66, 196, shade * (0.45 + 0.55 * ridge)) + rim * 108;
+              cb = lerp(106, 242, shade * (0.45 + 0.55 * ridge)) + rim * 144;
+            } else if (activePalette === 'belly') {
+              // Bright pearl-white snowy belly/cheeks
+              cr = lerp(164, 252, shade) + rim * (14 + auroraAmt * 18);
+              cg = lerp(186, 254, shade) + rim * (30 + auroraAmt * 40);
+              cb = lerp(214, 255, shade) + rim * (44 + auroraAmt * 26);
+            } else if (activePalette === 'orange') {
+              // Vibrant tangerine-gold beak & webbed feet
+              cr = lerp(204, 255, shade) + rim * 22;
+              cg = lerp(102, 184, shade) + rim * 26;
+              cb = lerp(18, 56, shade);
+              const spec = Math.pow(clamp(nnx * 0.2 + nny * 0.65 + nnz * 0.75, 0, 1), 10);
+              cr += spec * 36;
+              cg += spec * 34;
+              cb += spec * 20;
+            } else if (activePalette === 'blush') {
+              cr = lerp(225, 255, shade);
+              cg = lerp(112, 156, shade);
+              cb = lerp(142, 184, shade);
+            } else if (activePalette === 'scarf') {
+              cr = lerp(145, 248, shade);
+              cg = lerp(38, 88, shade);
+              cb = lerp(56, 108, shade);
+            }
+
+            const edgeAlpha = smoothstep(1.0, 0.85, r2);
+            const ch = wordChar(activeWord, ri * 3 + ci);
             setCell(ci, ri, wz, ch, Math.round(cr), Math.round(cg), Math.round(cb), reveal * edgeAlpha);
           }
         }
       }
 
-      function drawScarf(neckY, reveal, t, swayX, light) {
+      // Draw a 3D tapered rounded capsule between two world points (great for flippers, wrist, thumb!)
+      function drawCapsule3D(x0, y0, z0, x1, y1, z1, r0, r1, opts) {
+        const {
+          reveal = 1,
+          light,
+          auroraAmt = 0,
+          word = 'flipper',
+          palette = 'tuxedo',
+          steps = 22,
+          zBias = 0
+        } = opts;
         if (reveal <= 0.01) return;
-        const word = 'scarfwarmwool';
-        // 1. Neck wrap ring
-        const ringSteps = 44;
-        const thickSteps = 12;
-        const R = 0.56;
-        const maxAngle = lerp(-Math.PI * 0.52, Math.PI * 0.52, reveal);
+        const maxSteps = Math.max(2, Math.floor(steps * reveal));
+        for (let i = 0; i <= maxSteps; i++) {
+          const u = i / steps;
+          const wx = lerp(x0, x1, u);
+          const wy = lerp(y0, y1, u);
+          const wz = lerp(z0, z1, u);
+          const rad = lerp(r0, r1, u);
+          drawEllipsoid(wx, wy, wz, rad, rad, rad * 0.85, {
+            reveal: Math.min(1, reveal * 1.15),
+            light,
+            auroraAmt,
+            word,
+            palette,
+            zBias
+          });
+        }
+      }
+
+      function drawWebbedFeet(reveal, swayX, light, auroraAmt) {
+        if (reveal <= 0.01) return;
+        const scale = 0.25 + 0.75 * reveal;
+        const footY = -1.78;
+        const sides = [-1, 1];
+        for (const side of sides) {
+          const fx = swayX * 0.10 + side * 0.50;
+          drawEllipsoid(fx, footY, 0.42, 0.35 * scale, 0.145 * scale, 0.26 * scale, {
+            reveal,
+            light,
+            auroraAmt,
+            word: 'waddle',
+            palette: 'orange',
+            tilt: side * -0.18,
+            zBias: 0.14
+          });
+          for (let toe = -1; toe <= 1; toe++) {
+            const tx = fx + side * 0.14 + toe * 0.12 * scale;
+            const ty = footY - 0.03 + Math.abs(toe) * 0.02;
+            drawEllipsoid(tx, ty, 0.58, 0.105 * scale, 0.085 * scale, 0.12 * scale, {
+              reveal,
+              light,
+              auroraAmt,
+              word: 'toe',
+              palette: 'orange',
+              zBias: 0.18
+            });
+          }
+        }
+      }
+
+      function drawPenguinBodyAndHead(bodyRev, bellyRev, headRev, swayX, bobY, light, auroraAmt) {
+        if (bodyRev > 0.01) {
+          const sc = 0.20 + 0.80 * bodyRev;
+          const yOff = (1 - bodyRev) * -0.45;
+          drawEllipsoid(
+            swayX * 0.26,
+            -0.55 + yOff + bobY * 0.5,
+            0.0,
+            1.02 * sc,
+            1.22 * sc,
+            0.88 * sc,
+            {
+              reveal: bodyRev,
+              light,
+              auroraAmt,
+              word: 'penguintuxedo',
+              palette: 'tuxedo',
+              taperTop: 0.24,
+              bellyMask: bellyRev > 0.25
+            }
+          );
+        }
+
+        if (headRev > 0.01) {
+          const sc = 0.22 + 0.78 * headRev;
+          const yOff = (1 - headRev) * -0.35;
+          drawEllipsoid(
+            swayX * 0.85,
+            0.92 + yOff + bobY,
+            0.06,
+            0.67 * sc,
+            0.61 * sc,
+            0.58 * sc,
+            {
+              reveal: headRev,
+              light,
+              auroraAmt,
+              word: 'penguincrown',
+              palette: 'tuxedo',
+              headCheeks: headRev > 0.55,
+              zBias: 0.06
+            }
+          );
+        }
+      }
+
+      function drawHeadTuft(headY, reveal, swayX, light, auroraAmt) {
+        if (reveal <= 0.01) return;
+        const word = 'tuft';
+        // Three snug crown feathers seated right onto the top of the head
+        const feathers = [
+          { dx: -0.05, dy: 0.50, ex: -0.15, ey: 0.74 },
+          { dx:  0.02, dy: 0.52, ex:  0.04, ey: 0.79 },
+          { dx:  0.09, dy: 0.50, ex:  0.20, ey: 0.72 }
+        ];
+        for (let f = 0; f < feathers.length; f++) {
+          const ft = feathers[f];
+          drawCapsule3D(
+            swayX * 0.9 + ft.dx, headY + ft.dy, 0.12,
+            swayX * 0.95 + ft.ex, headY + ft.ey, 0.16,
+            0.075, 0.040,
+            {
+              reveal,
+              light,
+              auroraAmt,
+              word,
+              palette: 'thumb',
+              steps: 10,
+              zBias: 0.10
+            }
+          );
+        }
+      }
+
+      function drawEye(wx, wy, wz, reveal, winkAmt) {
+        if (reveal <= 0.01) return;
+        const p = project(wx, wy, wz);
+        if (winkAmt > 0.35) {
+          // Crisp cheerful curved wink '^' clearly visible on bright white cheek
+          const pts = [
+            [-2, 1], [-1, 0], [0, -1], [1, 0], [2, 1]
+          ];
+          for (let i = 0; i < pts.length; i++) {
+            setCell(p.c + pts[i][0], p.r + pts[i][1], p.z + 0.55, 94, 30, 56, 98, reveal);
+            setCell(p.c + pts[i][0], p.r + pts[i][1] + 1, p.z + 0.54, 126, 62, 108, 162, reveal * 0.85);
+          }
+          return;
+        }
+        // Expressive glossy dark-indigo eye with bright catchlight glint
+        for (let dr = -2; dr <= 2; dr++) {
+          for (let dc = -2; dc <= 2; dc++) {
+            const d = Math.hypot(dc * 0.95, dr * 0.92);
+            if (d > 2.05) continue;
+            const isGlint = (dc === -1 && dr === -1) || (dc === 0 && dr === -1);
+            const isRim = d > 1.35;
+            const isSubGlint = (dc === 1 && dr === 1);
+            let ch = 64; // '@' dense pupil
+            let cr = 18, cg = 28, cb = 52;
+            if (isGlint) {
+              ch = 42; // '*'
+              cr = 250; cg = 253; cb = 255;
+            } else if (isSubGlint) {
+              ch = 111; // 'o'
+              cr = 155; cg = 216; cb = 255;
+            } else if (isRim) {
+              ch = 35; // '#'
+              cr = 34; cg = 52; cb = 86;
+            }
+            setCell(p.c + dc, p.r + dr, p.z + 0.55, ch, cr, cg, cb, reveal);
+          }
+        }
+      }
+
+      function drawFace(headY, cheeksRev, eyesRev, beakRev, winkAmt, swayX, light, auroraAmt) {
+        // Soft rosy blush spots under each eye
+        if (cheeksRev > 0.01) {
+          drawEllipsoid(swayX * 0.88 - 0.37, headY - 0.14, 0.54, 0.125, 0.072, 0.08, {
+            reveal: cheeksRev * 0.88,
+            light,
+            auroraAmt,
+            word: 'rosy',
+            palette: 'blush',
+            zBias: 0.24
+          });
+          drawEllipsoid(swayX * 0.88 + 0.37, headY - 0.14, 0.54, 0.125, 0.072, 0.08, {
+            reveal: cheeksRev * 0.88,
+            light,
+            auroraAmt,
+            word: 'rosy',
+            palette: 'blush',
+            zBias: 0.24
+          });
+        }
+
+        // Sparkling eyes (right eye winks playfully on thumbs-up!)
+        if (eyesRev > 0.01) {
+          drawEye(swayX * 0.88 - 0.23, headY + 0.09, 0.58, eyesRev, 0);
+          drawEye(swayX * 0.88 + 0.23, headY + 0.09, 0.58, eyesRev, winkAmt);
+        }
+
+        // 3D Sculpted Orange Penguin Beak (vibrant diamond/triangle pointing forward & slightly down)
+        if (beakRev > 0.01) {
+          const word = 'beakgold';
+          const lenSteps = 22;
+          const radSteps = 20;
+          const maxLen = 0.46 * beakRev;
+          for (let il = 0; il <= lenSteps; il++) {
+            const u = il / lenSteps;
+            const halfW = (1 - u * 0.88) * 0.235;
+            const halfH = (1 - u * 0.86) * 0.155;
+            const cx = swayX * 0.90;
+            const cy = headY - 0.08 - u * 0.12;
+            const cz = 0.56 + u * maxLen;
+            for (let ir = 0; ir <= radSteps; ir++) {
+              const ang = (ir / radSteps) * Math.PI * 2;
+              const cosA = Math.cos(ang);
+              const sinA = Math.sin(ang);
+              const wx = cx + cosA * halfW;
+              const wy = cy + sinA * halfH;
+              const wz = cz + Math.max(0, cosA * 0.03);
+              const isLower = sinA < -0.15;
+              const ndl = clamp(cosA * 0.4 * light[0] + sinA * 0.7 * light[1] + 0.75 * light[2], 0, 1);
+              const shade = 0.52 + 0.48 * ndl;
+              const cr = Math.round(lerp(isLower ? 204 : 238, 255, shade));
+              const cg = Math.round(lerp(isLower ? 86 : 126, isLower ? 156 : 206, shade));
+              const cb = Math.round(lerp(14, 58, shade));
+              const p = project(wx, wy, wz);
+              setCell(p.c, p.r, p.z + 0.44, wordChar(word, il + ir), cr, cg, cb, beakRev);
+            }
+          }
+        }
+      }
+
+      // Cozy miniature scarf collar (separates head & belly; tail hangs left so right stays open!)
+      function drawMiniScarf(neckY, reveal, swayX, t, light) {
+        if (reveal <= 0.01) return;
+        const word = 'cozyscarf';
+        const ringSteps = 40;
+        const thickSteps = 9;
+        const R = 0.65;
+        const maxAngle = lerp(-Math.PI * 0.46, Math.PI * 0.46, reveal);
         for (let i = 0; i <= ringSteps; i++) {
-          const frac = i / ringSteps;
-          const phi = lerp(-Math.PI * 0.52, maxAngle, frac);
+          const phi = lerp(-Math.PI * 0.46, maxAngle, i / ringSteps);
           const sinP = Math.sin(phi);
           const cosP = Math.cos(phi);
           for (let j = 0; j <= thickSteps; j++) {
-            const v = (j / thickSteps) * 2 - 1; // -1..1
-            const wy = neckY + v * 0.145 - Math.cos(phi) * 0.05;
-            const rOut = R + Math.cos(v * Math.PI * 0.5) * 0.095;
-            const wx = swayX * 0.72 + sinP * rOut;
+            const v = (j / thickSteps) * 2 - 1;
+            const wy = neckY + v * 0.105 - Math.cos(phi) * 0.06;
+            const rOut = R + Math.cos(v * Math.PI * 0.5) * 0.08;
+            const wx = swayX * 0.68 + sinP * rOut;
             const wz = cosP * rOut;
-
-            const stripe = ((i + j) % 9 === 0);
+            const stripe = ((i + j) % 8 === 0);
             const ndl = clamp(sinP * light[0] + v * 0.35 * light[1] + cosP * light[2], 0, 1);
-            const shade = 0.35 + 0.65 * ndl;
-            let cr, cg, cb;
-            if (stripe) {
-              cr = Math.round(lerp(150, 250, shade));
-              cg = Math.round(lerp(130, 232, shade));
-              cb = Math.round(lerp(110, 200, shade));
-            } else {
-              cr = Math.round(lerp(115, 239, shade));
-              cg = Math.round(lerp(24, 78, shade));
-              cb = Math.round(lerp(42, 98, shade));
-            }
-            const p = project(wx, wy, wz + 0.06);
+            const shade = 0.42 + 0.58 * ndl;
+            const cr = stripe ? Math.round(lerp(165, 250, shade)) : Math.round(lerp(130, 242, shade));
+            const cg = stripe ? Math.round(lerp(155, 238, shade)) : Math.round(lerp(32, 84, shade));
+            const cb = stripe ? Math.round(lerp(135, 212, shade)) : Math.round(lerp(50, 106, shade));
+            const p = project(wx, wy, wz + 0.18);
             setCell(p.c, p.r, p.z, wordChar(word, i + j), cr, cg, cb, reveal);
           }
         }
-
-        // 2. Draped fluttering scarf tail on right side
-        const tailReveal = smoothstep(0.35, 1.0, reveal);
-        if (tailReveal > 0.01) {
-          const lenSteps = 28;
-          const widSteps = 9;
-          for (let il = 0; il <= lenSteps; il++) {
-            const u = il / lenSteps;
-            if (u > tailReveal) break;
-            const flutter = Math.sin(t * 2.6 - u * 4.2) * 0.065 * u;
-            const cx = swayX * 0.65 + 0.36 + u * 0.30 + flutter;
-            const cy = neckY - 0.05 - u * 0.92;
-            const cz = 0.54 + (1 - u) * 0.22 + Math.sin(u * Math.PI) * 0.14;
-            const halfW = 0.105 + u * 0.045;
-            const isFringe = u > 0.91;
-            for (let iw = 0; iw <= widSteps; iw++) {
-              if (isFringe && iw % 2 === 1) continue;
-              const wFrac = (iw / widSteps) * 2 - 1;
-              const wx = cx + wFrac * halfW;
-              const wy = cy;
-              const wz = cz + (1 - Math.abs(wFrac)) * 0.04;
-              const stripe = (!isFringe && il % 7 === 0);
-              const shade = 0.58 + 0.42 * (1 - Math.abs(wFrac) * 0.45);
-              let cr, cg, cb;
-              if (isFringe || stripe) {
-                cr = Math.round(248 * shade);
-                cg = Math.round(226 * shade);
-                cb = Math.round(188 * shade);
-              } else {
-                cr = Math.round(232 * shade);
-                cg = Math.round(68 * shade);
-                cb = Math.round(88 * shade);
-              }
-              const p = project(wx, wy, wz);
-              setCell(p.c, p.r, p.z, isFringe ? 124 : wordChar(word, il + iw), cr, cg, cb, tailReveal);
+        const tailRev = smoothstep(0.35, 1.0, reveal);
+        if (tailRev > 0.01) {
+          for (let il = 0; il <= 20; il++) {
+            const u = il / 20;
+            if (u > tailRev) break;
+            const flutter = Math.sin(t * 2.5 - u * 4.0) * 0.055 * u;
+            const cx = swayX * 0.60 - 0.34 - u * 0.24 + flutter;
+            const cy = neckY - 0.06 - u * 0.62;
+            const cz = 0.66 + (1 - u) * 0.14;
+            for (let iw = 0; iw <= 6; iw++) {
+              const wf = (iw / 6) * 2 - 1;
+              const stripe = il % 6 === 0;
+              const shade = 0.64 + 0.36 * (1 - Math.abs(wf) * 0.4);
+              const cr = Math.round((stripe ? 248 : 238) * shade);
+              const cg = Math.round((stripe ? 232 : 74) * shade);
+              const cb = Math.round((stripe ? 196 : 94) * shade);
+              const p = project(cx + wf * 0.085, cy, cz);
+              setCell(p.c, p.r, p.z + 0.12, wordChar(word, il + iw), cr, cg, cb, tailRev);
             }
           }
         }
       }
 
-      function drawTwigBranch(x0, y0, z0, x1, y1, z1, thickness, reveal, word) {
+      // Left flipper resting smoothly alongside the penguin's body
+      function drawLeftFlipper(reveal, swayX, bobY, light, auroraAmt) {
         if (reveal <= 0.01) return;
-        const steps = 26;
-        for (let i = 0; i <= steps; i++) {
-          const u = i / steps;
-          if (u > reveal) break;
-          const bend = Math.sin(u * Math.PI) * 0.06;
-          const wx = lerp(x0, x1, u);
-          const wy = lerp(y0, y1, u) + bend;
-          const wz = lerp(z0, z1, u);
-          const p = project(wx, wy, wz);
-          const shade = 0.55 + 0.45 * (1 - u * 0.35);
-          const cr = Math.round(168 * shade);
-          const cg = Math.round(118 * shade);
-          const cb = Math.round(78 * shade);
-          const ch = wordChar(word, i);
-          setCell(p.c, p.r, p.z, ch, cr, cg, cb, reveal);
-          if (thickness > 1) {
-            setCell(p.c, p.r + 1, p.z - 0.01, ch, Math.round(cr * 0.72), Math.round(cg * 0.72), Math.round(cb * 0.72), reveal);
-          }
-        }
+        const sx = swayX * 0.45 - 0.72;
+        const sy = 0.18 + bobY * 0.6;
+        const ex = swayX * 0.35 - 1.28;
+        const ey = -0.84 + bobY * 0.4;
+        const mx = lerp(sx, ex, 0.50) - 0.15;
+        const my = lerp(sy, ey, 0.46) + 0.06;
+        drawCapsule3D(sx, sy, 0.18, mx, my, 0.28, 0.26, 0.22, {
+          reveal,
+          light,
+          auroraAmt,
+          word: 'flipperwing',
+          palette: 'tuxedo',
+          steps: 18,
+          zBias: 0.15
+        });
+        drawCapsule3D(mx, my, 0.28, ex, ey, 0.24, 0.22, 0.10, {
+          reveal: smoothstep(0.28, 1.0, reveal),
+          light,
+          auroraAmt,
+          word: 'flipperwing',
+          palette: 'tuxedo',
+          steps: 18,
+          zBias: 0.15
+        });
       }
 
-      function drawTwigArms(torsoY, reveal, wave, swayX) {
-        if (reveal <= 0.01) return;
-        const word = 'twigbark';
-        // Left arm
-        const lLift = Math.sin(wave * Math.PI * 2) * 0.22 * smoothstep(0.05, 0.3, wave);
-        const lx0 = -0.68 + swayX * 0.45, ly0 = torsoY + 0.14, lz0 = 0.15;
-        const lx1 = -1.62 + swayX * 0.55, ly1 = torsoY + 0.62 + lLift, lz1 = 0.35;
-        drawTwigBranch(lx0, ly0, lz0, lx1, ly1, lz1, 2, reveal, word);
-        const fingerRev = smoothstep(0.55, 1.0, reveal);
-        if (fingerRev > 0.01) {
-          drawTwigBranch(lerp(lx0, lx1, 0.72), lerp(ly0, ly1, 0.72), lerp(lz0, lz1, 0.72), lx1 - 0.16, ly1 + 0.28, lz1 + 0.05, 1, fingerRev, word);
-          drawTwigBranch(lerp(lx0, lx1, 0.80), lerp(ly0, ly1, 0.80), lerp(lz0, lz1, 0.80), lx1 - 0.26, ly1 - 0.10, lz1 + 0.04, 1, fingerRev, word);
-        }
+      // ================================================================
+      // THE HERO GESTURE: RIGHT FLIPPER GIVING A CHUNKY, ICONIC 3D THUMBS UP!
+      // ================================================================
+      function drawThumbsUp(armPop, fingersRev, thumbPop, sparkleRev, t, swayX, bobY, auroraAmt, light) {
+        if (armPop <= 0.01) return;
 
-        // Right arm (waves happily during aurora!)
-        const rLift = Math.sin(wave * Math.PI * 3.0) * 0.34 * smoothstep(0.02, 0.25, wave);
-        const rx0 = 0.68 + swayX * 0.45, ry0 = torsoY + 0.14, rz0 = 0.15;
-        const rx1 = 1.62 + swayX * 0.55, ry1 = torsoY + 0.66 + rLift, rz1 = 0.35;
-        drawTwigBranch(rx0, ry0, rz0, rx1, ry1, rz1, 2, reveal, word);
-        if (fingerRev > 0.01) {
-          drawTwigBranch(lerp(rx0, rx1, 0.72), lerp(ry0, ry1, 0.72), lerp(rz0, rz1, 0.72), rx1 + 0.16, ry1 + 0.28, rz1 + 0.05, 1, fingerRev, word);
-          drawTwigBranch(lerp(rx0, rx1, 0.80), lerp(ry0, ry1, 0.80), lerp(rz0, rz1, 0.80), rx1 + 0.26, ry1 - 0.08, rz1 + 0.04, 1, fingerRev, word);
-        }
-      }
+        // Subtle confident thumbs-up pump during aurora & after lock-in
+        const locked = smoothstep(5.8, 6.6, t);
+        const pumpY = Math.sin(t * 3.1) * 0.065 * locked * (0.55 + 0.65 * auroraAmt);
+        const pumpTilt = Math.sin(t * 3.1) * 0.045 * locked;
 
-      function drawCoalPebble(wx, wy, wz, rad, reveal) {
-        if (reveal <= 0.01) return;
-        const p = project(wx, wy, wz);
-        const rCells = Math.max(1, Math.round(rad * SCALE_X));
-        for (let dr = -rCells; dr <= rCells; dr++) {
-          for (let dc = -rCells; dc <= rCells; dc++) {
-            const d = Math.hypot(dc, dr);
-            if (d > rCells + 0.25) continue;
-            const isGlint = (dc === -rCells + 1 || (dc <= 0 && dr <= 0 && d < 0.6));
-            const ch = isGlint ? 111 : 35; // 'o' glint or '#' charcoal
-            const cr = isGlint ? 195 : 14;
-            const cg = isGlint ? 220 : 18;
-            const cb = isGlint ? 245 : 26;
-            setCell(p.c + dc, p.r + dr, p.z + 0.32, ch, cr, cg, cb, reveal);
-          }
-        }
-      }
+        // Shoulder anchor on right side of penguin
+        const shX = swayX * 0.48 + 0.72;
+        const shY = 0.14 + bobY * 0.6;
+        const shZ = 0.22;
 
-      function drawCoalFeatures(headY, torsoY, reveal, swayX) {
-        if (reveal <= 0.01) return;
-        // Eyes
-        const eyeRev = smoothstep(0.0, 0.45, reveal);
-        drawCoalPebble(swayX - 0.19, headY + 0.14, 0.50, 0.068, eyeRev);
-        drawCoalPebble(swayX + 0.19, headY + 0.14, 0.50, 0.068, eyeRev);
+        // Swing wrist from relaxed down-right up to proud raised position!
+        const lift = clamp(armPop, 0, 1.15);
+        const wristX = lerp(shX + 0.42, shX + 0.66, clamp(armPop, 0, 1));
+        const wristY = lerp(shY - 0.62, 0.22 + bobY * 0.7 + pumpY, lift);
+        const wristZ = 0.44;
 
-        // Curved coal smile (5 pebbles)
-        const smileRev = smoothstep(0.25, 0.72, reveal);
-        const smilePts = [
-          [-0.22, -0.10],
-          [-0.12, -0.17],
-          [0.0,   -0.20],
-          [0.12,  -0.17],
-          [0.22,  -0.10]
-        ];
-        for (let i = 0; i < smilePts.length; i++) {
-          const sx = smilePts[i][0];
-          const sy = smilePts[i][1];
-          const sz = Math.sqrt(Math.max(0.04, 0.54 * 0.54 - sx * sx - sy * sy));
-          drawCoalPebble(swayX + sx, headY + sy, sz + 0.04, 0.038, smileRev);
-        }
+        // Curved forearm / raised right flipper
+        const elbowX = lerp(shX, wristX, 0.50) + 0.06;
+        const elbowY = lerp(shY, wristY, 0.55) - 0.12 * (1 - clamp(armPop, 0, 1) * 0.5);
+        const elbowZ = 0.34;
 
-        // 3 Belly buttons
-        const btnRev = smoothstep(0.45, 1.0, reveal);
-        const btnYs = [torsoY + 0.22, torsoY - 0.06, torsoY - 0.34];
-        for (let i = 0; i < btnYs.length; i++) {
-          const dy = btnYs[i] - torsoY;
-          const bz = Math.sqrt(Math.max(0.05, 0.78 * 0.78 - dy * dy));
-          drawCoalPebble(swayX * 0.45, btnYs[i], bz + 0.05, 0.068, btnRev);
-        }
-      }
+        drawCapsule3D(shX, shY, shZ, elbowX, elbowY, elbowZ, 0.24, 0.20, {
+          reveal: clamp(armPop, 0, 1),
+          light,
+          auroraAmt,
+          word: 'flipperup',
+          palette: 'tuxedo',
+          steps: 14,
+          zBias: 0.20
+        });
+        drawCapsule3D(elbowX, elbowY, elbowZ, wristX, wristY, wristZ, 0.20, 0.18, {
+          reveal: clamp(armPop, 0, 1),
+          light,
+          auroraAmt,
+          word: 'flipperup',
+          palette: 'thumb',
+          steps: 14,
+          zBias: 0.22
+        });
 
-      function drawCarrotNose(headY, reveal, swayX, light) {
-        if (reveal <= 0.01) return;
-        const word = 'carrot';
-        const lenSteps = 26;
-        const radSteps = 16;
-        const maxLen = 0.62 * reveal;
-        for (let il = 0; il <= lenSteps; il++) {
-          const u = il / lenSteps;
-          const r = (1 - u * 0.88) * 0.10;
-          // Nose juts forward (+z) and slightly right (+x) and slightly down
-          const cx = swayX + u * maxLen * 0.44;
-          const cy = headY + 0.01 - u * maxLen * 0.08;
-          const cz = 0.54 + u * maxLen * 0.92;
-          for (let ir = 0; ir <= radSteps; ir++) {
-            const ang = (ir / radSteps) * Math.PI * 2;
-            const nx = Math.cos(ang);
-            const ny = Math.sin(ang);
-            const nz = 0.35;
-            const wx = cx + nx * r * 0.6;
-            const wy = cy + ny * r;
-            const wz = cz + Math.cos(ang) * r * 0.4;
-            const ndl = clamp(nx * light[0] + ny * light[1] + nz * light[2], 0, 1);
-            const shade = 0.46 + 0.54 * ndl;
-            const cr = Math.round(lerp(205, 255, shade));
-            const cg = Math.round(lerp(84, 162, shade));
-            const cb = Math.round(lerp(18, 52, shade));
-            const p = project(wx, wy, wz);
-            setCell(p.c, p.r, p.z + 0.25, wordChar(word, il + ir), cr, cg, cb, reveal);
-          }
-        }
-      }
+        // Solid chunky palm core of the raised fist
+        const handX = wristX + 0.26;
+        const handY = wristY + 0.15;
+        const handZ = wristZ + 0.10;
+        const handRev = clamp(armPop, 0, 1);
 
-      function drawTopHat(headY, reveal, swayX, light, auroraAmt) {
-        if (reveal <= 0.01) return;
-        const word = 'tophatfelt';
-        const tilt = -0.14;
-        const cosT = Math.cos(tilt);
-        const sinT = Math.sin(tilt);
-        const dropY = (1 - reveal) * 0.75;
-        const baseX = swayX - 0.04;
-        const baseY = headY + 0.45 + dropY;
+        drawEllipsoid(handX, handY, handZ, 0.32, 0.35, 0.28, {
+          reveal: handRev,
+          light,
+          auroraAmt,
+          word: 'fistpalm',
+          palette: 'thumb',
+          tilt: pumpTilt,
+          zBias: 0.26
+        });
 
-        function rotHat(lx, ly, lz) {
-          return [
-            baseX + lx * cosT - ly * sinT,
-            baseY + lx * sinT + ly * cosT,
-            lz
+        // 4 Tightly-Stacked Curled Fingers (index, middle, ring, pinky) hugging the right side of the fist!
+        if (fingersRev > 0.01) {
+          const fingerOffsets = [
+            { dy:  0.23, rx: 0.25, ry: 0.105, dx: 0.24 }, // index (top)
+            { dy:  0.08, rx: 0.27, ry: 0.105, dx: 0.26 }, // middle
+            { dy: -0.07, rx: 0.25, ry: 0.100, dx: 0.24 }, // ring
+            { dy: -0.21, rx: 0.21, ry: 0.095, dx: 0.19 }  // pinky (bottom)
           ];
-        }
-
-        // 1. Wide brim disc
-        const brimRSteps = 22;
-        const brimASteps = 64;
-        for (let ir = 0; ir <= brimRSteps; ir++) {
-          const rad = lerp(0.30, 0.78, ir / brimRSteps);
-          for (let ia = 0; ia <= brimASteps; ia++) {
-            const ang = -Math.PI * 0.65 + (ia / brimASteps) * Math.PI * 1.3;
-            const lx = Math.sin(ang) * rad;
-            const lz = Math.cos(ang) * rad;
-            const ly = -Math.pow(rad / 0.78, 2) * 0.04;
-            const [wx, wy, wz] = rotHat(lx, ly, lz);
-            const ndl = clamp(0.15 * light[0] + 0.9 * light[1] + 0.35 * light[2], 0, 1);
-            const rim = ir >= brimRSteps - 1 ? 52 : 0;
-            const cr = Math.round(lerp(50, 102, ndl) + rim);
-            const cg = Math.round(lerp(60, 120, ndl) + rim + auroraAmt * 18);
-            const cb = Math.round(lerp(82, 152, ndl) + rim + auroraAmt * 22);
-            const p = project(wx, wy, wz + 0.08);
-            setCell(p.c, p.r, p.z, wordChar(word, ir + ia), cr, cg, cb, reveal);
-          }
-        }
-
-        // 2. Slightly flared cylinder crown + crimson band
-        const hSteps = 44;
-        const aSteps = 60;
-        const crownH = 0.78;
-        for (let ih = 0; ih <= hSteps; ih++) {
-          const u = ih / hSteps;
-          const ly = u * crownH;
-          const rad = lerp(0.42, 0.49, u);
-          const isBand = u > 0.04 && u < 0.24;
-          for (let ia = 0; ia <= aSteps; ia++) {
-            const ang = -Math.PI * 0.55 + (ia / aSteps) * Math.PI * 1.1;
-            const nx = Math.sin(ang);
-            const nz = Math.cos(ang);
-            const lx = nx * rad;
-            const lz = nz * rad;
-            const [wx, wy, wz] = rotHat(lx, ly, lz);
-            const ndl = clamp(nx * light[0] + 0.2 * light[1] + nz * light[2], 0, 1);
-            const rim = Math.pow(1 - clamp(nz, 0, 1), 1.9);
-            let cr, cg, cb;
-            if (isBand) {
-              const shade = 0.42 + 0.58 * ndl;
-              cr = Math.round(lerp(145, 248, shade));
-              cg = Math.round(lerp(32, 86, shade));
-              cb = Math.round(lerp(50, 108, shade));
-            } else {
-              const shade = 0.28 + 0.72 * ndl;
-              cr = Math.round(lerp(42, 98, shade) + rim * 64);
-              cg = Math.round(lerp(52, 114, shade) + rim * (82 + auroraAmt * 38));
-              cb = Math.round(lerp(72, 148, shade) + rim * (108 + auroraAmt * 32));
+          for (let i = 0; i < fingerOffsets.length; i++) {
+            const f = fingerOffsets[i];
+            const fRev = smoothstep(i * 0.12, i * 0.12 + 0.56, fingersRev);
+            if (fRev <= 0.01) continue;
+            const fx = handX + f.dx;
+            const fy = handY + f.dy;
+            drawEllipsoid(fx, fy, handZ + 0.10, f.rx * fRev, f.ry * fRev, 0.20 * fRev, {
+              reveal: fRev,
+              light,
+              auroraAmt,
+              word: 'niceok',
+              palette: 'knuckle',
+              tilt: pumpTilt - 0.05,
+              zBias: 0.32
+            });
+            // Subtle crisp crease line tucked on the seam between curled fingers
+            if (i < 3) {
+              const cp = project(fx + 0.04, fy - 0.078, handZ + 0.28);
+              for (let dc = -2; dc <= 3; dc++) {
+                setCell(cp.c + dc, cp.r, cp.z + 0.40, 45, 22, 38, 66, fRev * 0.90);
+              }
             }
-            const p = project(wx, wy, wz + 0.08);
-            setCell(p.c, p.r, p.z, isBand ? wordChar('ribbon', ia) : wordChar(word, ih + ia), cr, cg, cb, reveal);
           }
         }
 
-        // 3. Soft dusting of snow on top of the hat!
-        for (let ir = 0; ir <= 16; ir++) {
-          const rad = (ir / 16) * 0.48;
-          for (let ia = 0; ia <= 44; ia++) {
-            const ang = (ia / 44) * Math.PI * 2;
-            const lx = Math.sin(ang) * rad;
-            const lz = Math.cos(ang) * rad;
-            const ly = crownH + (1 - ir / 16) * 0.06;
-            const [wx, wy, wz] = rotHat(lx, ly, lz);
-            const p = project(wx, wy, wz + 0.09);
-            setCell(p.c, p.r, p.z, wordChar('snow', ir + ia), 232, 244, 255, reveal * 0.96);
+        // THE UPWARD THUMB!! Chunky, sculpted, natural slight curve, unmistakable 👍 silhouette!
+        if (thumbPop > 0.01) {
+          const thumbLen = 0.54 * thumbPop;
+          const baseX = handX - 0.06;
+          const baseY = handY + 0.27;
+          const baseZ = handZ + 0.12;
+          const midX  = baseX + 0.02;
+          const midY  = baseY + thumbLen * 0.52;
+          const tipX  = baseX + 0.09 + Math.sin(pumpTilt) * 0.16;
+          const tipY  = baseY + thumbLen;
+          const tipZ  = baseZ + 0.08;
+
+          // Fleshy thumb base / saddle connecting smoothly into palm
+          drawEllipsoid(baseX - 0.03, baseY - 0.03, baseZ + 0.02, 0.22, 0.19, 0.18, {
+            reveal: clamp(thumbPop, 0, 1),
+            light,
+            auroraAmt,
+            word: 'thumbup',
+            palette: 'thumb',
+            zBias: 0.34
+          });
+
+          // Lower thumb segment (chunky base)
+          drawCapsule3D(baseX, baseY, baseZ, midX, midY, baseZ + 0.04, 0.19, 0.17, {
+            reveal: clamp(thumbPop, 0, 1.08),
+            light,
+            auroraAmt,
+            word: 'thumbup',
+            palette: 'thumb',
+            steps: 12,
+            zBias: 0.38
+          });
+
+          // Upper thumb segment + rounded thumb tip curving slightly outward like 👍
+          drawCapsule3D(midX, midY, baseZ + 0.04, tipX, tipY, tipZ, 0.17, 0.145, {
+            reveal: clamp(thumbPop, 0, 1.12),
+            light,
+            auroraAmt,
+            word: 'thumbnice',
+            palette: 'thumb',
+            steps: 14,
+            zBias: 0.40
+          });
+
+          // Bright icy-white highlight on the thumb tip/nail edge so it shines!
+          if (thumbPop > 0.65) {
+            const tp = project(tipX - 0.02, tipY + 0.03, tipZ + 0.22);
+            const gAlpha = smoothstep(0.65, 1.0, thumbPop);
+            setCell(tp.c, tp.r, tp.z + 0.50, 42, 238, 250, 255, gAlpha);
+            setCell(tp.c + 1, tp.r, tp.z + 0.50, 43, 196, 238, 255, gAlpha * 0.90);
+            setCell(tp.c, tp.r + 1, tp.z + 0.50, 111, 210, 244, 255, gAlpha * 0.85);
+          }
+
+          // Celebratory radiant approval rays & sparkles around the thumb tip!
+          if (sparkleRev > 0.01) {
+            const rays = [
+              { ang: -2.42, dist: 0.48, ch: '✦', col: [255, 224, 108] },
+              { ang: -1.55, dist: 0.50, ch: '✦', col: [125, 228, 255] },
+              { ang: -0.74, dist: 0.48, ch: '✦', col: [255, 212, 92]  },
+              { ang: -0.10, dist: 0.46, ch: '+', col: [158, 242, 255] },
+              { ang: -2.98, dist: 0.44, ch: '+', col: [172, 236, 255] }
+            ];
+            for (let i = 0; i < rays.length; i++) {
+              const ray = rays[i];
+              const pulse = 0.62 + 0.38 * Math.sin(t * 4.2 + i * 1.4);
+              const rad = ray.dist * (0.72 + 0.28 * sparkleRev) + Math.sin(t * 3.0 + i) * 0.04;
+              const sx = tipX + Math.cos(ray.ang) * rad;
+              const sy = tipY - Math.sin(ray.ang) * rad;
+              const sp = project(sx, sy, tipZ + 0.35);
+              setCell(
+                sp.c, sp.r, sp.z + 0.62,
+                ray.ch.charCodeAt(0),
+                ray.col[0], ray.col[1], ray.col[2],
+                sparkleRev * pulse
+              );
+              // Inner ray spark dash
+              const rIn = rad * 0.60;
+              const ip = project(tipX + Math.cos(ray.ang) * rIn, tipY - Math.sin(ray.ang) * rIn, tipZ + 0.35);
+              setCell(
+                ip.c, ip.r, ip.z + 0.60,
+                42, // '*'
+                ray.col[0], ray.col[1], ray.col[2],
+                sparkleRev * pulse * 0.78
+              );
+            }
           }
         }
       }
 
       // ================================================================
-      // 6. AURORA BOREALIS, STARS & FLOATING SNOWFLAKES
+      // 6. AURORA AUSTRALIS, STARS & FLOATING SNOWFLAKES
       // ================================================================
       function getAuroraGlow(t) {
         const rise = smootherstep(AURORA_START, AURORA_PEAK, t);
@@ -1324,7 +1613,6 @@
       }
 
       function drawStarsAndAurora(t, auroraAmt) {
-        // Twinkling winter stars in empty sky
         const starVis = smoothstep(2.2, 5.0, t);
         if (starVis > 0.01) {
           for (let i = 0; i < STARS.length; i++) {
@@ -1334,17 +1622,15 @@
           }
         }
 
-        // Aurora Borealis ribbons behind the snowman
         if (auroraAmt <= 0.005) return;
         const auroraGlyphs = '~^.:*aurora';
         const maxSkyRow = Math.floor(ROWS * 0.72);
         for (let r = 2; r < maxSkyRow; r++) {
-          const ny = r / maxSkyRow; // 0 top .. 1 horizon
+          const ny = r / maxSkyRow;
           for (let c = 1; c < COLS - 1; c++) {
             const nx = c / COLS;
-            // Two overlapping sinusoidal curtains
-            const wave1 = 0.28 + 0.14 * Math.sin(nx * 5.2 + t * 0.85) + 0.07 * Math.cos(nx * 10.4 - t * 0.6);
-            const wave2 = 0.44 + 0.12 * Math.sin(nx * 3.8 - t * 0.7 + 1.4) + 0.06 * Math.sin(nx * 8.1 + t * 0.9);
+            const wave1 = 0.27 + 0.14 * Math.sin(nx * 5.2 + t * 0.85) + 0.07 * Math.cos(nx * 10.4 - t * 0.6);
+            const wave2 = 0.43 + 0.12 * Math.sin(nx * 3.8 - t * 0.7 + 1.4) + 0.06 * Math.sin(nx * 8.1 + t * 0.9);
             const d1 = ny - wave1;
             const d2 = ny - wave2;
             const band1 = d1 > -0.18 && d1 < 0.10 ? Math.exp(-Math.pow((d1 + 0.03) * 11, 2)) : 0;
@@ -1352,12 +1638,10 @@
             const intensity = Math.max(band1, band2 * 0.85);
             if (intensity < 0.12) continue;
 
-            // Vertical curtain shimmer streaks
             const streak = 0.65 + 0.35 * Math.sin(nx * 34 + t * 2.2 + ny * 3);
             const val = clamp(intensity * streak * auroraAmt * 0.82, 0, 0.9);
             if (val < 0.08) continue;
 
-            // Color shifts from emerald -> cyan -> violet -> magenta
             const hueT = clamp(nx * 0.65 + ny * 0.55 + Math.sin(t * 0.4) * 0.1, 0, 1);
             let cr, cg, cb;
             if (hueT < 0.38) {
@@ -1409,7 +1693,7 @@
       // ================================================================
       const elTimer = document.getElementById('timer-text');
       const elPhase = document.getElementById('phase-label');
-      const elSpheres = document.getElementById('m-spheres');
+      const elParts = document.getElementById('m-parts');
       const elDetails = document.getElementById('m-details');
       const elFlakes = document.getElementById('m-flakes');
       const elLetters = document.getElementById('m-letters');
@@ -1421,45 +1705,56 @@
         const auroraAmt = getAuroraGlow(t);
         const light = getLightDir(t, auroraAmt);
 
-        // Gentle cheerful sway once built
-        const builtAmt = smoothstep(3.0, 4.5, t);
-        const swayX = Math.sin(t * 1.45) * 0.055 * builtAmt;
+        // Cheerful waddle sway & gentle breath bob once penguin is shaped
+        const builtAmt = smoothstep(2.8, 4.2, t);
+        const swayX = Math.sin(t * 1.55) * 0.055 * builtAmt;
+        const bobY = Math.abs(Math.sin(t * 1.55)) * 0.035 * builtAmt;
 
-        // 1. Initial Snowfall
+        // 1. Initial Polar Snowfall
         drawSnowfall(t);
 
-        // 2. Snowbank + 3 Volumetric Spheres
-        const bankRev = smoothstep(0.25, 1.65, t);
-        const baseRev = smoothstep(0.85, 2.05, t);
-        const midRev  = smootherstep(1.50, 2.75, t);
-        const headRev = smootherstep(2.15, 3.35, t);
+        // 2. Ice Floe, Feet, Tuxedo Body, Belly & Head
+        const floeRev  = smoothstep(0.25, 1.55, t);
+        const feetRev  = smootherstep(0.85, 1.90, t);
+        const bodyRev  = smootherstep(1.10, 2.45, t);
+        const bellyRev = smootherstep(1.55, 2.75, t);
+        const headRev  = smootherstep(1.95, 3.15, t);
 
-        drawSnowbank(bankRev, light, auroraAmt);
-        const baseY = -1.30;
-        const torsoY = -0.05;
-        const headY = 1.04;
+        drawIceFloe(floeRev, light, auroraAmt);
+        drawWebbedFeet(feetRev, swayX, light, auroraAmt);
+        drawPenguinBodyAndHead(bodyRev, bellyRev, headRev, swayX, bobY, light, auroraAmt);
 
-        drawSnowSphere(0, baseY, 0, 1.12, 0.94, 1.02, baseRev, light, auroraAmt, 'snowpack', swayX * 0.12);
-        drawSnowSphere(0, torsoY, 0, 0.82, 0.72, 0.78, midRev, light, auroraAmt, 'frostsnow', swayX * 0.45);
-        drawSnowSphere(0, headY, 0, 0.56, 0.52, 0.54, headRev, light, auroraAmt, 'snowice', swayX);
+        // 3. Face, Head Tuft, Mini Scarf & Left Flipper
+        const headY = 0.92 + bobY;
+        const cheeksRev = smoothstep(3.05, 4.05, t);
+        const eyesRev   = smoothstep(3.30, 4.20, t);
+        const leftFlipRev = smootherstep(3.40, 4.45, t);
+        const beakRev   = smootherstep(3.65, 4.55, t);
+        const scarfRev  = smootherstep(3.85, 4.70, t);
+        const tuftRev   = smootherstep(3.95, 4.65, t);
 
-        // 3. Dress the Snowman (scarf, twig arms, coal eyes/smile/buttons, carrot nose, top hat)
-        const scarfRev = smootherstep(3.10, 4.45, t);
-        const armRev   = smootherstep(3.60, 4.90, t);
-        const coalRev  = smootherstep(4.10, 5.25, t);
-        const noseRev  = smootherstep(4.55, 5.55, t);
-        const hatRev   = smootherstep(5.00, 6.25, t);
+        // Playful wink right as the thumbs-up snaps into place (and again during aurora peak!)
+        const wink1 = smoothstep(5.55, 5.75, t) * (1 - smoothstep(6.25, 6.45, t));
+        const wink2 = smoothstep(9.20, 9.38, t) * (1 - smoothstep(9.80, 9.98, t));
+        const winkAmt = Math.max(wink1, wink2);
 
-        drawScarf(torsoY + 0.56, scarfRev, t, swayX, light);
-        drawTwigArms(torsoY, armRev, auroraAmt, swayX);
-        drawCoalFeatures(headY, torsoY, coalRev, swayX);
-        drawCarrotNose(headY, noseRev, swayX, light);
-        drawTopHat(headY, hatRev, swayX, light, auroraAmt);
+        drawHeadTuft(headY, tuftRev, swayX, light, auroraAmt);
+        drawFace(headY, cheeksRev, eyesRev, beakRev, winkAmt, swayX, light, auroraAmt);
+        drawMiniScarf(0.38 + bobY * 0.8, scarfRev, swayX, t, light);
+        drawLeftFlipper(leftFlipRev, swayX, bobY, light, auroraAmt);
 
-        // 4. Stars & Aurora Borealis (behind snowman in empty sky cells)
+        // 4. Hero Right Flipper Thumbs-Up!
+        const armPop = t > THUMB_START ? easeOutBack((t - THUMB_START) / 1.25) : 0;
+        const fingersRev = smoothstep(4.95, 5.65, t);
+        const thumbPop = t > 5.15 ? easeOutBack((t - 5.15) / 0.90) : 0;
+        const sparkleRev = smoothstep(5.65, 6.25, t);
+
+        drawThumbsUp(armPop, fingersRev, thumbPop, sparkleRev, t, swayX, bobY, auroraAmt, light);
+
+        // 5. Stars & Polar Aurora (behind penguin in empty sky cells)
         drawStarsAndAurora(t, auroraAmt);
 
-        // 5. Drifting Snowflakes
+        // 6. Drifting Snowflakes
         const activeFlakes = drawDriftingFlakes(t, auroraAmt);
 
         // Paint glyph buffer onto canvas
@@ -1486,18 +1781,24 @@
         // Update telemetry
         elTimer.textContent = `t ${t.toFixed(2).padStart(5, '0')}s`;
 
-        const spheresDone = (baseRev > 0.75 ? 1 : 0) + (midRev > 0.75 ? 1 : 0) + (headRev > 0.75 ? 1 : 0);
-        const detailsDone =
-          (scarfRev > 0.5 ? 2 : 0) +
-          (armRev > 0.5 ? 2 : 0) +
-          (coalRev > 0.4 ? 2 : 0) +
-          (coalRev > 0.65 ? 2 : 0) +
-          (coalRev > 0.85 ? 2 : 0) +
-          (noseRev > 0.5 ? 1 : 0) +
-          (hatRev > 0.6 ? 1 : 0);
+        const partsDone =
+          (floeRev > 0.75 ? 1 : 0) +
+          (bodyRev > 0.75 ? 1 : 0) +
+          (headRev > 0.75 ? 1 : 0) +
+          (armPop > 0.75 ? 1 : 0);
 
-        elSpheres.textContent = `${spheresDone}/3`;
-        elDetails.textContent = `${detailsDone}/12`;
+        const detailsDone =
+          (feetRev > 0.6 ? 2 : 0) +
+          (bellyRev > 0.6 ? 1 : 0) +
+          (cheeksRev > 0.5 ? 1 : 0) +
+          (eyesRev > 0.5 ? 2 : 0) +
+          (beakRev > 0.5 ? 1 : 0) +
+          (scarfRev > 0.5 ? 1 : 0) +
+          (thumbPop > 0.7 ? 1 : 0) +
+          (sparkleRev > 0.5 ? 1 : 0);
+
+        elParts.textContent = `${partsDone}/4`;
+        elDetails.textContent = `${detailsDone}/10`;
         elFlakes.textContent = `${activeFlakes}`;
         elLetters.textContent = lettersCount.toLocaleString('en-US');
 
@@ -1505,18 +1806,21 @@
         if (t < 0.85) {
           elPhase.textContent = 'snowing';
           setActiveCodeRange(10, 19);
-        } else if (t < 3.15) {
-          elPhase.textContent = 'rolling';
-          setActiveCodeRange(28, 37);
+        } else if (t < 3.05) {
+          elPhase.textContent = 'shaping';
+          setActiveCodeRange(21, 28);
+        } else if (t < THUMB_START) {
+          elPhase.textContent = 'features';
+          setActiveCodeRange(30, 36);
         } else if (t < AURORA_START) {
-          elPhase.textContent = 'dressing';
-          setActiveCodeRange(39, 46);
+          elPhase.textContent = 'thumbs-up';
+          setActiveCodeRange(38, 45);
         } else if (t < AURORA_GONE) {
           elPhase.textContent = 'aurora';
-          setActiveCodeRange(55, 62);
+          setActiveCodeRange(47, 54);
         } else {
-          elPhase.textContent = 'twilight';
-          setActiveCodeRange(64, 70);
+          elPhase.textContent = 'polar';
+          setActiveCodeRange(56, 62);
         }
       }
 
@@ -1616,12 +1920,12 @@
         const d = (de || '').trim();
         if (p || m || d) {
           dedBar.classList.add('has-recipient');
-          dedTarget.textContent = p ? `para ${p}` : '@snowman';
+          dedTarget.textContent = p ? `para ${p}` : '@penguin';
           dedNote.textContent = m ? `· ${m}` : '';
           dedFrom.textContent = d ? `— ${d}` : '';
         } else {
           dedBar.classList.remove('has-recipient');
-          dedTarget.textContent = '@snowman';
+          dedTarget.textContent = '@penguin';
           dedNote.textContent = '';
           dedFrom.textContent = '';
         }
@@ -1683,19 +1987,27 @@
         }
       });
 
-      // Read initial URL query params
+      // Read initial URL query params (including optional ?t= for deterministic frame preview)
+      let lockedPreviewTime = null;
       try {
         const qs = new URLSearchParams(window.location.search);
         const para = qs.get('para') || '';
         const msg = qs.get('msg') || '';
         const de = qs.get('de') || '';
         const codeParam = qs.get('code');
+        const tParam = qs.get('t');
         inputPara.value = para;
         inputMsg.value = msg;
         inputDe.value = de;
         if (codeParam === '0') {
           inputHideCode.checked = true;
           toggleCodePanel(true);
+        }
+        if (tParam !== null && !Number.isNaN(Number(tParam))) {
+          lockedPreviewTime = clamp(Number(tParam), 0, DURATION);
+          simTime = lockedPreviewTime;
+          playing = false;
+          updatePlayState();
         }
         applyDedication(para, msg, de);
       } catch {
@@ -1718,7 +2030,7 @@
       });
 
       // Start!
-      renderScene(0);
+      renderScene(simTime);
       requestAnimationFrame(loop);
     })();
   </script>
