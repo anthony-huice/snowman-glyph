@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>penguin.ts — a thumbs-up penguin in code</title>
+  <title>Trust me</title>
+  <meta property="og:title" content="Trust me" />
+  <meta property="og:description" content="Confía en mí." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23000'/><ellipse cx='14' cy='19' rx='7.5' ry='9' fill='%2333496b'/><ellipse cx='14' cy='21' rx='4.6' ry='6.2' fill='%23eef6ff'/><circle cx='14' cy='10' r='5.4' fill='%2333496b'/><circle cx='12' cy='9.5' r='1.1' fill='%23fff'/><circle cx='16' cy='9.5' r='1.1' fill='%23fff'/><polygon points='14,14 11.5,11.2 16.5,11.2' fill='%23fb923c'/><rect x='23' y='13' width='4.2' height='5.2' rx='1.8' fill='%235978a8'/><rect x='23.8' y='8.5' width='2.4' height='5.5' rx='1.2' fill='%237dd3fc'/></svg>" />
   <style>
     :root {
@@ -521,14 +523,71 @@
         gap: 10px;
       }
     }
+
+    .trust-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #000000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: opacity 320ms ease, transform 320ms ease;
+    }
+
+    .trust-gate.hidden {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+
+    .trust-btn {
+      appearance: none;
+      background: rgba(10, 14, 24, 0.92);
+      color: #f0f7ff;
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      border-radius: 10px;
+      padding: 16px 40px;
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      box-shadow: 0 0 28px rgba(125, 211, 252, 0.14);
+      transition: transform 150ms ease, border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+      animation: trustPulse 2.4s ease-in-out infinite;
+    }
+
+    .trust-btn:hover,
+    .trust-btn:focus-visible {
+      background: rgba(16, 24, 40, 0.98);
+      border-color: rgba(125, 211, 252, 0.85);
+      box-shadow: 0 0 36px rgba(125, 211, 252, 0.30);
+      transform: translateY(-1px) scale(1.02);
+      outline: none;
+    }
+
+    .trust-btn:active {
+      transform: scale(0.97);
+    }
+
+    @keyframes trustPulse {
+      0%, 100% { box-shadow: 0 0 22px rgba(125, 211, 252, 0.12); border-color: rgba(125, 211, 252, 0.40); }
+      50% { box-shadow: 0 0 34px rgba(125, 211, 252, 0.28); border-color: rgba(125, 211, 252, 0.72); }
+    }
   </style>
 </head>
 <body>
+  <div class="trust-gate" id="trust-gate" role="dialog" aria-modal="true" aria-label="Trust me">
+    <button id="btn-trust" class="trust-btn" type="button">Trust me</button>
+  </div>
+
   <main class="stage" id="stage">
     <section class="canvas-stage" aria-label="Escena generativa del pingüino sacando el pulgar">
       <div class="hud-top">
         <div class="hud-greeting">Feliz año nuevo tú 🐧👍</div>
-        <button id="btn-audio" class="audio-toggle waiting" type="button" aria-label="Activar o silenciar música" title="MCR — Deathwish (M)">🔇</button>
+        <button id="btn-audio" class="audio-toggle" type="button" aria-label="Activar o silenciar música" title="MCR — Deathwish (M)">🔇</button>
       </div>
 
       <canvas id="penguin-canvas" width="760" height="1032"></canvas>
@@ -1715,10 +1774,13 @@
       // ================================================================
       // 8. ANIMATION LOOP, URL PARAMS & KEYBOARD SHORTCUTS
       // ================================================================
-      let playing = true;
+      let playing = false;
+      let gateOpen = true;
       let simTime = 0;
       let lastFrame = performance.now();
       const stageEl = document.getElementById('stage');
+      const trustGate = document.getElementById('trust-gate');
+      const btnTrust = document.getElementById('btn-trust');
 
       function toggleCodePanel(forceHidden) {
         const hidden = typeof forceHidden === 'boolean'
@@ -1749,6 +1811,8 @@
         if (tParam !== null && !Number.isNaN(Number(tParam))) {
           simTime = clamp(Number(tParam), 0, DURATION);
           playing = false;
+          gateOpen = false;
+          if (trustGate) trustGate.style.display = 'none';
         }
       } catch {
         // Ignore invalid location
@@ -2444,22 +2508,42 @@
         btnAudio.classList.toggle('waiting', !audioPlaying && !userMuted);
       }
 
-      async function startMusic() {
+      function startMusic(resetSong = false) {
         initAudio();
         if (!audioCtx) return;
+
+        // Synchronous 1-sample silent wake buffer for iOS Safari / in-app WebViews
         try {
-          if (audioCtx.state === 'suspended') await audioCtx.resume();
-        } catch {
-          return;
+          const wake = audioCtx.createBuffer(1, 1, 22050);
+          const src = audioCtx.createBufferSource();
+          src.buffer = wake;
+          src.connect(audioCtx.destination);
+          src.start(0);
+        } catch {}
+
+        const launch = () => {
+          if (audioCtx.state !== 'running') return;
+          if (resetSong) {
+            currentStep = 0;
+            lastOctNote = 0;
+          }
+          if (!audioPlaying) {
+            audioPlaying = true;
+            nextStepTime = audioCtx.currentTime + 0.03;
+            if (!seqTimer) seqTimer = setInterval(schedulerTick, 45);
+            schedulerTick();
+          }
+          updateAudioUI();
+        };
+
+        if (audioCtx.state === 'suspended') {
+          const p = audioCtx.resume();
+          if (p && typeof p.then === 'function') {
+            p.then(launch).catch(() => {});
+          }
+        } else {
+          launch();
         }
-        if (audioCtx.state !== 'running') return;
-        if (!audioPlaying) {
-          audioPlaying = true;
-          nextStepTime = audioCtx.currentTime + 0.04;
-          if (!seqTimer) seqTimer = setInterval(schedulerTick, 45);
-          schedulerTick();
-        }
-        updateAudioUI();
       }
 
       function stopMusic(manual = false) {
@@ -2475,6 +2559,33 @@
         updateAudioUI();
       }
 
+      function enterExperience() {
+        if (!gateOpen) return;
+        gateOpen = false;
+        userMuted = false;
+
+        // Unlock & launch music synchronously inside the click gesture
+        startMusic(true);
+
+        // Start penguin animation from 00.00s in sync with the intro guitar riff
+        simTime = 0;
+        lastActiveStart = -1;
+        playing = true;
+        lastFrame = performance.now();
+        renderScene(0);
+
+        if (trustGate) {
+          trustGate.classList.add('hidden');
+          setTimeout(() => {
+            trustGate.style.display = 'none';
+          }, 340);
+        }
+      }
+
+      if (btnTrust) {
+        btnTrust.addEventListener('click', enterExperience);
+      }
+
       if (btnAudio) {
         btnAudio.addEventListener('click', (e) => {
           e.stopPropagation();
@@ -2482,37 +2593,31 @@
             stopMusic(true);
           } else {
             userMuted = false;
-            startMusic();
+            startMusic(false);
           }
         });
       }
-
-      // First tap/click anywhere unlocks audio smoothly on mobile & desktop
-      function unlockOnce() {
-        if (!audioPlaying && !userMuted) {
-          startMusic();
-        }
-        if (audioPlaying || userMuted) {
-          window.removeEventListener('pointerdown', unlockOnce);
-          window.removeEventListener('touchstart', unlockOnce);
-        }
-      }
-      window.addEventListener('pointerdown', unlockOnce, { passive: true });
-      window.addEventListener('touchstart', unlockOnce, { passive: true });
 
       // Pause cleanly if tab goes into background
       document.addEventListener('visibilitychange', () => {
         if (document.hidden && audioPlaying) {
           stopMusic(false);
-        } else if (!document.hidden && !userMuted && audioCtx) {
-          startMusic();
+        } else if (!document.hidden && !gateOpen && !userMuted && audioCtx) {
+          startMusic(false);
         }
       });
 
-      // Keyboard shortcuts (Space, R, C, M)
+      // Keyboard shortcuts (Enter/Space on gate; Space, R, C, M after entering)
       window.addEventListener('keydown', (e) => {
         const tag = (e.target && e.target.tagName) || '';
         if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        if (gateOpen) {
+          if (e.code === 'Space' || e.key === 'Enter') {
+            e.preventDefault();
+            enterExperience();
+          }
+          return;
+        }
         if (e.code === 'Space') {
           e.preventDefault();
           playing = !playing;
@@ -2526,12 +2631,9 @@
           toggleCodePanel();
         } else if (e.key === 'm' || e.key === 'M') {
           if (audioPlaying) stopMusic(true);
-          else { userMuted = false; startMusic(); }
+          else { userMuted = false; startMusic(false); }
         }
       });
-
-      // Try gentle autoplay (works on permissive desktop browsers; falls back to first tap on mobile)
-      startMusic();
 
       // Start!
       renderScene(simTime);
