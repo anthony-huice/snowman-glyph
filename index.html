@@ -528,7 +528,7 @@
     <section class="canvas-stage" aria-label="Escena generativa del pingüino sacando el pulgar">
       <div class="hud-top">
         <div class="hud-greeting">Feliz año nuevo tú 🐧👍</div>
-        <button id="btn-audio" class="audio-toggle waiting" type="button" aria-label="Activar o silenciar música" title="Música MCR (M)">🔇</button>
+        <button id="btn-audio" class="audio-toggle waiting" type="button" aria-label="Activar o silenciar música" title="MCR — Deathwish (M)">🔇</button>
       </div>
 
       <canvas id="penguin-canvas" width="760" height="1032"></canvas>
@@ -1755,37 +1755,49 @@
       }
 
       // ================================================================
-      // 9. MCR-STYLE "ALL I WANT FOR CHRISTMAS IS YOU" WEB AUDIO ENGINE
+      // 9. MCR "IT'S NOT A FASHION STATEMENT, IT'S A DEATHWISH" ENGINE
       // ================================================================
       const btnAudio = document.getElementById('btn-audio');
-      const BPM = 154;
-      const STEP_SEC = 60 / BPM / 2; // eighth note (~0.1948s)
-      const TOTAL_BARS = 18;
+      const BPM = 168;
+      const STEP_SEC = 60 / BPM / 2; // driving eighth note (~0.1786s)
+      const TOTAL_BARS = 24;
       const TOTAL_STEPS = TOTAL_BARS * 8;
 
-      // Chord progression per bar: { root: bassMidi, chord: [guitar midis], type }
+      // Key: C# harmonic/natural minor (C#m, A, B, G#7, E, A#dim)
       const BARS = [
-        // 0-1: Sparkly clean holiday intro
-        { mode: 'intro', bass: 43, chord: [55, 59, 62], mel: [67, 71, 74, 78, 79, 78, 76, 74] },
-        { mode: 'intro', bass: 48, chord: [60, 64, 67], mel: [72, 76, 79, 76, 75, 79, 78, 74], fill: true },
-        // 2-9: MCR Punk Verse (G -> G/B -> C -> Cm -> G -> B7 -> Em -> Cm/D)
-        { mode: 'verse', bass: 43, chord: [43, 50, 55], mel: [67, 71, 74, 78, 76, 74, 71, 69], crash: true },
-        { mode: 'verse', bass: 47, chord: [47, 50, 55], mel: [71, 74, 76, 74, 71, 69, 67,  0] },
-        { mode: 'verse', bass: 48, chord: [48, 55, 60], mel: [76, 76, 79, 76, 74, 72, 71, 69] },
-        { mode: 'verse', bass: 48, chord: [48, 55, 63], mel: [75, 75, 79, 77, 75, 74, 72,  0] },
-        { mode: 'verse', bass: 43, chord: [43, 50, 55], mel: [71, 74, 79, 78, 76, 74, 71,  0] },
-        { mode: 'verse', bass: 47, chord: [47, 54, 63], mel: [71, 75, 78, 79, 78, 76, 75,  0] },
-        { mode: 'verse', bass: 40, chord: [40, 47, 52], mel: [76, 79, 78, 76, 74, 71, -1,  0] },
-        { mode: 'verse', bass: 50, chord: [50, 57, 62], mel: [75, 76, 74, 72, 71, 69, 67, 69], fill: true },
-        // 10-17: Big MCR Punk Chorus ("All I want for Christmas is YOU!")
-        { mode: 'chorus', bass: 43, chord: [43, 50, 55], mel: [71, 74, 79, -1, 78, 76, 74,  0], crash: true },
-        { mode: 'chorus', bass: 40, chord: [40, 47, 52], mel: [76, -1, 74, 71, 67, -1, 71, 74] },
-        { mode: 'chorus', bass: 48, chord: [48, 55, 60], mel: [76, 79, 81, 79, 76, 74, 72,  0] },
-        { mode: 'chorus', bass: 50, chord: [50, 57, 62], mel: [74, 76, 78, 79, 81, -1, 78, -1] },
-        { mode: 'chorus', bass: 43, chord: [43, 50, 55], mel: [79, -1, -1, 78, 76, 74, 71,  0], crash: true },
-        { mode: 'chorus', bass: 40, chord: [40, 47, 52], mel: [76, -1, 74, 71, 67, -1, 71,  0] },
-        { mode: 'chorus', bass: 48, chord: [48, 55, 63], mel: [72, 76, 79, -1, 75, -1, 72,  0] },
-        { mode: 'chorus', bass: 50, chord: [50, 57, 62], mel: [74, -1, 78, -1, 81, -1, 79,  0], fill: true }
+        // 0-3: Iconic urgent intro riff (C#m -> A -> B -> G#7)
+        { mode: 'intro', bass: 37, chord: [49, 56, 61], mel: [73, 76, 75, 73, 71, 73, 68, 71], crash: true },
+        { mode: 'intro', bass: 45, chord: [45, 52, 57], mel: [69, 73, 71, 69, 68, 69, 73, 71] },
+        { mode: 'intro', bass: 47, chord: [47, 54, 59], mel: [71, 75, 73, 71, 68, 71, 75, 73] },
+        { mode: 'intro', bass: 44, chord: [44, 51, 56, 60], mel: [72, 75, 73, 72, 68, 72, 75, 72], fill: true },
+
+        // 4-7: Twin-guitar harmony intro reprise (C#m -> A -> E -> G#7)
+        { mode: 'twin', bass: 37, chord: [49, 56, 61], mel: [73, -1, 76, 75, 73, 71, 73, 68], harm: [76, -1, 80, 78, 76, 75, 76, 73], crash: true },
+        { mode: 'twin', bass: 45, chord: [45, 52, 57], mel: [69, -1, 73, 71, 69, 68, 69, 73], harm: [73, -1, 76, 75, 73, 71, 73, 76] },
+        { mode: 'twin', bass: 40, chord: [40, 47, 52], mel: [76, -1, 75, 73, 71, 73, 75, 76], harm: [80, -1, 78, 76, 75, 76, 78, 80] },
+        { mode: 'twin', bass: 44, chord: [44, 51, 56, 60], mel: [75, -1, 73, 72, 68, 72, 75, 72], harm: [80, -1, 76, 75, 72, 75, 78, 75], fill: true },
+
+        // 8-15: Palm-muted driving verse & pre-chorus ("Do you remember back there...")
+        { mode: 'verse', bass: 37, chord: [49, 56, 61], mel: [73, 73, 75, 76, 75, 73, 71,  0] },
+        { mode: 'verse', bass: 45, chord: [45, 52, 57], mel: [69, 69, 71, 73, 71, 69, 68,  0] },
+        { mode: 'verse', bass: 47, chord: [47, 54, 59], mel: [71, 71, 73, 75, 73, 71, 68,  0] },
+        { mode: 'verse', bass: 44, chord: [44, 51, 56, 60], mel: [72, 75, 73, 72, 68, -1, 72, 73] },
+        { mode: 'verse', bass: 45, chord: [45, 52, 57], bass2: 47, chord2: [47, 54, 59], mel: [69, 71, 73, 75, 73, 71, 73, 75] },
+        { mode: 'verse', bass: 44, chord: [44, 51, 56, 60], bass2: 45, chord2: [45, 52, 57], mel: [75, 73, 72, 68, 69, 71, 73, 75] },
+        { mode: 'verse', bass: 47, chord: [47, 54, 59], bass2: 49, chord2: [49, 56, 61], mel: [75, 76, 75, 73, 71, 73, 75, 73] },
+        { mode: 'verse', bass: 44, chord: [44, 51, 56, 60], bass2: 45, chord2: [45, 52, 57], mel: [72, 72, 75, 73, 72, 73, 75, 76], fill: true },
+
+        // 16-19: Soaring Chorus ("We never got that far / This helps me to think all through the night...")
+        { mode: 'chorus', bass: 45, chord: [45, 52, 57], mel: [76, 75, 73, 71, 73, -1, 75, 76], harm: [80, 78, 76, 75, 76, -1, 78, 80], crash: true },
+        { mode: 'chorus', bass: 47, chord: [47, 54, 59], bass2: 40, chord2: [40, 47, 52], mel: [75, -1, 73, 71, 76, -1, 75, 73] },
+        { mode: 'chorus', bass: 47, chord: [47, 54, 59], bass2: 37, chord2: [49, 56, 61], mel: [75, -1, 76, 75, 73, -1, 71, 68] },
+        { mode: 'chorus', bass: 45, chord: [45, 52, 57], bass2: 47, chord2: [47, 54, 59], mel: [73, 75, 76, 75, 73, 71, 75, 76] },
+
+        // 20-23: Iconic Chromatic Climax (A -> A#dim -> B -> C#m / "When you go, just know that I will remember you!")
+        { mode: 'chorus', bass: 45, chord: [45, 52, 57], bass2: 46, chord2: [46, 52, 58], mel: [73, -1, 75, 76, 75, -1, 73, 70], crash: true },
+        { mode: 'chorus', bass: 47, chord: [47, 54, 59], bass2: 37, chord2: [49, 56, 61], mel: [71, 73, 75, 76, 73, -1, 76, 75], harm: [75, 76, 78, 80, 76, -1, 80, 78] },
+        { mode: 'chorus', bass: 40, chord: [40, 47, 52], bass2: 45, chord2: [45, 52, 57], mel: [76, -1, 80, 78, 76, 75, 73, 71], harm: [80, -1, 83, 81, 80, 78, 76, 75] },
+        { mode: 'chorus', bass: 47, chord: [47, 54, 59], bass2: 44, chord2: [44, 51, 56, 60], mel: [75, -1, 73, 72, 75, -1, 73, 72], fill: true }
       ];
 
       function midiToHz(m) {
@@ -1820,87 +1832,74 @@
         audioCtx = new AC();
 
         const comp = audioCtx.createDynamicsCompressor();
-        comp.threshold.value = -14;
-        comp.knee.value = 18;
-        comp.ratio.value = 5;
-        comp.attack.value = 0.005;
-        comp.release.value = 0.14;
+        comp.threshold.value = -13;
+        comp.knee.value = 16;
+        comp.ratio.value = 6;
+        comp.attack.value = 0.004;
+        comp.release.value = 0.12;
 
         masterGain = audioCtx.createGain();
         masterGain.gain.value = 0.42;
         masterGain.connect(comp);
         comp.connect(audioCtx.destination);
 
-        // Punk overdrive guitar bus (WaveShaper -> cab EQ -> master)
+        // Marshall-style high-gain guitar amp bus (highpass -> overdrive -> cab EQ)
         const hp = audioCtx.createBiquadFilter();
         hp.type = 'highpass';
-        hp.frequency.value = 130;
+        hp.frequency.value = 115;
 
         const shaper = audioCtx.createWaveShaper();
-        shaper.curve = makeDistortionCurve(34);
+        shaper.curve = makeDistortionCurve(52);
         shaper.oversample = '2x';
+
+        const midBoost = audioCtx.createBiquadFilter();
+        midBoost.type = 'peaking';
+        midBoost.frequency.value = 1150;
+        midBoost.Q.value = 1.1;
+        midBoost.gain.value = 3.5;
 
         const cab = audioCtx.createBiquadFilter();
         cab.type = 'lowpass';
-        cab.frequency.value = 2350;
+        cab.frequency.value = 2650;
         cab.Q.value = 0.85;
 
         const gOut = audioCtx.createGain();
-        gOut.gain.value = 0.24;
+        gOut.gain.value = 0.25;
 
         hp.connect(shaper);
-        shaper.connect(cab);
+        shaper.connect(midBoost);
+        midBoost.connect(cab);
         cab.connect(gOut);
         gOut.connect(masterGain);
         guitarBus = hp;
 
-        // Subtle slapback echo for soaring lead melody
+        // Atmospheric post-hardcore slapback delay on lead guitars
         const dly = audioCtx.createDelay(0.4);
-        dly.delayTime.value = 0.145;
+        dly.delayTime.value = 0.135;
         const fb = audioCtx.createGain();
-        fb.gain.value = 0.22;
+        fb.gain.value = 0.24;
         const wet = audioCtx.createGain();
-        wet.gain.value = 0.24;
+        wet.gain.value = 0.22;
         dly.connect(fb);
         fb.connect(dly);
         dly.connect(wet);
         wet.connect(masterGain);
         leadDelay = dly;
 
-        // Precompute reusable white noise buffer for drums & sleigh bells
+        // Reusable white noise buffer for punk drums & cymbals
         const len = Math.floor(audioCtx.sampleRate * 1.4);
         noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
         const ch = noiseBuf.getChannelData(0);
         for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
       }
 
-      function playBellNote(time, midi, dur) {
-        const freq = midiToHz(midi);
-        const o1 = audioCtx.createOscillator();
-        const o2 = audioCtx.createOscillator();
+      function playPowerChord(time, midis, dur, palmMuted, accent) {
         const g = audioCtx.createGain();
-        o1.type = 'triangle';
-        o2.type = 'sine';
-        o1.frequency.setValueAtTime(freq, time);
-        o2.frequency.setValueAtTime(freq * 2, time);
+        const peak = palmMuted ? (accent ? 0.30 : 0.20) : (accent ? 0.44 : 0.32);
+        const decayDur = palmMuted ? dur * 0.55 : dur * 0.96;
         g.gain.setValueAtTime(0.0001, time);
-        g.gain.linearRampToValueAtTime(0.24, time + 0.008);
-        g.gain.exponentialRampToValueAtTime(0.0008, time + dur * 2.1);
-        o1.connect(g);
-        o2.connect(g);
-        g.connect(masterGain);
-        o1.start(time);
-        o2.start(time);
-        o1.stop(time + dur * 2.2);
-        o2.stop(time + dur * 2.2);
-      }
-
-      function playPowerChord(time, midis, dur, accent) {
-        const g = audioCtx.createGain();
-        const peak = accent ? 0.42 : 0.28;
-        g.gain.setValueAtTime(0.0001, time);
-        g.gain.linearRampToValueAtTime(peak, time + 0.007);
-        g.gain.exponentialRampToValueAtTime(accent ? 0.14 : 0.04, time + dur * 0.92);
+        g.gain.linearRampToValueAtTime(peak, time + 0.005);
+        g.gain.exponentialRampToValueAtTime(palmMuted ? 0.015 : 0.12, time + decayDur);
         g.gain.linearRampToValueAtTime(0.0001, time + dur);
         g.connect(guitarBus);
 
@@ -1908,7 +1907,7 @@
           const osc = audioCtx.createOscillator();
           osc.type = 'sawtooth';
           osc.frequency.setValueAtTime(midiToHz(midis[i]), time);
-          osc.detune.setValueAtTime(i === 1 ? 5 : (i === 2 ? -5 : 0), time);
+          osc.detune.setValueAtTime(i === 1 ? 6 : (i === 2 ? -6 : (i === 3 ? 4 : 0)), time);
           osc.connect(g);
           osc.start(time);
           osc.stop(time + dur + 0.02);
@@ -1923,10 +1922,10 @@
         osc.type = 'sawtooth';
         osc.frequency.setValueAtTime(freq, time);
         lp.type = 'lowpass';
-        lp.frequency.setValueAtTime(accent ? 540 : 380, time);
+        lp.frequency.setValueAtTime(accent ? 620 : 410, time);
         g.gain.setValueAtTime(0.0001, time);
-        g.gain.linearRampToValueAtTime(accent ? 0.34 : 0.24, time + 0.008);
-        g.gain.exponentialRampToValueAtTime(0.001, time + dur * 0.95);
+        g.gain.linearRampToValueAtTime(accent ? 0.36 : 0.26, time + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.001, time + dur * 0.94);
         osc.connect(lp);
         lp.connect(g);
         g.connect(masterGain);
@@ -1934,40 +1933,39 @@
         osc.stop(time + dur + 0.02);
       }
 
-      function playLead(time, midi, dur, isChorus) {
+      function playLead(time, midi, dur, intensity, isHarmony = false) {
         const freq = midiToHz(midi);
         const o1 = audioCtx.createOscillator();
         const o2 = audioCtx.createOscillator();
         const lp = audioCtx.createBiquadFilter();
         const g = audioCtx.createGain();
 
-        o1.type = 'square';
+        o1.type = isHarmony ? 'sawtooth' : 'square';
         o2.type = 'sawtooth';
         o1.frequency.setValueAtTime(freq, time);
         o2.frequency.setValueAtTime(freq, time);
-        o2.detune.setValueAtTime(7, time);
+        o2.detune.setValueAtTime(isHarmony ? -8 : 8, time);
 
-        // Expressive rock vibrato on held notes
-        if (dur > STEP_SEC * 1.3) {
+        if (dur > STEP_SEC * 1.35) {
           const lfo = audioCtx.createOscillator();
           const lfoG = audioCtx.createGain();
-          lfo.frequency.setValueAtTime(5.8, time);
-          lfoG.gain.setValueAtTime(10, time);
+          lfo.frequency.setValueAtTime(6.2, time);
+          lfoG.gain.setValueAtTime(12, time);
           lfo.connect(lfoG);
           lfoG.connect(o1.detune);
           lfoG.connect(o2.detune);
-          lfo.start(time + 0.08);
+          lfo.start(time + 0.06);
           lfo.stop(time + dur + 0.04);
         }
 
         lp.type = 'lowpass';
-        lp.frequency.setValueAtTime(isChorus ? 3100 : 2500, time);
-        lp.Q.value = 1.2;
+        lp.frequency.setValueAtTime(isHarmony ? 2400 : (intensity ? 3400 : 2800), time);
+        lp.Q.value = 1.35;
 
-        const peak = isChorus ? 0.19 : 0.15;
+        const peak = isHarmony ? 0.11 : (intensity ? 0.20 : 0.16);
         g.gain.setValueAtTime(0.0001, time);
-        g.gain.linearRampToValueAtTime(peak, time + 0.012);
-        g.gain.setValueAtTime(peak * 0.85, time + Math.max(0.02, dur - 0.05));
+        g.gain.linearRampToValueAtTime(peak, time + 0.009);
+        g.gain.setValueAtTime(peak * 0.86, time + Math.max(0.02, dur - 0.04));
         g.gain.exponentialRampToValueAtTime(0.0008, time + dur + 0.03);
 
         o1.connect(lp);
@@ -1982,60 +1980,58 @@
         o2.stop(time + dur + 0.05);
       }
 
-      function playKick(time) {
+      function playKick(time, punch = 0.56) {
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(155, time);
-        osc.frequency.exponentialRampToValueAtTime(42, time + 0.11);
-        g.gain.setValueAtTime(0.52, time);
-        g.gain.exponentialRampToValueAtTime(0.001, time + 0.16);
+        osc.frequency.setValueAtTime(165, time);
+        osc.frequency.exponentialRampToValueAtTime(40, time + 0.10);
+        g.gain.setValueAtTime(punch, time);
+        g.gain.exponentialRampToValueAtTime(0.001, time + 0.15);
         osc.connect(g);
         g.connect(masterGain);
         osc.start(time);
-        osc.stop(time + 0.17);
+        osc.stop(time + 0.16);
       }
 
-      function playSnare(time, vol = 0.28) {
-        // Noise snap
+      function playSnare(time, vol = 0.32) {
         const src = audioCtx.createBufferSource();
         src.buffer = noiseBuf;
         const bp = audioCtx.createBiquadFilter();
         bp.type = 'bandpass';
-        bp.frequency.value = 1850;
-        bp.Q.value = 0.85;
+        bp.frequency.value = 1950;
+        bp.Q.value = 0.80;
         const ng = audioCtx.createGain();
         ng.gain.setValueAtTime(vol, time);
-        ng.gain.exponentialRampToValueAtTime(0.001, time + 0.14);
+        ng.gain.exponentialRampToValueAtTime(0.001, time + 0.15);
         src.connect(bp);
         bp.connect(ng);
         ng.connect(masterGain);
         src.start(time);
-        src.stop(time + 0.15);
+        src.stop(time + 0.16);
 
-        // Drum body punch
         const body = audioCtx.createOscillator();
         const bg = audioCtx.createGain();
         body.type = 'triangle';
-        body.frequency.setValueAtTime(215, time);
-        body.frequency.exponentialRampToValueAtTime(115, time + 0.06);
-        bg.gain.setValueAtTime(vol * 0.72, time);
-        bg.gain.exponentialRampToValueAtTime(0.001, time + 0.08);
+        body.frequency.setValueAtTime(220, time);
+        body.frequency.exponentialRampToValueAtTime(110, time + 0.055);
+        bg.gain.setValueAtTime(vol * 0.78, time);
+        bg.gain.exponentialRampToValueAtTime(0.001, time + 0.075);
         body.connect(bg);
         bg.connect(masterGain);
         body.start(time);
-        body.stop(time + 0.09);
+        body.stop(time + 0.085);
       }
 
-      function playHat(time, open = false) {
+      function playHat(time, crash = false) {
         const src = audioCtx.createBufferSource();
         src.buffer = noiseBuf;
         const hp = audioCtx.createBiquadFilter();
         hp.type = 'highpass';
-        hp.frequency.value = open ? 6200 : 7800;
+        hp.frequency.value = crash ? 5400 : 7600;
         const g = audioCtx.createGain();
-        const dur = open ? 0.52 : 0.045;
-        g.gain.setValueAtTime(open ? 0.18 : 0.09, time);
+        const dur = crash ? 0.62 : 0.048;
+        g.gain.setValueAtTime(crash ? 0.21 : 0.095, time);
         g.gain.exponentialRampToValueAtTime(0.001, time + dur);
         src.connect(hp);
         hp.connect(g);
@@ -2044,78 +2040,58 @@
         src.stop(time + dur + 0.02);
       }
 
-      function playSleighBell(time, accent) {
-        const src = audioCtx.createBufferSource();
-        src.buffer = noiseBuf;
-        const bp = audioCtx.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.value = 8800;
-        bp.Q.value = 3.2;
-        const g = audioCtx.createGain();
-        g.gain.setValueAtTime(accent ? 0.11 : 0.065, time);
-        g.gain.exponentialRampToValueAtTime(0.001, time + 0.095);
-        src.connect(bp);
-        bp.connect(g);
-        g.connect(masterGain);
-        src.start(time);
-        src.stop(time + 0.10);
-      }
-
       function scheduleStep(stepIdx, time) {
         const barIdx = (stepIdx >> 3) % TOTAL_BARS;
         const sub = stepIdx & 7;
         const bar = BARS[barIdx];
 
-        // Sleigh bells jingle throughout!
-        playSleighBell(time, sub % 2 === 0);
+        const isSecondHalf = sub >= 4;
+        const activeChord = (isSecondHalf && bar.chord2) ? bar.chord2 : bar.chord;
+        const activeBass = (isSecondHalf && bar.bass2) ? bar.bass2 : bar.bass;
+        const isChorus = bar.mode === 'chorus' || bar.mode === 'twin';
+        const isVerse = bar.mode === 'verse';
 
-        if (bar.mode === 'intro') {
-          const m = bar.mel[sub];
-          if (m > 0) playBellNote(time, m, STEP_SEC);
-          if (sub === 0) playBass(time, bar.bass, STEP_SEC * 4, true);
-          if (bar.fill && sub >= 4) {
-            playSnare(time, 0.14 + (sub - 4) * 0.06);
-          } else if (sub % 2 === 0) {
-            playHat(time, false);
-          }
-          return;
-        }
+        // 1. Overdriven Rhythm Guitar (tight palm-mute chugs on verse, wide open power chords on intro/chorus)
+        const palmMute = isVerse && (sub % 2 === 1 || sub === 2 || sub === 6);
+        const accent = (sub === 0 || sub === 4 || (sub === 3 && !isVerse));
+        playPowerChord(time, activeChord, STEP_SEC * (palmMute ? 0.72 : 0.98), palmMute, accent);
 
-        const isChorus = bar.mode === 'chorus';
-
-        // 1. Overdriven Punk Rhythm Guitar (power chords on every 8th!)
-        // In bar 9 / bar 16 handle mid-bar chord split (Cm -> D5 / C5 -> Cm)
-        let activeChord = bar.chord;
-        let activeBass = bar.bass;
-        if (barIdx === 9 && sub < 4) {
-          activeChord = [48, 55, 63]; // Cm
-          activeBass = 48;
-        } else if (barIdx === 16 && sub < 4) {
-          activeChord = [48, 55, 60]; // C5 -> Cm on beat 3
-        }
-        const accent = (sub === 0 || sub === 3 || sub === 6 || (isChorus && sub % 2 === 0));
-        playPowerChord(time, activeChord, STEP_SEC * (accent ? 0.96 : 0.72), accent);
-
-        // 2. Driving Pop-Punk Bass
+        // 2. Driving Post-Hardcore Bass
         playBass(time, activeBass, STEP_SEC * 0.92, sub % 2 === 0);
 
-        // 3. Energetic Pop-Punk Drums
+        // 3. Relentless Skate-Punk / Post-Hardcore Drums
         if (bar.crash && sub === 0) playHat(time, true);
         if (bar.fill && sub >= 4) {
-          playSnare(time, 0.24 + (sub - 4) * 0.04);
-          if (sub === 4 || sub === 6) playKick(time);
+          playSnare(time, 0.24 + (sub - 4) * 0.045);
+          if (sub === 4 || sub === 6 || sub === 7) playKick(time, 0.48);
+        } else if (isChorus) {
+          // Double-time energetic punk chorus beat
+          if (sub === 0 || sub === 3 || sub === 4 || sub === 7) playKick(time);
+          if (sub === 2 || sub === 6) playSnare(time, 0.34);
+          playHat(time, false);
         } else {
+          // Syncopated driving verse/intro beat
           if (sub === 0 || sub === 3 || sub === 4) playKick(time);
-          if (sub === 2 || sub === 6) playSnare(time, isChorus ? 0.30 : 0.25);
+          if (sub === 2 || sub === 6) playSnare(time, 0.29);
           playHat(time, false);
         }
 
-        // 4. Lead Melody (handle sustained '-1' steps cleanly)
+        // 4. Lead Guitar / Vocal Melody (with sustain '-1' support)
         const note = bar.mel[sub];
         if (note > 0) {
           let hold = 1;
           for (let k = sub + 1; k < 8 && bar.mel[k] === -1; k++) hold++;
-          playLead(time, note, STEP_SEC * hold * 0.94, isChorus);
+          playLead(time, note, STEP_SEC * hold * 0.95, isChorus, false);
+        }
+
+        // 5. Ray Toro Twin-Guitar Harmony Voice (intro reprise & soaring chorus!)
+        if (bar.harm) {
+          const hNote = bar.harm[sub];
+          if (hNote > 0) {
+            let hHold = 1;
+            for (let k = sub + 1; k < 8 && bar.harm[k] === -1; k++) hHold++;
+            playLead(time, hNote, STEP_SEC * hHold * 0.95, isChorus, true);
+          }
         }
       }
 
