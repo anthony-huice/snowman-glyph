@@ -89,10 +89,9 @@
       right: 0;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
       gap: 8px;
       z-index: 10;
-      flex-wrap: wrap;
       padding: 2px 0;
     }
 
@@ -485,39 +484,14 @@
     <section class="canvas-stage" aria-label="Escena generativa del pingüino sacando el pulgar">
       <div class="hud-top">
         <div class="hud-greeting">Feliz año nuevo tú 🐧👍</div>
-        <div class="timer" aria-live="off">
-          <span class="pulse-dot" id="timer-dot"></span>
-          <span id="timer-text">t 00.00s</span>
-        </div>
       </div>
 
       <canvas id="penguin-canvas" width="760" height="1032"></canvas>
     </section>
 
-    <section class="telemetry" aria-label="Estado y dedicatoria">
-      <div class="dedication-bar" id="dedication-bar">
-        <span class="dedication-target" id="dedication-target">@penguin</span>
-        <span class="dedication-note" id="dedication-note"></span>
-        <span class="dedication-from" id="dedication-from"></span>
-      </div>
-      <div class="metrics-row">
-        <span class="phase-label" id="phase-label">snowing</span>
-        <span class="metric">parts<strong id="m-parts">0/4</strong></span>
-        <span class="metric">details<strong id="m-details">0/10</strong></span>
-        <span class="metric">flakes<strong id="m-flakes">0</strong></span>
-      </div>
-      <div class="metrics-row">
-        <span class="metric">letters<strong id="m-letters">0</strong></span>
-      </div>
-    </section>
-
     <section class="code-panel" aria-label="Código fuente sincronizado">
       <div class="code-header">
         <span>penguin.ts</span>
-        <span class="code-status">
-          <span class="pulse-dot" id="fps-dot"></span>
-          <span id="fps-text">running · 60 fps</span>
-        </span>
       </div>
       <div class="code-scroll" id="code-scroll" role="list"></div>
     </section>
@@ -1608,16 +1582,8 @@
       }
 
       // ================================================================
-      // 7. RENDER FRAME TO CANVAS & UPDATE TELEMETRY
+      // 7. RENDER FRAME TO CANVAS & SYNC CODE PANEL
       // ================================================================
-      const elTimer = document.getElementById('timer-text');
-      const elPhase = document.getElementById('phase-label');
-      const elParts = document.getElementById('m-parts');
-      const elDetails = document.getElementById('m-details');
-      const elFlakes = document.getElementById('m-flakes');
-      const elLetters = document.getElementById('m-letters');
-      const elFps = document.getElementById('fps-text');
-
       function renderScene(t) {
         clearGrid();
 
@@ -1674,7 +1640,7 @@
         drawStarsAndAurora(t, auroraAmt);
 
         // 6. Drifting Snowflakes
-        const activeFlakes = drawDriftingFlakes(t, auroraAmt);
+        drawDriftingFlakes(t, auroraAmt);
 
         // Paint glyph buffer onto canvas
         ctx.fillStyle = '#000000';
@@ -1683,7 +1649,6 @@
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
 
-        let lettersCount = 0;
         for (let r = 0; r < ROWS; r++) {
           const py = (r + 0.5) * CELL_H;
           const rowOff = r * COLS;
@@ -1691,77 +1656,34 @@
             const idx = rowOff + c;
             const code = gridChar[idx];
             if (code === 0) continue;
-            lettersCount++;
             ctx.fillStyle = `rgba(${gridR[idx]},${gridG[idx]},${gridB[idx]},${gridA[idx].toFixed(2)})`;
             ctx.fillText(String.fromCharCode(code), (c + 0.5) * CELL_W, py);
           }
         }
 
-        // Update telemetry
-        elTimer.textContent = `t ${t.toFixed(2).padStart(5, '0')}s`;
-
-        const partsDone =
-          (floeRev > 0.75 ? 1 : 0) +
-          (bodyRev > 0.75 ? 1 : 0) +
-          (headRev > 0.75 ? 1 : 0) +
-          (armPop > 0.75 ? 1 : 0);
-
-        const detailsDone =
-          (feetRev > 0.6 ? 2 : 0) +
-          (bellyRev > 0.6 ? 1 : 0) +
-          (cheeksRev > 0.5 ? 1 : 0) +
-          (eyesRev > 0.5 ? 2 : 0) +
-          (beakRev > 0.5 ? 1 : 0) +
-          (scarfRev > 0.5 ? 1 : 0) +
-          (thumbPop > 0.7 ? 1 : 0) +
-          (sparkleRev > 0.5 ? 1 : 0);
-
-        elParts.textContent = `${partsDone}/4`;
-        elDetails.textContent = `${detailsDone}/10`;
-        elFlakes.textContent = `${activeFlakes}`;
-        elLetters.textContent = lettersCount.toLocaleString('en-US');
-
-        // Phase & active synchronized code range
+        // Active synchronized code range
         if (t < 0.85) {
-          elPhase.textContent = 'snowing';
           setActiveCodeRange(10, 19);
         } else if (t < 3.05) {
-          elPhase.textContent = 'shaping';
           setActiveCodeRange(21, 28);
         } else if (t < THUMB_START) {
-          elPhase.textContent = 'features';
           setActiveCodeRange(30, 36);
         } else if (t < AURORA_START) {
-          elPhase.textContent = 'thumbs-up';
           setActiveCodeRange(38, 45);
         } else if (t < AURORA_GONE) {
-          elPhase.textContent = 'aurora';
           setActiveCodeRange(47, 54);
         } else {
-          elPhase.textContent = 'polar';
           setActiveCodeRange(56, 62);
         }
       }
 
       // ================================================================
-      // 8. ANIMATION LOOP & CONTROLS
+      // 8. ANIMATION LOOP, URL PARAMS & KEYBOARD SHORTCUTS
       // ================================================================
       let playing = true;
       let simTime = 0;
       let lastFrame = performance.now();
-      let fpsAccum = 0;
-      let fpsFrames = 0;
-      let currentFps = 60;
-
       const stageEl = document.getElementById('stage');
-      const timerDot = document.getElementById('timer-dot');
-      const fpsDot = document.getElementById('fps-dot');
-
-      function updatePlayState() {
-        timerDot.classList.toggle('paused', !playing);
-        fpsDot.classList.toggle('paused', !playing);
-        elFps.textContent = playing ? `running · ${currentFps} fps` : 'paused';
-      }
 
       function toggleCodePanel(forceHidden) {
         const hidden = typeof forceHidden === 'boolean'
@@ -1774,15 +1696,6 @@
         const dt = Math.min(0.08, (now - lastFrame) / 1000);
         lastFrame = now;
 
-        fpsAccum += dt;
-        fpsFrames++;
-        if (fpsAccum >= 0.5) {
-          currentFps = Math.max(1, Math.round(fpsFrames / fpsAccum));
-          fpsAccum = 0;
-          fpsFrames = 0;
-          if (playing) elFps.textContent = `running · ${currentFps} fps`;
-        }
-
         if (playing) {
           simTime = (simTime + dt) % DURATION;
           renderScene(simTime);
@@ -1790,50 +1703,18 @@
         requestAnimationFrame(loop);
       }
 
-      // ================================================================
-      // 9. URL QUERY PARAMETERS & KEYBOARD SHORTCUTS
-      // ================================================================
-      const dedBar = document.getElementById('dedication-bar');
-      const dedTarget = document.getElementById('dedication-target');
-      const dedNote = document.getElementById('dedication-note');
-      const dedFrom = document.getElementById('dedication-from');
-
-      function applyDedication(para, msg, de) {
-        const p = (para || '').trim();
-        const m = (msg || '').trim();
-        const d = (de || '').trim();
-        if (p || m || d) {
-          dedBar.classList.add('has-recipient');
-          dedTarget.textContent = p ? `para ${p}` : '@penguin';
-          dedNote.textContent = m ? `· ${m}` : '';
-          dedFrom.textContent = d ? `— ${d}` : '';
-        } else {
-          dedBar.classList.remove('has-recipient');
-          dedTarget.textContent = '@penguin';
-          dedNote.textContent = '';
-          dedFrom.textContent = '';
-        }
-      }
-
-      // Read initial URL query params (including optional ?t= for deterministic frame preview)
-      let lockedPreviewTime = null;
+      // Read optional URL query params (?code=0, ?t=)
       try {
         const qs = new URLSearchParams(window.location.search);
-        const para = qs.get('para') || '';
-        const msg = qs.get('msg') || '';
-        const de = qs.get('de') || '';
         const codeParam = qs.get('code');
         const tParam = qs.get('t');
         if (codeParam === '0') {
           toggleCodePanel(true);
         }
         if (tParam !== null && !Number.isNaN(Number(tParam))) {
-          lockedPreviewTime = clamp(Number(tParam), 0, DURATION);
-          simTime = lockedPreviewTime;
+          simTime = clamp(Number(tParam), 0, DURATION);
           playing = false;
-          updatePlayState();
         }
-        applyDedication(para, msg, de);
       } catch {
         // Ignore invalid location
       }
@@ -1846,7 +1727,6 @@
           e.preventDefault();
           playing = !playing;
           lastFrame = performance.now();
-          updatePlayState();
         } else if (e.key === 'r' || e.key === 'R') {
           simTime = 0;
           lastActiveStart = -1;
