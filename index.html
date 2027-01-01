@@ -140,62 +140,30 @@
       animation: 2s ease-in-out Cue-In;
     }
 
-    @-webkit-keyframes Cue-In-Greeting {
-      0% {
-        opacity: 0;
-        -webkit-transform: translateX(-50%) scale(.1) rotateX(45deg);
-        transform: translateX(-50%) scale(.1) rotateX(45deg);
-      }
-      to {
-        opacity: 1;
-        -webkit-transform: translateX(-50%) scale(1) rotateX(0);
-        transform: translateX(-50%) scale(1) rotateX(0);
-      }
-    }
-
-    @keyframes Cue-In-Greeting {
-      0% {
-        opacity: 0;
-        -webkit-transform: translateX(-50%) scale(.1) rotateX(45deg);
-        transform: translateX(-50%) scale(.1) rotateX(45deg);
-      }
-      to {
-        opacity: 1;
-        -webkit-transform: translateX(-50%) scale(1) rotateX(0);
-        transform: translateX(-50%) scale(1) rotateX(0);
-      }
-    }
-
     #greeting {
       display: none;
       position: fixed;
-      top: 48px;
-      left: 50%;
-      -webkit-transform: translateX(-50%);
-      transform: translateX(-50%);
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 32px;
       z-index: 10;
       pointer-events: none;
       user-select: none;
       white-space: nowrap;
-      max-width: calc(100vw - 80px);
-      padding: 10px 24px;
-      border-radius: 999px;
-      background: rgba(0, 0, 0, 0.58);
-      border: 2px solid rgba(255, 255, 255, 0.25);
+      align-items: center;
+      justify-content: center;
       color: #fff;
-      font-size: clamp(18px, 5vw, 38px);
+      font-size: clamp(14px, 3.8vw, 19px);
       font-weight: 700;
-      line-height: 1.2;
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      letter-spacing: 0.02em;
+      line-height: 1;
     }
 
     #greeting.visible {
-      display: block;
-      -webkit-animation: 2s ease-in-out Cue-In-Greeting;
-      animation: 2s ease-in-out Cue-In-Greeting;
+      display: flex;
+      -webkit-animation: 2s ease-in-out Cue-In;
+      animation: 2s ease-in-out Cue-In;
     }
   </style>
 </head>
@@ -473,6 +441,9 @@
           this.elapsedTime = 0;
           this.backgroundColor = randomHexColor();
           this.containerColor = randomHexColor();
+          if (this.onBackgroundColorChange) {
+            this.onBackgroundColorChange(this.backgroundColor);
+          }
           this.entities.push(this.createEntity());
         }
 
@@ -655,6 +626,23 @@
 
         var greetingEl = document.getElementById("greeting");
 
+        function contrastColorForHex(hex) {
+          var c = String(hex || "#000000").replace("#", "");
+          if (c.length === 3) c = c[0] + c[0] + c[1] + c[1] + c[2] + c[2];
+          var r = parseInt(c.substr(0, 2), 16) || 0;
+          var g = parseInt(c.substr(2, 2), 16) || 0;
+          var b = parseInt(c.substr(4, 2), 16) || 0;
+          return (r * 299 + g * 587 + b * 114) / 1000 >= 140 ? "#000" : "#fff";
+        }
+
+        if (greetingEl) {
+          greetingEl.style.height = CONFIG.borderInset + "px";
+          greetingEl.style.color = contrastColorForHex(scene.backgroundColor);
+          scene.onBackgroundColorChange = function (bgHex) {
+            greetingEl.style.color = contrastColorForHex(bgHex);
+          };
+        }
+
         function revealScene() {
           if (started) return;
           started = true;
@@ -663,6 +651,7 @@
           scene.element.style.display = "block";
           if (greetingEl && CONFIG.greetingText) {
             greetingEl.textContent = CONFIG.greetingText;
+            greetingEl.style.color = contrastColorForHex(scene.backgroundColor);
             greetingEl.className = "visible";
           }
           document.title = CONFIG.playingTitle;
