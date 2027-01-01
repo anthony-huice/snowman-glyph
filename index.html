@@ -1755,75 +1755,243 @@
       }
 
       // ================================================================
-      // 9. MCR "IT'S NOT A FASHION STATEMENT, IT'S A DEATHWISH" ENGINE
+      // 9. MCR "IT'S NOT A FASHION STATEMENT, IT'S A DEATHWISH" BAND ENGINE
       // ================================================================
       const btnAudio = document.getElementById('btn-audio');
-      const BPM = 168;
-      const STEP_SEC = 60 / BPM / 2; // driving eighth note (~0.1786s)
-      const TOTAL_BARS = 24;
-      const TOTAL_STEPS = TOTAL_BARS * 8;
+      const BPM = 104;
+      const STEP_SEC = 60 / BPM / 4; // 16th-note punk strums (~0.1442s)
 
-      // Key: C# harmonic/natural minor (C#m, A, B, G#7, E, A#dim)
-      const BARS = [
-        // 0-3: Iconic urgent intro riff (C#m -> A -> B -> G#7)
-        { mode: 'intro', bass: 37, chord: [49, 56, 61], mel: [73, 76, 75, 73, 71, 73, 68, 71], crash: true },
-        { mode: 'intro', bass: 45, chord: [45, 52, 57], mel: [69, 73, 71, 69, 68, 69, 73, 71] },
-        { mode: 'intro', bass: 47, chord: [47, 54, 59], mel: [71, 75, 73, 71, 68, 71, 75, 73] },
-        { mode: 'intro', bass: 44, chord: [44, 51, 56, 60], mel: [72, 75, 73, 72, 68, 72, 75, 72], fill: true },
+      // Exact guitar & bass transcription in C# minor (Standard Tuning)
+      // Each entry = 8 sixteenth notes (2 beats = half a 4/4 bar)
+      const CSm = [49, 56, 61];
+      const A5  = [45, 52, 57];
+      const B5  = [47, 54, 59];
+      const Gs5 = [44, 51, 56];
+      const E5  = [40, 47, 52];
+      const Asd = [46, 52, 58]; // A#dim chromatic climb in finale
 
-        // 4-7: Twin-guitar harmony intro reprise (C#m -> A -> E -> G#7)
-        { mode: 'twin', bass: 37, chord: [49, 56, 61], mel: [73, -1, 76, 75, 73, 71, 73, 68], harm: [76, -1, 80, 78, 76, 75, 76, 73], crash: true },
-        { mode: 'twin', bass: 45, chord: [45, 52, 57], mel: [69, -1, 73, 71, 69, 68, 69, 73], harm: [73, -1, 76, 75, 73, 71, 73, 76] },
-        { mode: 'twin', bass: 40, chord: [40, 47, 52], mel: [76, -1, 75, 73, 71, 73, 75, 76], harm: [80, -1, 78, 76, 75, 76, 78, 80] },
-        { mode: 'twin', bass: 44, chord: [44, 51, 56, 60], mel: [75, -1, 73, 72, 68, 72, 75, 72], harm: [80, -1, 76, 75, 72, 75, 78, 75], fill: true },
+      const RIFF_BARS = [
+        // --- 0-3: ICONIC SOLO CRUNCH GUITAR INTRO (no drums yet!) ---
+        // A4+G6: 6-x-6-6-x-6-6-6 | E5+G: 6-6-6-6-8-9-8-6 | E7+G: 9-x-9-9-8-8-8-8 | E4+G: 8-6-8-6-5-5-5-5
+        { mode: 'solo',  dyadRoot: 49, mel: [61,  0, 61, 61,  0, 61, 61, 61] },
+        { mode: 'solo',  dyadRoot: 45, mel: [61, 61, 61, 61, 63, 64, 63, 61] },
+        { mode: 'solo',  dyadRoot: 47, mel: [64,  0, 64, 64, 63, 63, 63, 63] },
+        { mode: 'solo',  dyadRoot: 44, mel: [63, 61, 63, 61, 60, 60, 60, 60] },
 
-        // 8-15: Palm-muted driving verse & pre-chorus ("Do you remember back there...")
-        { mode: 'verse', bass: 37, chord: [49, 56, 61], mel: [73, 73, 75, 76, 75, 73, 71,  0] },
-        { mode: 'verse', bass: 45, chord: [45, 52, 57], mel: [69, 69, 71, 73, 71, 69, 68,  0] },
-        { mode: 'verse', bass: 47, chord: [47, 54, 59], mel: [71, 71, 73, 75, 73, 71, 68,  0] },
-        { mode: 'verse', bass: 44, chord: [44, 51, 56, 60], mel: [72, 75, 73, 72, 68, -1, 72, 73] },
-        { mode: 'verse', bass: 45, chord: [45, 52, 57], bass2: 47, chord2: [47, 54, 59], mel: [69, 71, 73, 75, 73, 71, 73, 75] },
-        { mode: 'verse', bass: 44, chord: [44, 51, 56, 60], bass2: 45, chord2: [45, 52, 57], mel: [75, 73, 72, 68, 69, 71, 73, 75] },
-        { mode: 'verse', bass: 47, chord: [47, 54, 59], bass2: 49, chord2: [49, 56, 61], mel: [75, 76, 75, 73, 71, 73, 75, 73] },
-        { mode: 'verse', bass: 44, chord: [44, 51, 56, 60], bass2: 45, chord2: [45, 52, 57], mel: [72, 72, 75, 73, 72, 73, 75, 76], fill: true },
+        // --- 4-7: INTRO PASS 2 (bass + hats enter -> G#5 palm-mute buildup!) ---
+        { mode: 'intro2', dyadRoot: 49, bass: 37, mel: [61,  0, 61, 61,  0, 61, 61, 61] },
+        { mode: 'intro2', dyadRoot: 45, bass: 45, mel: [61, 61, 61, 61, 63, 64, 63, 61] },
+        { mode: 'intro2', dyadRoot: 47, bass: 47, mel: [64,  0, 64, 64, 63, 63, 63, 63] },
+        { mode: 'build',  chord: Gs5,   bass: 44, mel: [ 0,  0,  0,  0,  0,  0,  0,  0], fill: true },
 
-        // 16-19: Soaring Chorus ("We never got that far / This helps me to think all through the night...")
-        { mode: 'chorus', bass: 45, chord: [45, 52, 57], mel: [76, 75, 73, 71, 73, -1, 75, 76], harm: [80, 78, 76, 75, 76, -1, 78, 80], crash: true },
-        { mode: 'chorus', bass: 47, chord: [47, 54, 59], bass2: 40, chord2: [40, 47, 52], mel: [75, -1, 73, 71, 76, -1, 75, 73] },
-        { mode: 'chorus', bass: 47, chord: [47, 54, 59], bass2: 37, chord2: [49, 56, 61], mel: [75, -1, 76, 75, 73, -1, 71, 68] },
-        { mode: 'chorus', bass: 45, chord: [45, 52, 57], bass2: 47, chord2: [47, 54, 59], mel: [73, 75, 76, 75, 73, 71, 75, 76] },
+        // --- 8-11: FULL-BAND EXPLOSION OCTAVE RIFF (Ray octaves + Frank power chords!) ---
+        { mode: 'full', chord: CSm, bass: 37, oct: [64, 64, 64, 64, 64, 64, 64, 63], crash: true },
+        { mode: 'full', chord: A5,  bass: 45, oct: [64, 64, 64, 64, 64, 64, 64, 66] },
+        { mode: 'full', chord: B5,  bass: 47, oct: [68, 68, 68, 68, 68, 68, 68, 66] },
+        { mode: 'full', chord: Gs5, bass: 44, oct: [64, 64, 64, 64, 66, 66, 63, 63] },
 
-        // 20-23: Iconic Chromatic Climax (A -> A#dim -> B -> C#m / "When you go, just know that I will remember you!")
-        { mode: 'chorus', bass: 45, chord: [45, 52, 57], bass2: 46, chord2: [46, 52, 58], mel: [73, -1, 75, 76, 75, -1, 73, 70], crash: true },
-        { mode: 'chorus', bass: 47, chord: [47, 54, 59], bass2: 37, chord2: [49, 56, 61], mel: [71, 73, 75, 76, 73, -1, 76, 75], harm: [75, 76, 78, 80, 76, -1, 80, 78] },
-        { mode: 'chorus', bass: 40, chord: [40, 47, 52], bass2: 45, chord2: [45, 52, 57], mel: [76, -1, 80, 78, 76, 75, 73, 71], harm: [80, -1, 83, 81, 80, 78, 76, 75] },
-        { mode: 'chorus', bass: 47, chord: [47, 54, 59], bass2: 44, chord2: [44, 51, 56, 60], mel: [75, -1, 73, 72, 75, -1, 73, 72], fill: true }
+        // --- 12-13: PRE-VERSE SYNCOPATED OCTAVE BREAK (C# -> E -> G# A G#) ---
+        { mode: 'preverse', chord: CSm, bass: 37, oct: [61,  0, 61, 61,  0, 61, 61, 61], crash: true },
+        { mode: 'preverse', chord: E5,  chord2: Gs5, bass: 40, bass2: 44, oct: [64,  0, 64, 64, 68, 68, 69, 68], fill: true },
+
+        // --- 14-17: VERSE 1 ("Do you remember back there when we met?") ---
+        { mode: 'verse', chord: CSm, bass: 37, oct: [61, 61, 61, 61, 61, 61, 61, 61], crash: true },
+        { mode: 'verse', chord: A5,  bass: 45, oct: [61, 61, 63, 63, 64, 64, 63, 61] },
+        { mode: 'verse', chord: B5,  bass: 47, oct: [64, 64, 64, 64, 63, 63, 63, 63] },
+        { mode: 'verse', chord: Gs5, bass: 44, pedal: [44, 51, 44, 52, 44, 54, 44, 51] },
+
+        // --- 18-21: PRE-CHORUS ("I'm coming back from the dead / Taking back the life you stole!") ---
+        { mode: 'prech', chord: CSm, bass: 37, oct: [61, 61, 61, 61, 63, 63, 64, 64] },
+        { mode: 'prech', chord: B5,  bass: 47, oct: [59, 59, 59, 59, 63, 63, 64, 64] },
+        { mode: 'prech', chord: Gs5, bass: 44, oct: [63, 63, 63, 63, 63, 63, 63, 63] },
+        { mode: 'punch', chords: [Gs5, A5, Gs5, A5, A5, 0, A5, B5], basses: [44, 45, 44, 45, 45, 0, 45, 47], fill: true },
+
+        // --- 22-29: CHORUS ("We never got that far / Bright lights that won't kill me now!") ---
+        { mode: 'chorus', chord: E5,  bass: 40, oct: [64, 64, 64, 64, 66, 66, 64, 66], crash: true },
+        { mode: 'chorus', chord: B5,  chord2: CSm, bass: 47, bass2: 49, oct: [68, 68, 68, 68, 68, 69, 68, 66] },
+        { mode: 'chorus', chord: A5,  bass: 45, oct: [64, 64, 64, 64, 64, 64, 64, 64] },
+        { mode: 'chorus', chord: B5,  bass: 47, oct: [66, 66, 66, 66, 66, 66, 66, 66] },
+        { mode: 'chorus', chord: E5,  bass: 40, oct: [64, 64, 64, 64, 66, 66, 68, 66], crash: true },
+        { mode: 'chorus', chord: B5,  chord2: CSm, bass: 47, bass2: 49, oct: [64,  0, 64, 64,  0, 64, 64, 64] },
+        { mode: 'chorus', chord: A5,  bass: 45, oct: [69, 69, 68, 68, 66, 66, 64, 64] },
+        { mode: 'chorus', chord: B5,  bass: 47, oct: [66, 66, 66, 66, 68, 68, 66, 63], fill: true },
+
+        // --- 30-37: ICONIC FINALE ("When you go, just know that I will remember you!") ---
+        { mode: 'finale', chord: E5,  bass: 40, oct: [64, 64, 64, 64, 64, 63, 64, 64], crash: true },
+        { mode: 'finale', chord: A5,  chord2: Asd, bass: 45, bass2: 46, oct: [61, 61, 61, 61, 63, 63, 64, 64] },
+        { mode: 'finale', chord: B5,  chord2: CSm, bass: 47, bass2: 49, oct: [68, 68, 68, 68, 66, 66, 66, 66] },
+        { mode: 'finale', chord: Gs5, chord2: A5,  bass: 44, bass2: 45, oct: [64, 64, 66, 66, 68, 68, 69, 69] },
+        { mode: 'finale', chord: A5,  chord2: B5,  bass: 45, bass2: 47, oct: [69, 69, 69, 69, 71, 71, 69, 69], crash: true },
+        { mode: 'finale', chord: CSm, chord2: B5,  bass: 49, bass2: 47, oct: [68, 68, 68, 68, 69, 69, 68, 68] },
+        { mode: 'finale', chord: A5,  chord2: Gs5, bass: 45, bass2: 44, oct: [66, 66, 66, 66, 63, 63, 63, 63] },
+        { mode: 'outro',  chord: CSm, chord2: E5,  bass: 37, bass2: 40, oct: [61,  0, 61, 61, 64,  0, 64, 64], fill: true }
       ];
+      const TOTAL_BARS = RIFF_BARS.length;
+      const TOTAL_STEPS = TOTAL_BARS * 8;
 
       function midiToHz(m) {
         return 440 * Math.pow(2, (m - 69) / 12);
       }
 
-      function makeDistortionCurve(amount) {
+      // Warm asymmetric tube overdrive transfer curve (even + odd Marshall harmonics, no harsh fizz)
+      function makeTubeCurve(drive, bias) {
         const n = 2048;
         const curve = new Float32Array(n);
+        const offset = Math.tanh(bias);
         for (let i = 0; i < n; i++) {
           const x = (i * 2) / n - 1;
-          curve[i] = ((3 + amount) * x * 20 * (Math.PI / 180)) / (Math.PI + amount * Math.abs(x));
+          curve[i] = Math.tanh(x * drive + bias) - offset;
         }
         return curve;
       }
 
+      // Subtle cohesive rock studio room reverb (~0.28s stereo, RMS-normalized)
+      function createRoomIR(ctx) {
+        const sr = ctx.sampleRate;
+        const len = Math.floor(sr * 0.28);
+        const buf = ctx.createBuffer(2, len, sr);
+        for (let ch = 0; ch < 2; ch++) {
+          const d = buf.getChannelData(ch);
+          let lp = 0;
+          let sumSq = 0;
+          for (let i = 0; i < len; i++) {
+            const t = i / sr;
+            const decay = Math.pow(1 - i / len, 2.4) * Math.exp(-t * 7.5);
+            const raw = (Math.random() * 2 - 1) * decay;
+            lp = lp * 0.65 + raw * 0.35;
+            d[i] = lp;
+            sumSq += lp * lp;
+          }
+          const norm = 0.9 / Math.sqrt(sumSq || 1);
+          for (let i = 0; i < len; i++) d[i] *= norm;
+        }
+        return buf;
+      }
+
+      // Custom PeriodicWave modeled after a bridge-humbucker electric guitar
+      function createGuitarWave(ctx) {
+        const H = 22;
+        const real = new Float32Array(H);
+        const imag = new Float32Array(H);
+        for (let n = 1; n < H; n++) {
+          // Physical pick-position comb notch + warm humbucker harmonic decay
+          const pickNotch = Math.abs(Math.sin(n * Math.PI * 0.145));
+          const oddBoost = n % 2 === 1 ? 1.12 : 0.88;
+          imag[n] = (1 / Math.pow(n, 0.80)) * (0.35 + 0.65 * pickNotch) * oddBoost;
+        }
+        return ctx.createPeriodicWave(real, imag, { disableNormalization: false });
+      }
+
+      // Custom PeriodicWave modeled after a picked Fender Precision Bass
+      function createBassWave(ctx) {
+        const H = 12;
+        const real = new Float32Array(H);
+        const imag = new Float32Array(H);
+        const amps = [0, 1.0, 0.74, 0.46, 0.28, 0.18, 0.11, 0.08, 0.05, 0.035, 0.02, 0.012];
+        for (let n = 1; n < H; n++) imag[n] = amps[n];
+        return ctx.createPeriodicWave(real, imag, { disableNormalization: false });
+      }
+
+      // Pre-rendered metallic brass cymbal buffer (6 inharmonic partials + shimmer)
+      function createCymbalBuffer(ctx) {
+        const sr = ctx.sampleRate;
+        const len = Math.floor(sr * 1.1);
+        const buf = ctx.createBuffer(1, len, sr);
+        const d = buf.getChannelData(0);
+        const freqs = [263, 391, 476, 672, 695, 1028];
+        let prev = 0;
+        for (let i = 0; i < len; i++) {
+          const t = i / sr;
+          let metal = 0;
+          for (let f = 0; f < freqs.length; f++) {
+            metal += Math.sin(2 * Math.PI * freqs[f] * t) >= 0 ? 1 : -1;
+          }
+          metal /= freqs.length;
+          const noise = Math.random() * 2 - 1;
+          const mix = metal * 0.40 + noise * 0.60;
+          const hp = mix - prev * 0.78;
+          prev = mix;
+          d[i] = Math.tanh(hp * 1.25);
+        }
+        return buf;
+      }
+
       let audioCtx = null;
       let masterGain = null;
-      let guitarBus = null;
-      let leadDelay = null;
+      let roomSend = null;
+      let leadAmpIn = null;
+      let leadPanner = null;
+      let rhythmAmpIn = null;
+      let bassBus = null;
+      let guitarWave = null;
+      let bassWave = null;
       let noiseBuf = null;
+      let cymbalBuf = null;
+      let lastOctNote = 0;
       let audioPlaying = false;
       let userMuted = false;
       let seqTimer = null;
       let nextStepTime = 0;
       let currentStep = 0;
+
+      // Celestion Vintage 30 4x12 Marshall Guitar Amp + Cabinet Simulator (24 dB/oct speaker roll-off)
+      function buildGuitarRig(ctx, drive, bias, pan, presHz, presGain, cabLpHz, outGain) {
+        const hp = ctx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.value = 95;
+        hp.Q.value = 0.85;
+
+        const shaper = ctx.createWaveShaper();
+        shaper.curve = makeTubeCurve(drive, bias);
+        shaper.oversample = '2x';
+
+        // Remove boxy 420Hz cardboard resonance
+        const scoop = ctx.createBiquadFilter();
+        scoop.type = 'peaking';
+        scoop.frequency.value = 420;
+        scoop.Q.value = 1.1;
+        scoop.gain.value = -3.2;
+
+        // Celestion Vintage 30 upper-mid crunch presence
+        const pres = ctx.createBiquadFilter();
+        pres.type = 'peaking';
+        pres.frequency.value = presHz;
+        pres.Q.value = 1.0;
+        pres.gain.value = presGain;
+
+        // Steep 24 dB/oct dual lowpass cabinet speaker roll-off (eliminates digital distortion fizz!)
+        const lp1 = ctx.createBiquadFilter();
+        lp1.type = 'lowpass';
+        lp1.frequency.value = cabLpHz;
+        lp1.Q.value = 0.78;
+
+        const lp2 = ctx.createBiquadFilter();
+        lp2.type = 'lowpass';
+        lp2.frequency.value = cabLpHz * 1.08;
+        lp2.Q.value = 0.72;
+
+        const gain = ctx.createGain();
+        gain.gain.value = outGain;
+
+        const panner = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+
+        hp.connect(shaper);
+        shaper.connect(scoop);
+        scoop.connect(pres);
+        pres.connect(lp1);
+        lp1.connect(lp2);
+        lp2.connect(gain);
+        if (panner) {
+          panner.pan.value = pan;
+          gain.connect(panner);
+          panner.connect(masterGain);
+          panner.connect(roomSend);
+        } else {
+          gain.connect(masterGain);
+          gain.connect(roomSend);
+        }
+        return { input: hp, panner };
+      }
 
       function initAudio() {
         if (audioCtx) return;
@@ -1832,266 +2000,430 @@
         audioCtx = new AC();
 
         const comp = audioCtx.createDynamicsCompressor();
-        comp.threshold.value = -13;
-        comp.knee.value = 16;
-        comp.ratio.value = 6;
-        comp.attack.value = 0.004;
-        comp.release.value = 0.12;
+        comp.threshold.value = -11;
+        comp.knee.value = 14;
+        comp.ratio.value = 4.2;
+        comp.attack.value = 0.005;
+        comp.release.value = 0.14;
 
         masterGain = audioCtx.createGain();
-        masterGain.gain.value = 0.42;
+        masterGain.gain.value = 0.54;
         masterGain.connect(comp);
         comp.connect(audioCtx.destination);
 
-        // Marshall-style high-gain guitar amp bus (highpass -> overdrive -> cab EQ)
-        const hp = audioCtx.createBiquadFilter();
-        hp.type = 'highpass';
-        hp.frequency.value = 115;
+        // Cohesive studio room ambience (clean -16 dB wet room)
+        const roomConv = audioCtx.createConvolver();
+        roomConv.buffer = createRoomIR(audioCtx);
+        const roomGain = audioCtx.createGain();
+        roomGain.gain.value = 0.18;
+        roomConv.connect(roomGain);
+        roomGain.connect(masterGain);
+        roomSend = roomConv;
 
-        const shaper = audioCtx.createWaveShaper();
-        shaper.curve = makeDistortionCurve(52);
-        shaper.oversample = '2x';
+        // Ray Toro Lead / Octave Guitar Rig (crisp Marshall JCM800 crunch, panned left)
+        const leadRig = buildGuitarRig(audioCtx, 2.7, 0.14, -0.26, 2350, 4.5, 4400, 0.48);
+        leadAmpIn = leadRig.input;
+        leadPanner = leadRig.panner;
 
-        const midBoost = audioCtx.createBiquadFilter();
-        midBoost.type = 'peaking';
-        midBoost.frequency.value = 1150;
-        midBoost.Q.value = 1.1;
-        midBoost.gain.value = 3.5;
+        // Frank Iero Rhythm Guitar Rig (thick warm Les Paul overdrive, panned right)
+        const rhythmRig = buildGuitarRig(audioCtx, 4.0, 0.20, 0.34, 1550, -2.0, 3200, 0.30);
+        rhythmAmpIn = rhythmRig.input;
 
-        const cab = audioCtx.createBiquadFilter();
-        cab.type = 'lowpass';
-        cab.frequency.value = 2650;
-        cab.Q.value = 0.85;
+        // Mikey Way Picked P-Bass Bus (warm tube grit + punchy low-mids for phone clarity)
+        const bShape = audioCtx.createWaveShaper();
+        bShape.curve = makeTubeCurve(1.75, 0.07);
+        const bGrowl = audioCtx.createBiquadFilter();
+        bGrowl.type = 'peaking';
+        bGrowl.frequency.value = 340;
+        bGrowl.Q.value = 1.0;
+        bGrowl.gain.value = 3.2;
+        const bLp = audioCtx.createBiquadFilter();
+        bLp.type = 'lowpass';
+        bLp.frequency.value = 1200;
+        const bOut = audioCtx.createGain();
+        bOut.gain.value = 0.45;
+        bShape.connect(bGrowl);
+        bGrowl.connect(bLp);
+        bLp.connect(bOut);
+        bOut.connect(masterGain);
+        bassBus = bShape;
 
-        const gOut = audioCtx.createGain();
-        gOut.gain.value = 0.25;
+        guitarWave = createGuitarWave(audioCtx);
+        bassWave = createBassWave(audioCtx);
+        cymbalBuf = createCymbalBuffer(audioCtx);
 
-        hp.connect(shaper);
-        shaper.connect(midBoost);
-        midBoost.connect(cab);
-        cab.connect(gOut);
-        gOut.connect(masterGain);
-        guitarBus = hp;
-
-        // Atmospheric post-hardcore slapback delay on lead guitars
-        const dly = audioCtx.createDelay(0.4);
-        dly.delayTime.value = 0.135;
-        const fb = audioCtx.createGain();
-        fb.gain.value = 0.24;
-        const wet = audioCtx.createGain();
-        wet.gain.value = 0.22;
-        dly.connect(fb);
-        fb.connect(dly);
-        dly.connect(wet);
-        wet.connect(masterGain);
-        leadDelay = dly;
-
-        // Reusable white noise buffer for punk drums & cymbals
-        const len = Math.floor(audioCtx.sampleRate * 1.4);
+        const len = Math.floor(audioCtx.sampleRate * 1.0);
         noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
         const ch = noiseBuf.getChannelData(0);
         for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
       }
 
-      function playPowerChord(time, midis, dur, palmMuted, accent) {
-        const g = audioCtx.createGain();
-        const peak = palmMuted ? (accent ? 0.30 : 0.20) : (accent ? 0.44 : 0.32);
-        const decayDur = palmMuted ? dur * 0.55 : dur * 0.96;
-        g.gain.setValueAtTime(0.0001, time);
-        g.gain.linearRampToValueAtTime(peak, time + 0.005);
-        g.gain.exponentialRampToValueAtTime(palmMuted ? 0.015 : 0.12, time + decayDur);
-        g.gain.linearRampToValueAtTime(0.0001, time + dur);
-        g.connect(guitarBus);
+      // Plucked electric guitar strum (multiple strings + real pick transient + optional slide + string damping)
+      function playGuitar(bus, time, midis, dur, opts = {}) {
+        const { vol = 0.34, palmMute = false, pickBright = 3200, weights = null, slideFrom = null } = opts;
+
+        const strLp = audioCtx.createBiquadFilter();
+        strLp.type = 'lowpass';
+        const startCut = palmMute ? 1300 : 4500;
+        const endCut = palmMute ? 420 : 2000;
+        strLp.frequency.setValueAtTime(startCut, time);
+        strLp.frequency.exponentialRampToValueAtTime(endCut, time + Math.max(0.03, dur * 0.85));
+        strLp.Q.value = palmMute ? 1.5 : 0.75;
+
+        const env = audioCtx.createGain();
+        const peak = palmMute ? vol * 0.78 : vol;
+        const decTime = palmMute ? dur * 0.52 : dur * 0.96;
+        env.gain.setValueAtTime(0.0001, time);
+        env.gain.linearRampToValueAtTime(peak, time + 0.003);
+        env.gain.exponentialRampToValueAtTime(palmMute ? 0.012 : peak * 0.40, time + decTime);
+        env.gain.linearRampToValueAtTime(0.0001, time + dur + 0.015);
+
+        strLp.connect(env);
+        env.connect(bus);
 
         for (let i = 0; i < midis.length; i++) {
           const osc = audioCtx.createOscillator();
-          osc.type = 'sawtooth';
-          osc.frequency.setValueAtTime(midiToHz(midis[i]), time);
-          osc.detune.setValueAtTime(i === 1 ? 6 : (i === 2 ? -6 : (i === 3 ? 4 : 0)), time);
-          osc.connect(g);
-          osc.start(time);
-          osc.stop(time + dur + 0.02);
+          osc.setPeriodicWave(guitarWave);
+          const strumT = time + i * 0.0018;
+          const targetHz = midiToHz(midis[i]);
+          if (slideFrom && slideFrom[i] && slideFrom[i] !== midis[i]) {
+            osc.frequency.setValueAtTime(midiToHz(slideFrom[i]), strumT);
+            osc.frequency.exponentialRampToValueAtTime(targetHz, strumT + 0.022);
+          } else {
+            osc.frequency.setValueAtTime(targetHz, strumT);
+          }
+          osc.detune.setValueAtTime((i - 0.5) * 4.0, strumT);
+
+          if (weights && weights[i] !== undefined) {
+            const sg = audioCtx.createGain();
+            sg.gain.value = weights[i];
+            osc.connect(sg);
+            sg.connect(strLp);
+          } else {
+            osc.connect(strLp);
+          }
+          osc.start(strumT);
+          osc.stop(time + dur + 0.025);
         }
+
+        // Crisp plectrum pick transient
+        const pick = audioCtx.createBufferSource();
+        pick.buffer = noiseBuf;
+        const pBp = audioCtx.createBiquadFilter();
+        pBp.type = 'bandpass';
+        pBp.frequency.value = pickBright;
+        pBp.Q.value = 1.6;
+        const pG = audioCtx.createGain();
+        pG.gain.setValueAtTime(palmMute ? vol * 0.22 : vol * 0.14, time);
+        pG.gain.exponentialRampToValueAtTime(0.0005, time + 0.010);
+        pick.connect(pBp);
+        pBp.connect(pG);
+        pG.connect(bus);
+        pick.start(time, (time * 13.7) % 0.4, 0.014);
       }
 
-      function playBass(time, midi, dur, accent) {
-        const freq = midiToHz(midi);
+      // Picked Fender Precision Bass
+      function playBass(time, midi, dur, accent = false) {
         const osc = audioCtx.createOscillator();
+        osc.setPeriodicWave(bassWave);
+        osc.frequency.setValueAtTime(midiToHz(midi), time);
+
         const lp = audioCtx.createBiquadFilter();
-        const g = audioCtx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(freq, time);
         lp.type = 'lowpass';
-        lp.frequency.setValueAtTime(accent ? 620 : 410, time);
+        lp.frequency.setValueAtTime(accent ? 1200 : 880, time);
+        lp.frequency.exponentialRampToValueAtTime(300, time + dur * 0.9);
+
+        const g = audioCtx.createGain();
+        const peak = accent ? 0.46 : 0.36;
         g.gain.setValueAtTime(0.0001, time);
-        g.gain.linearRampToValueAtTime(accent ? 0.36 : 0.26, time + 0.006);
-        g.gain.exponentialRampToValueAtTime(0.001, time + dur * 0.94);
+        g.gain.linearRampToValueAtTime(peak, time + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.02, time + dur * 0.92);
+        g.gain.linearRampToValueAtTime(0.0001, time + dur + 0.01);
+
         osc.connect(lp);
         lp.connect(g);
-        g.connect(masterGain);
+        g.connect(bassBus);
         osc.start(time);
         osc.stop(time + dur + 0.02);
+
+        // Bass pick clank
+        const clk = audioCtx.createBufferSource();
+        clk.buffer = noiseBuf;
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 1350;
+        bp.Q.value = 2.0;
+        const cg = audioCtx.createGain();
+        cg.gain.setValueAtTime(0.11, time);
+        cg.gain.exponentialRampToValueAtTime(0.0005, time + 0.011);
+        clk.connect(bp);
+        bp.connect(cg);
+        cg.connect(bassBus);
+        clk.start(time, (time * 9.3) % 0.4, 0.014);
       }
 
-      function playLead(time, midi, dur, intensity, isHarmony = false) {
-        const freq = midiToHz(midi);
-        const o1 = audioCtx.createOscillator();
-        const o2 = audioCtx.createOscillator();
-        const lp = audioCtx.createBiquadFilter();
-        const g = audioCtx.createGain();
-
-        o1.type = isHarmony ? 'sawtooth' : 'square';
-        o2.type = 'sawtooth';
-        o1.frequency.setValueAtTime(freq, time);
-        o2.frequency.setValueAtTime(freq, time);
-        o2.detune.setValueAtTime(isHarmony ? -8 : 8, time);
-
-        if (dur > STEP_SEC * 1.35) {
-          const lfo = audioCtx.createOscillator();
-          const lfoG = audioCtx.createGain();
-          lfo.frequency.setValueAtTime(6.2, time);
-          lfoG.gain.setValueAtTime(12, time);
-          lfo.connect(lfoG);
-          lfoG.connect(o1.detune);
-          lfoG.connect(o2.detune);
-          lfo.start(time + 0.06);
-          lfo.stop(time + dur + 0.04);
-        }
-
-        lp.type = 'lowpass';
-        lp.frequency.setValueAtTime(isHarmony ? 2400 : (intensity ? 3400 : 2800), time);
-        lp.Q.value = 1.35;
-
-        const peak = isHarmony ? 0.11 : (intensity ? 0.20 : 0.16);
-        g.gain.setValueAtTime(0.0001, time);
-        g.gain.linearRampToValueAtTime(peak, time + 0.009);
-        g.gain.setValueAtTime(peak * 0.86, time + Math.max(0.02, dur - 0.04));
-        g.gain.exponentialRampToValueAtTime(0.0008, time + dur + 0.03);
-
-        o1.connect(lp);
-        o2.connect(lp);
-        lp.connect(g);
-        g.connect(masterGain);
-        g.connect(leadDelay);
-
-        o1.start(time);
-        o2.start(time);
-        o1.stop(time + dur + 0.05);
-        o2.stop(time + dur + 0.05);
-      }
-
-      function playKick(time, punch = 0.56) {
+      // Acoustic Rock Kick Drum (sub body + beater click)
+      function playKick(time, punch = 0.62) {
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(165, time);
-        osc.frequency.exponentialRampToValueAtTime(40, time + 0.10);
+        osc.frequency.setValueAtTime(150, time);
+        osc.frequency.exponentialRampToValueAtTime(46, time + 0.085);
         g.gain.setValueAtTime(punch, time);
-        g.gain.exponentialRampToValueAtTime(0.001, time + 0.15);
+        g.gain.exponentialRampToValueAtTime(0.001, time + 0.16);
         osc.connect(g);
         g.connect(masterGain);
         osc.start(time);
-        osc.stop(time + 0.16);
-      }
+        osc.stop(time + 0.17);
 
-      function playSnare(time, vol = 0.32) {
-        const src = audioCtx.createBufferSource();
-        src.buffer = noiseBuf;
+        // Wooden beater click so kick cuts cleanly on phone speakers
+        const click = audioCtx.createBufferSource();
+        click.buffer = noiseBuf;
         const bp = audioCtx.createBiquadFilter();
         bp.type = 'bandpass';
-        bp.frequency.value = 1950;
-        bp.Q.value = 0.80;
-        const ng = audioCtx.createGain();
-        ng.gain.setValueAtTime(vol, time);
-        ng.gain.exponentialRampToValueAtTime(0.001, time + 0.15);
-        src.connect(bp);
-        bp.connect(ng);
-        ng.connect(masterGain);
-        src.start(time);
-        src.stop(time + 0.16);
-
-        const body = audioCtx.createOscillator();
-        const bg = audioCtx.createGain();
-        body.type = 'triangle';
-        body.frequency.setValueAtTime(220, time);
-        body.frequency.exponentialRampToValueAtTime(110, time + 0.055);
-        bg.gain.setValueAtTime(vol * 0.78, time);
-        bg.gain.exponentialRampToValueAtTime(0.001, time + 0.075);
-        body.connect(bg);
-        bg.connect(masterGain);
-        body.start(time);
-        body.stop(time + 0.085);
+        bp.frequency.value = 2900;
+        bp.Q.value = 1.4;
+        const cg = audioCtx.createGain();
+        cg.gain.setValueAtTime(punch * 0.24, time);
+        cg.gain.exponentialRampToValueAtTime(0.0008, time + 0.012);
+        click.connect(bp);
+        bp.connect(cg);
+        cg.connect(masterGain);
+        click.start(time, 0, 0.016);
       }
 
-      function playHat(time, crash = false) {
+      // Acoustic Maple Rock Snare (shell tone + wire rattle + room ambience)
+      function playSnare(time, vol = 0.36) {
         const src = audioCtx.createBufferSource();
         src.buffer = noiseBuf;
         const hp = audioCtx.createBiquadFilter();
         hp.type = 'highpass';
-        hp.frequency.value = crash ? 5400 : 7600;
+        hp.frequency.value = 1450;
+        const pk = audioCtx.createBiquadFilter();
+        pk.type = 'peaking';
+        pk.frequency.value = 3400;
+        pk.gain.value = 4.0;
+        const ng = audioCtx.createGain();
+        ng.gain.setValueAtTime(vol, time);
+        ng.gain.exponentialRampToValueAtTime(0.001, time + 0.155);
+        src.connect(hp);
+        hp.connect(pk);
+        pk.connect(ng);
+        ng.connect(masterGain);
+        ng.connect(roomSend);
+        src.start(time, (time * 5.1) % 0.3, 0.165);
+
+        const body = audioCtx.createOscillator();
+        const bg = audioCtx.createGain();
+        body.type = 'triangle';
+        body.frequency.setValueAtTime(210, time);
+        body.frequency.exponentialRampToValueAtTime(128, time + 0.055);
+        bg.gain.setValueAtTime(vol * 0.85, time);
+        bg.gain.exponentialRampToValueAtTime(0.001, time + 0.095);
+        body.connect(bg);
+        bg.connect(masterGain);
+        bg.connect(roomSend);
+        body.start(time);
+        body.stop(time + 0.105);
+      }
+
+      // Acoustic Rock Tom (for energetic MCR fills)
+      function playTom(time, startHz, endHz, vol = 0.36) {
+        const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
-        const dur = crash ? 0.62 : 0.048;
-        g.gain.setValueAtTime(crash ? 0.21 : 0.095, time);
-        g.gain.exponentialRampToValueAtTime(0.001, time + dur);
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(startHz, time);
+        osc.frequency.exponentialRampToValueAtTime(endHz, time + 0.11);
+        g.gain.setValueAtTime(vol, time);
+        g.gain.exponentialRampToValueAtTime(0.001, time + 0.17);
+        osc.connect(g);
+        g.connect(masterGain);
+        g.connect(roomSend);
+        osc.start(time);
+        osc.stop(time + 0.18);
+      }
+
+      // Metallic Zildjian-style Hi-Hat / Open Hat / Crash Cymbal
+      function playCymbal(time, type = 'hat') {
+        const src = audioCtx.createBufferSource();
+        src.buffer = cymbalBuf;
+        const hp = audioCtx.createBiquadFilter();
+        hp.type = 'highpass';
+        const g = audioCtx.createGain();
+        let dur, vol;
+        if (type === 'crash') {
+          hp.frequency.value = 3400;
+          dur = 0.92;
+          vol = 0.24;
+        } else if (type === 'open') {
+          hp.frequency.value = 5200;
+          dur = 0.24;
+          vol = 0.15;
+        } else {
+          hp.frequency.value = 6600;
+          dur = 0.045;
+          vol = 0.10;
+        }
+        g.gain.setValueAtTime(vol, time);
+        g.gain.exponentialRampToValueAtTime(0.0008, time + dur);
         src.connect(hp);
         hp.connect(g);
         g.connect(masterGain);
-        src.start(time);
-        src.stop(time + dur + 0.02);
+        if (type === 'crash') g.connect(roomSend);
+        src.start(time, 0, dur + 0.02);
       }
 
       function scheduleStep(stepIdx, time) {
         const barIdx = (stepIdx >> 3) % TOTAL_BARS;
         const sub = stepIdx & 7;
-        const bar = BARS[barIdx];
+        const bar = RIFF_BARS[barIdx];
 
-        const isSecondHalf = sub >= 4;
-        const activeChord = (isSecondHalf && bar.chord2) ? bar.chord2 : bar.chord;
-        const activeBass = (isSecondHalf && bar.bass2) ? bar.bass2 : bar.bass;
-        const isChorus = bar.mode === 'chorus' || bar.mode === 'twin';
-        const isVerse = bar.mode === 'verse';
-
-        // 1. Overdriven Rhythm Guitar (tight palm-mute chugs on verse, wide open power chords on intro/chorus)
-        const palmMute = isVerse && (sub % 2 === 1 || sub === 2 || sub === 6);
-        const accent = (sub === 0 || sub === 4 || (sub === 3 && !isVerse));
-        playPowerChord(time, activeChord, STEP_SEC * (palmMute ? 0.72 : 0.98), palmMute, accent);
-
-        // 2. Driving Post-Hardcore Bass
-        playBass(time, activeBass, STEP_SEC * 0.92, sub % 2 === 0);
-
-        // 3. Relentless Skate-Punk / Post-Hardcore Drums
-        if (bar.crash && sub === 0) playHat(time, true);
-        if (bar.fill && sub >= 4) {
-          playSnare(time, 0.24 + (sub - 4) * 0.045);
-          if (sub === 4 || sub === 6 || sub === 7) playKick(time, 0.48);
-        } else if (isChorus) {
-          // Double-time energetic punk chorus beat
-          if (sub === 0 || sub === 3 || sub === 4 || sub === 7) playKick(time);
-          if (sub === 2 || sub === 6) playSnare(time, 0.34);
-          playHat(time, false);
-        } else {
-          // Syncopated driving verse/intro beat
-          if (sub === 0 || sub === 3 || sub === 4) playKick(time);
-          if (sub === 2 || sub === 6) playSnare(time, 0.29);
-          playHat(time, false);
+        // Pan lead guitar dead-center during solo intro, then stereo-left when full band kicks in!
+        if (leadPanner) {
+          leadPanner.pan.setValueAtTime(bar.mode === 'solo' ? 0.0 : -0.26, time);
         }
 
-        // 4. Lead Guitar / Vocal Melody (with sustain '-1' support)
-        const note = bar.mel[sub];
-        if (note > 0) {
-          let hold = 1;
-          for (let k = sub + 1; k < 8 && bar.mel[k] === -1; k++) hold++;
-          playLead(time, note, STEP_SEC * hold * 0.95, isChorus, false);
-        }
-
-        // 5. Ray Toro Twin-Guitar Harmony Voice (intro reprise & soaring chorus!)
-        if (bar.harm) {
-          const hNote = bar.harm[sub];
-          if (hNote > 0) {
-            let hHold = 1;
-            for (let k = sub + 1; k < 8 && bar.harm[k] === -1; k++) hHold++;
-            playLead(time, hNote, STEP_SEC * hHold * 0.95, isChorus, true);
+        // 1. SOLO GUITAR INTRO (Pass 1 — pure unmistakable MCR crunch guitar!)
+        if (bar.mode === 'solo') {
+          const top = bar.mel[sub];
+          if (top > 0) {
+            const accent = (sub === 0 || sub === 4);
+            playGuitar(leadAmpIn, time, [bar.dyadRoot, top], STEP_SEC * (accent ? 1.15 : 0.92), {
+              vol: accent ? 0.44 : 0.36,
+              weights: [0.68, 1.0],
+              palmMute: false,
+              pickBright: 3400
+            });
           }
+          lastOctNote = 0;
+          return;
+        }
+
+        // 2. INTRO PASS 2 (Guitar continues + Mikey's bass & crisp hi-hat enter!)
+        if (bar.mode === 'intro2') {
+          const top = bar.mel[sub];
+          if (top > 0) {
+            playGuitar(leadAmpIn, time, [bar.dyadRoot, top], STEP_SEC * 0.95, {
+              vol: 0.42,
+              weights: [0.68, 1.0],
+              palmMute: false,
+              pickBright: 3400
+            });
+          }
+          if (sub === 0 || sub === 2 || sub === 4 || sub === 6) {
+            playBass(time, bar.bass, STEP_SEC * 1.9, sub === 0);
+            playCymbal(time, sub === 0 ? 'open' : 'hat');
+          }
+          if (sub === 0) playKick(time, 0.52);
+          lastOctNote = 0;
+          return;
+        }
+
+        // 3. INTRO G#5 PALM-MUTE BUILDUP -> FULL BAND EXPLOSION!
+        if (bar.mode === 'build') {
+          const swell = 0.24 + (sub / 7) * 0.22;
+          playGuitar(rhythmAmpIn, time, bar.chord, STEP_SEC * 0.88, { vol: swell, palmMute: sub < 6, pickBright: 2600 });
+          playGuitar(leadAmpIn, time, bar.chord, STEP_SEC * 0.88, { vol: swell * 0.9, palmMute: sub < 6, pickBright: 3000 });
+          playBass(time, bar.bass, STEP_SEC * 0.92, sub % 2 === 0);
+          if (sub >= 4) {
+            playSnare(time, 0.22 + (sub - 4) * 0.055);
+            if (sub === 4 || sub === 6) playTom(time, 155, 85, 0.32);
+          } else if (sub === 0 || sub === 2) {
+            playKick(time, 0.55);
+          }
+          lastOctNote = 0;
+          return;
+        }
+
+        // 4. PRE-CHORUS STACCATO PUNCH BAR ("taking back the life you stole!")
+        if (bar.mode === 'punch') {
+          const ch = bar.chords[sub];
+          const bs = bar.basses[sub];
+          if (ch) {
+            playGuitar(rhythmAmpIn, time, ch, STEP_SEC * 0.95, { vol: 0.42, palmMute: false });
+            playGuitar(leadAmpIn, time, ch, STEP_SEC * 0.95, { vol: 0.42, palmMute: false, pickBright: 3400 });
+            playBass(time, bs, STEP_SEC * 0.95, true);
+            playKick(time, 0.62);
+          }
+          if (sub === 5 || sub === 6 || sub === 7) {
+            playSnare(time, 0.30 + (sub - 5) * 0.05);
+          }
+          if (sub === 7) playCymbal(time, 'open');
+          lastOctNote = 0;
+          return;
+        }
+
+        // Resolve split-bar chords & bass (beats 1-2 vs beats 3-4)
+        const secondHalf = sub >= 4;
+        const activeChord = (secondHalf && bar.chord2) ? bar.chord2 : bar.chord;
+        const activeBass = (secondHalf && bar.bass2) ? bar.bass2 : bar.bass;
+
+        // 5. FRANK IERO RHYTHM GUITAR (Right channel)
+        const isVerse = bar.mode === 'verse';
+        const isStopStart = (bar.mode === 'preverse' || bar.mode === 'outro');
+        const rhythmSkip = isStopStart && (sub === 1 || sub === 4 || sub === 5) && bar.oct && bar.oct[sub] === 0;
+        if (!rhythmSkip && activeChord) {
+          const pm = isVerse && (sub !== 0 && sub !== 4);
+          playGuitar(rhythmAmpIn, time, activeChord, STEP_SEC * (pm ? 0.78 : 0.98), {
+            vol: isVerse ? 0.34 : 0.39,
+            palmMute: pm,
+            pickBright: 2500
+          });
+        }
+
+        // 6. RAY TORO LEAD / OCTAVE GUITAR (Left channel — unmistakable MCR octaves with fretboard slides!)
+        if (bar.pedal) {
+          const pNote = bar.pedal[sub];
+          playGuitar(leadAmpIn, time, [pNote], STEP_SEC * 0.85, {
+            vol: 0.44,
+            palmMute: sub % 2 === 0,
+            pickBright: 3500
+          });
+          lastOctNote = 0;
+        } else if (bar.oct) {
+          const hi = bar.oct[sub];
+          if (hi > 0) {
+            const doSlide = lastOctNote > 0 && lastOctNote !== hi && Math.abs(hi - lastOctNote) <= 4;
+            playGuitar(leadAmpIn, time, [hi - 12, hi], STEP_SEC * 0.96, {
+              vol: 0.47,
+              weights: [0.82, 1.0],
+              slideFrom: doSlide ? [lastOctNote - 12, lastOctNote] : null,
+              palmMute: false,
+              pickBright: 3600
+            });
+            lastOctNote = hi;
+          } else {
+            lastOctNote = 0;
+          }
+        }
+
+        // 7. MIKEY WAY PICKED ELECTRIC BASS
+        if (!rhythmSkip && activeBass) {
+          playBass(time, activeBass, STEP_SEC * 0.92, sub % 2 === 0);
+        }
+
+        // 8. MATT PELISSIER PUNK / POST-HARDCORE DRUMS
+        if (bar.crash && sub === 0) playCymbal(time, 'crash');
+
+        if (bar.fill && sub >= 4) {
+          if (sub === 4) { playSnare(time, 0.36); playKick(time, 0.56); }
+          else if (sub === 5) { playSnare(time, 0.34); }
+          else if (sub === 6) { playTom(time, 200, 118, 0.40); }
+          else if (sub === 7) { playTom(time, 140, 78, 0.42); playKick(time, 0.58); }
+        } else if (isStopStart) {
+          if (bar.oct && bar.oct[sub] > 0) {
+            if (sub === 0 || sub === 3 || sub === 4 || sub === 6) playKick(time, 0.62);
+            if (sub === 2 || sub === 7) playSnare(time, 0.36);
+            playCymbal(time, sub === 0 || sub === 4 ? 'open' : 'hat');
+          }
+        } else if (bar.mode === 'chorus' || bar.mode === 'finale' || bar.mode === 'full') {
+          if (sub === 0 || sub === 3 || sub === 4) playKick(time, 0.64);
+          if (sub === 2 || sub === 6) playSnare(time, 0.38);
+          if (sub % 2 === 0) playCymbal(time, 'open');
+        } else {
+          if (sub === 0 || sub === 3 || sub === 4) playKick(time, 0.58);
+          if (sub === 2 || sub === 6) playSnare(time, 0.34);
+          playCymbal(time, 'hat');
         }
       }
 
