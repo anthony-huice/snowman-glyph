@@ -2,2642 +2,871 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Trust me</title>
   <meta property="og:title" content="Trust me" />
   <meta property="og:description" content="Confía en mí." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23000'/><ellipse cx='14' cy='19' rx='7.5' ry='9' fill='%2333496b'/><ellipse cx='14' cy='21' rx='4.6' ry='6.2' fill='%23eef6ff'/><circle cx='14' cy='10' r='5.4' fill='%2333496b'/><circle cx='12' cy='9.5' r='1.1' fill='%23fff'/><circle cx='16' cy='9.5' r='1.1' fill='%23fff'/><polygon points='14,14 11.5,11.2 16.5,11.2' fill='%23fb923c'/><rect x='23' y='13' width='4.2' height='5.2' rx='1.8' fill='%235978a8'/><rect x='23.8' y='8.5' width='2.4' height='5.5' rx='1.2' fill='%237dd3fc'/></svg>" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23111'/><path d='M8 23c-3 0-4-3-2-6 1-2 0-5 2-7 2-2 5-1 8-2 3-1 6 0 7 3 1 2 0 4 2 6 2 3 0 6-3 6-3 1-5-1-7 0-2 1-4 1-7 0z' fill='%23df9eff'/><circle cx='12.5' cy='14.5' r='1.3' fill='%231a1024'/><circle cx='19.5' cy='14.5' r='1.3' fill='%231a1024'/><path d='M12 17.5q4 2.6 8 0' fill='none' stroke='%231a1024' stroke-width='1.5' stroke-linecap='round'/></svg>" />
   <style>
-    :root {
-      color-scheme: dark;
-      --bg: #000000;
-      --surface: #07080c;
-      --surface-elevated: #0d0f16;
-      --border: #1b1e28;
-      --border-strong: #2c3142;
-      --text: #d7dce8;
-      --text-dim: #7b8399;
-      --text-muted: #4b5266;
-      --accent: #7dd3fc;
-      --accent-soft: rgba(125, 211, 252, 0.14);
-      --beak: #fb923c;
-      --active-line: rgba(114, 154, 198, 0.14);
-      --tok-comment: #58627a;
-      --tok-keyword: #cf8ef4;
-      --tok-fn: #7cb7ff;
-      --tok-number: #f2b47c;
-      --tok-string: #9cd6a4;
-      --tok-const: #7dd3fc;
-      --tok-punct: #78829a;
-      --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
-    }
-
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
-      height: 100%;
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-mono);
-      -webkit-font-smoothing: antialiased;
-      overflow: hidden;
-    }
-
-    main.stage {
-      height: 100dvh;
-      width: 100%;
-      max-width: 560px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      padding: 10px 12px 12px;
-      gap: 8px;
-      transition: max-width 220ms ease;
-    }
-
-    main.stage.code-hidden {
-      max-width: 720px;
-    }
-
-    .canvas-stage {
-      position: relative;
-      flex: 1 1 64%;
-      min-height: 220px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-    }
-
-    main.stage.code-hidden .canvas-stage {
-      flex: 1 1 86%;
-    }
-
-    #penguin-canvas {
       width: 100%;
       height: 100%;
-      object-fit: contain;
-      display: block;
-    }
-
-    .hud-top {
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      z-index: 10;
-      padding: 2px 0;
-    }
-
-    .hud-greeting {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 14px;
-      font-weight: 600;
-      letter-spacing: 0.01em;
-      color: #eaf4ff;
-      padding: 4px 10px;
-      border-radius: 6px;
-      background: rgba(7, 10, 18, 0.78);
-      border: 1px solid rgba(125, 211, 252, 0.28);
-      text-shadow: 0 0 12px rgba(125, 211, 252, 0.35);
-      backdrop-filter: blur(6px);
-    }
-
-    .audio-toggle {
-      position: absolute;
-      right: 0;
-      top: 50%;
-      transform: translateY(-50%);
-      appearance: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 30px;
-      height: 30px;
-      border-radius: 6px;
-      background: rgba(7, 10, 18, 0.78);
-      border: 1px solid rgba(125, 211, 252, 0.28);
-      color: var(--text-dim);
-      font-size: 14px;
-      line-height: 1;
-      cursor: pointer;
-      backdrop-filter: blur(6px);
-      transition: border-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
-    }
-
-    .audio-toggle:hover,
-    .audio-toggle:focus-visible {
-      border-color: rgba(125, 211, 252, 0.75);
-      color: #eaf4ff;
-      outline: none;
-    }
-
-    .audio-toggle.playing {
-      color: var(--accent);
-      border-color: rgba(125, 211, 252, 0.55);
-      box-shadow: 0 0 10px rgba(125, 211, 252, 0.25);
-    }
-
-    .audio-toggle.waiting {
-      animation: audioHint 2s ease-in-out infinite;
-    }
-
-    @keyframes audioHint {
-      0%, 100% { border-color: rgba(125, 211, 252, 0.25); box-shadow: none; }
-      50% { border-color: rgba(125, 211, 252, 0.72); box-shadow: 0 0 10px rgba(125, 211, 252, 0.35); }
-    }
-
-    .timer {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 12px;
-      color: var(--text-dim);
-      font-variant-numeric: tabular-nums;
-      padding: 3px 6px;
-      background: rgba(0, 0, 0, 0.55);
-      border-radius: 4px;
-    }
-
-    .pulse-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 8px rgba(125, 211, 252, 0.75);
-      animation: pulse 1.6s ease-in-out infinite;
-    }
-
-    .pulse-dot.paused {
-      animation: none;
-      opacity: 0.45;
-      box-shadow: none;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 0.55; transform: scale(0.92); }
-      50% { opacity: 1; transform: scale(1.12); }
-    }
-
-    .telemetry {
-      flex: 0 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      padding: 4px 2px;
-      font-size: 12px;
-      line-height: 1.45;
-    }
-
-    .dedication-bar {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
-      flex-wrap: wrap;
-      color: var(--text-dim);
-    }
-
-    .dedication-bar.has-recipient .dedication-target {
-      color: var(--accent);
-      font-weight: 600;
-    }
-
-    .dedication-note {
-      color: var(--text);
-    }
-
-    .dedication-from {
-      color: var(--text-muted);
-    }
-
-    .metrics-row {
-      display: flex;
-      align-items: baseline;
-      gap: 14px;
-      flex-wrap: wrap;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .phase-label {
-      color: var(--text);
-      font-weight: 600;
-      min-width: 82px;
-    }
-
-    .metric {
-      color: var(--text-dim);
-    }
-
-    .metric strong {
-      color: var(--text);
-      font-weight: 500;
-      margin-left: 4px;
-    }
-
-    .code-panel {
-      flex: 0 0 32%;
-      min-height: 165px;
-      max-height: 36dvh;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      display: flex;
-      flex-direction: column;
       overflow: hidden;
-    }
-
-    main.stage.code-hidden .code-panel {
-      display: none;
-    }
-
-    .code-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 7px 12px;
-      border-bottom: 1px solid var(--border);
-      background: var(--surface-elevated);
-      font-size: 12px;
-      color: var(--text);
-    }
-
-    .code-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      color: var(--text-dim);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .code-scroll {
-      position: relative;
-      flex: 1 1 auto;
-      overflow-y: auto;
-      padding: 8px 0;
-      scroll-behavior: smooth;
-      scrollbar-width: thin;
-      scrollbar-color: var(--border-strong) transparent;
-      mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%);
-      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%);
-    }
-
-    .code-scroll::-webkit-scrollbar {
-      width: 6px;
-    }
-
-    .code-scroll::-webkit-scrollbar-thumb {
-      background: var(--border-strong);
-      border-radius: 3px;
-    }
-
-    .code-line {
-      display: flex;
-      align-items: baseline;
-      padding: 1px 12px 1px 0;
-      font-size: 12px;
-      line-height: 1.55;
-      white-space: pre;
-      border-left: 2px solid transparent;
-      transition: background-color 140ms ease, border-color 140ms ease;
-    }
-
-    .code-line.active {
-      background: var(--active-line);
-      border-left-color: var(--accent);
-    }
-
-    .code-ln {
-      width: 36px;
-      flex: 0 0 36px;
-      text-align: right;
-      padding-right: 12px;
-      color: var(--text-muted);
+      background: #0d0d10;
+      color: #ffffff;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       user-select: none;
-      font-variant-numeric: tabular-nums;
     }
 
-    .code-src {
-      color: var(--text);
-    }
-
-    .tok-comment { color: var(--tok-comment); }
-    .tok-keyword { color: var(--tok-keyword); }
-    .tok-fn { color: var(--tok-fn); }
-    .tok-number { color: var(--tok-number); }
-    .tok-string { color: var(--tok-string); }
-    .tok-const { color: var(--tok-const); }
-    .tok-punct { color: var(--tok-punct); }
-
-    dialog.dedicate-dialog {
-      margin: auto;
-      width: min(92vw, 440px);
-      background: var(--surface-elevated);
-      color: var(--text);
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
-      padding: 0;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
-      font-family: var(--font-mono);
-    }
-
-    dialog.dedicate-dialog::backdrop {
-      background: rgba(0, 0, 0, 0.74);
-      backdrop-filter: blur(4px);
-    }
-
-    .dialog-inner {
-      padding: 18px 20px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .dialog-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .dialog-title {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 4px;
-    }
-
-    .dialog-sub {
-      font-size: 12px;
-      color: var(--text-dim);
-      line-height: 1.45;
-    }
-
-    .dialog-close {
-      appearance: none;
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text-dim);
-      width: 28px;
-      height: 28px;
-      border-radius: 5px;
-      cursor: pointer;
-      font-family: var(--font-mono);
-      font-size: 13px;
-      flex: 0 0 auto;
-    }
-
-    .dialog-close:hover {
-      color: var(--text);
-      border-color: var(--border-strong);
-    }
-
-    .form-field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .form-field label {
-      font-size: 12px;
-      color: var(--text-dim);
-    }
-
-    .form-field input[type="text"] {
-      width: 100%;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 8px 10px;
-      color: var(--text);
-      font-family: var(--font-mono);
-      font-size: 12px;
-    }
-
-    .form-field input[type="text"]:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-
-    .checkbox-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--text-dim);
-      cursor: pointer;
-    }
-
-    .checkbox-row input {
-      accent-color: var(--accent);
-    }
-
-    .link-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 9px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .link-label {
-      font-size: 11px;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-    }
-
-    .link-value {
-      font-size: 12px;
-      color: var(--accent);
-      word-break: break-all;
-      line-height: 1.4;
-    }
-
-    .dialog-feedback {
-      min-height: 16px;
-      font-size: 12px;
-      color: var(--tok-string);
-    }
-
-    .dialog-actions {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 8px;
-    }
-
-    .btn-primary {
-      appearance: none;
-      background: var(--accent);
-      color: #03131f;
-      border: 1px solid var(--accent);
-      border-radius: 5px;
-      padding: 7px 12px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-primary:hover {
-      background: #bae6fd;
-    }
-
-    .btn-secondary {
-      appearance: none;
-      background: transparent;
-      color: var(--text-dim);
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      padding: 7px 12px;
-      font-family: var(--font-mono);
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    .btn-secondary:hover {
-      color: var(--text);
-      border-color: var(--border-strong);
-    }
-
-    @media (max-width: 480px) {
-      main.stage {
-        padding: 8px 8px 10px;
-      }
-      .hud-greeting {
-        font-size: 13px;
-        padding: 4px 8px;
-      }
-      .metrics-row {
-        gap: 10px;
-      }
-    }
-
-    .trust-gate {
+    /* ============================================================
+       1. ENTRY SCREEN ("Trust me" — matias.ma/nsfw style)
+       ============================================================ */
+    .gate {
       position: fixed;
       inset: 0;
-      z-index: 100;
-      background: #000000;
+      z-index: 50;
+      background: #0d0d10;
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 24px;
-      transition: opacity 320ms ease, transform 320ms ease;
+      transition: opacity 260ms ease, transform 260ms ease;
     }
 
-    .trust-gate.hidden {
+    .gate.hidden {
       opacity: 0;
-      transform: scale(1.04);
+      transform: scale(1.06);
       pointer-events: none;
     }
 
     .trust-btn {
       appearance: none;
-      background: rgba(10, 14, 24, 0.92);
-      color: #f0f7ff;
-      border: 1px solid rgba(125, 211, 252, 0.45);
+      background: #1b1b22;
+      color: #f4f4f8;
+      border: 2px solid #3a3a4a;
       border-radius: 10px;
-      padding: 16px 40px;
-      font-family: var(--font-mono);
-      font-size: 18px;
-      font-weight: 600;
-      letter-spacing: 0.03em;
+      padding: 18px 44px;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
       cursor: pointer;
-      box-shadow: 0 0 28px rgba(125, 211, 252, 0.14);
-      transition: transform 150ms ease, border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
-      animation: trustPulse 2.4s ease-in-out infinite;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+      transition: transform 140ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
     }
 
     .trust-btn:hover,
     .trust-btn:focus-visible {
-      background: rgba(16, 24, 40, 0.98);
-      border-color: rgba(125, 211, 252, 0.85);
-      box-shadow: 0 0 36px rgba(125, 211, 252, 0.30);
-      transform: translateY(-1px) scale(1.02);
+      background: #252530;
+      border-color: #d89cf6;
+      box-shadow: 0 10px 36px rgba(216, 156, 246, 0.25);
+      transform: translateY(-2px) scale(1.03);
       outline: none;
     }
 
     .trust-btn:active {
-      transform: scale(0.97);
+      transform: scale(0.96);
     }
 
-    @keyframes trustPulse {
-      0%, 100% { box-shadow: 0 0 22px rgba(125, 211, 252, 0.12); border-color: rgba(125, 211, 252, 0.40); }
-      50% { box-shadow: 0 0 34px rgba(125, 211, 252, 0.28); border-color: rgba(125, 211, 252, 0.72); }
+    /* ============================================================
+       2. FULL-SCREEN PARTY STAGE (DANCING DITTO)
+       ============================================================ */
+    .party-stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 280ms ease;
+    }
+
+    .party-stage.active {
+      opacity: 1;
+    }
+
+    #party-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+
+    /* Optional real video element if user replaces Ditto with an MP4 later */
+    #party-video {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+      z-index: 1;
+    }
+
+    /* Festive New Year's banner floating cleanly on top */
+    .greeting-wrap {
+      position: fixed;
+      top: max(18px, env(safe-area-inset-top, 18px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      pointer-events: none;
+      width: max-content;
+      max-width: calc(100vw - 110px);
+      text-align: center;
+    }
+
+    .greeting-pill {
+      display: inline-block;
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: rgba(15, 10, 26, 0.56);
+      border: 2px solid rgba(255, 255, 255, 0.34);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #ffffff;
+      font-size: clamp(18px, 4.8vw, 30px);
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+      animation: bannerBob 0.94s ease-in-out infinite;
+    }
+
+    @keyframes bannerBob {
+      0%, 100% { transform: translateY(0) rotate(-1.2deg) scale(1); }
+      50% { transform: translateY(-5px) rotate(1.2deg) scale(1.03); }
+    }
+
+    /* Subtle corner buttons (just like matias.ma/nsfw's '?' + audio control) */
+    .corner-btn {
+      position: fixed;
+      z-index: 60;
+      appearance: none;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(15, 15, 22, 0.55);
+      border: 1.5px solid rgba(255, 255, 255, 0.26);
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 16px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .corner-btn:hover,
+    .corner-btn:focus-visible {
+      background: rgba(28, 22, 42, 0.82);
+      border-color: rgba(255, 255, 255, 0.7);
+      transform: scale(1.08);
+      outline: none;
+    }
+
+    #btn-info {
+      top: max(16px, env(safe-area-inset-top, 16px));
+      left: 16px;
+    }
+
+    #btn-audio {
+      top: max(16px, env(safe-area-inset-top, 16px));
+      right: 16px;
+      display: none;
+    }
+
+    .party-stage.active ~ #btn-audio {
+      display: inline-flex;
+    }
+
+    .info-toast {
+      position: fixed;
+      top: calc(max(16px, env(safe-area-inset-top, 16px)) + 44px);
+      left: 16px;
+      z-index: 65;
+      max-width: 260px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(14, 14, 22, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #e9e4f5;
+      font-size: 13px;
+      line-height: 1.45;
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      transform: translateY(-6px);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+
+    .info-toast.open {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
     }
   </style>
 </head>
 <body>
-  <div class="trust-gate" id="trust-gate" role="dialog" aria-modal="true" aria-label="Trust me">
-    <button id="btn-trust" class="trust-btn" type="button">Trust me</button>
+  <!-- ============================================================
+       ENTRY SCREEN ("Trust me")
+       ============================================================ -->
+  <div class="gate" id="gate" role="dialog" aria-modal="true" aria-label="Trust me">
+    <button class="trust-btn" id="btn-trust" type="button">Trust me</button>
   </div>
 
-  <main class="stage" id="stage">
-    <section class="canvas-stage" aria-label="Escena generativa del pingüino sacando el pulgar">
-      <div class="hud-top">
-        <div class="hud-greeting">Feliz año nuevo tú 🐧👍</div>
-        <button id="btn-audio" class="audio-toggle" type="button" aria-label="Activar o silenciar música" title="MCR — Deathwish (M)">🔇</button>
-      </div>
-
-      <canvas id="penguin-canvas" width="760" height="1032"></canvas>
-    </section>
-
-    <section class="code-panel" aria-label="Código fuente sincronizado">
-      <div class="code-header">
-        <span>penguin.ts</span>
-      </div>
-      <div class="code-scroll" id="code-scroll" role="list"></div>
-    </section>
+  <!-- ============================================================
+       FULL-SCREEN DANCING DITTO PARTY STAGE
+       ============================================================ -->
+  <main class="party-stage" id="party-stage" aria-label="Ditto bailando">
+    <video id="party-video" loop playsinline preload="auto"></video>
+    <canvas id="party-canvas"></canvas>
+    <div class="greeting-wrap">
+      <div class="greeting-pill" id="greeting-text">Feliz año nuevo tú 🐧👍</div>
+    </div>
   </main>
+
+  <!-- Discreet corner controls -->
+  <button id="btn-info" class="corner-btn" type="button" aria-label="Información">?</button>
+  <button id="btn-audio" class="corner-btn" type="button" aria-label="Silenciar o activar audio">🔊</button>
+  <div class="info-toast" id="info-toast">
+    Feliz año nuevo tú 🐧👍<br />
+    Toca a Ditto para que salte y saque confeti.
+  </div>
+
+  <!-- Real audio file hook (plays ./song.mp3 automatically once uploaded!) -->
+  <audio id="bg-audio" loop preload="auto" playsinline></audio>
 
   <script>
     (() => {
       'use strict';
 
       // ================================================================
-      // 1. SYNCHRONIZED SOURCE CODE PANEL (penguin.ts)
+      // 1. EASY EDITABLE CONFIGURATION (change text, audio, or video here!)
       // ================================================================
-      const SOURCE_LINES = [
-        'const DURATION = 15.0, PARTS = 4, DETAILS = 10',
-        'const THUMB_AT = 4.55, AURORA = 6.5, PEAK = 8.0, GONE = 11.4',
-        'const ACCENT = rgb(125, 211, 252), BEAK = rgb(251, 146, 60)',
-        "const WORDS = ['penguin', 'tuxedo', 'flipper', 'thumb', 'nice']",
-        '',
-        'function snowfall(g, t) {',
-        '  for (const flake of FLAKES) {',
-        '    const r = (t - flake.t0) * SPEED',
-        '    if (r <= 0) continue',
-        '    for (let k = max(0, r - 9); k < min(r, flake.ground); k++)',
-        '      chill(g, k, flake.col + sway(k), (k - r + 10) / 10)',
-        '    driftPuff(g, (r - flake.ground) / SPEED / 0.36, flake.ground, flake.col)',
-        '  }',
-        '}',
-        '',
-        'function buildPenguin(g, t) {',
-        '  drawIceFloe(g, smoothstep(0.25, 1.55, t))',
-        '  drawWebbedFeet(g, smootherstep(0.85, 1.90, t), BEAK)',
-        '  drawTuxedoBody(g, smootherstep(1.10, 2.45, t), lightDir(t))',
-        '  drawSnowBelly(g, smootherstep(1.55, 2.75, t))',
-        '  drawHead(g, smootherstep(1.95, 3.15, t), lightDir(t))',
-        '}',
-        '',
-        'function paintFace(g, t, wink) {',
-        '  drawCheeksAndBlush(g, smoothstep(3.05, 4.05, t))',
-        '  drawEyes(g, smoothstep(3.30, 4.20, t), wink)',
-        '  drawBeak(g, smootherstep(3.65, 4.55, t), BEAK)',
-        '  drawLeftFlipper(g, smootherstep(3.40, 4.45, t))',
-        '}',
-        '',
-        'function raiseThumbsUp(g, t, bounce) {',
-        '  const pop = easeOutBack(clamp((t - THUMB_AT) / 1.35, 0, 1))',
-        '  drawRaisedFlipper(g, pop, bounce)',
-        '  drawCurledFingers(g, smoothstep(4.95, 5.65, t), bounce)',
-        '  drawThumb(g, easeOutBack(clamp((t - 5.15) / 0.95, 0, 1)), bounce)',
-        '  drawApprovalSparkles(g, smoothstep(5.65, 6.25, t), t)',
-        '}',
-        '',
-        'function aurora(g, glow) {',
-        '  if (glow <= 0.005) return',
-        '  for (const cell of emptySky(g)) {',
-        '    const band = ribbonWave(cell.x, cell.y, t)',
-        '    if (band > 0) paintGlyph(g, cell, polarPalette(band), glow)',
-        '  }',
-        '}',
-        '',
-        'function driftFlakes(g, t) {',
-        '  for (const f of FLOATING) {',
-        '    if (t < f.birth) continue',
-        '    drawFloatingFlake(g, f.pos(t), ACCENT)',
-        '  }',
-        '}'
-      ];
-
-      function escapeHtml(s) {
-        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      }
-
-      function highlightLine(line) {
-        if (!line) return ' ';
-        const trimmed = line.trim();
-        if (trimmed.startsWith('#') || trimmed.startsWith('//')) {
-          return `<span class="tok-comment">${escapeHtml(line)}</span>`;
-        }
-        let out = '';
-        const tokenRe = /('[^']*'|\b(?:const|let|for|of|if|return|continue|function)\b|\b(?:DURATION|PARTS|DETAILS|THUMB_AT|AURORA|PEAK|GONE|ACCENT|BEAK|WORDS|FLAKES|SPEED|FLOATING)\b|\b\d+(?:\.\d+)?\b|\b[a-zA-Z_]\w*(?=\s*\()|[{}()[\].,=<>+\-*/:!]+)/g;
-        let last = 0;
-        let m;
-        while ((m = tokenRe.exec(line)) !== null) {
-          if (m.index > last) out += escapeHtml(line.slice(last, m.index));
-          const tok = m[0];
-          let cls = '';
-          if (tok.startsWith("'")) cls = 'tok-string';
-          else if (/^(const|let|for|of|if|return|continue|function)$/.test(tok)) cls = 'tok-keyword';
-          else if (/^[A-Z_]{2,}$/.test(tok)) cls = 'tok-const';
-          else if (/^\d/.test(tok)) cls = 'tok-number';
-          else if (/^[a-zA-Z_]/.test(tok)) cls = 'tok-fn';
-          else cls = 'tok-punct';
-          out += `<span class="${cls}">${escapeHtml(tok)}</span>`;
-          last = m.index + tok.length;
-        }
-        if (last < line.length) out += escapeHtml(line.slice(last));
-        return out;
-      }
-
-      const codeScroll = document.getElementById('code-scroll');
-      const codeLineEls = SOURCE_LINES.map((text, idx) => {
-        const row = document.createElement('div');
-        row.className = 'code-line';
-        row.setAttribute('role', 'listitem');
-        row.innerHTML = `<span class="code-ln">${idx + 1}</span><span class="code-src">${highlightLine(text)}</span>`;
-        codeScroll.appendChild(row);
-        return row;
-      });
-
-      let lastActiveStart = -1;
-      function setActiveCodeRange(startLine, endLine) {
-        if (lastActiveStart === startLine) return;
-        lastActiveStart = startLine;
-        for (let i = 0; i < codeLineEls.length; i++) {
-          const ln = i + 1;
-          codeLineEls[i].classList.toggle('active', ln >= startLine && ln <= endLine);
-        }
-        const target = codeLineEls[Math.max(0, startLine - 1)];
-        if (target && !document.getElementById('stage').classList.contains('code-hidden')) {
-          const containerH = codeScroll.clientHeight;
-          const desiredTop = Math.max(0, target.offsetTop - containerH * 0.25);
-          codeScroll.scrollTo({ top: desiredTop, behavior: 'smooth' });
-        }
-      }
-
-      // ================================================================
-      // 2. MATH & DETERMINISTIC RNG HELPERS
-      // ================================================================
-      const DURATION = 15.0;
-      const THUMB_START = 4.55;
-      const AURORA_START = 6.5;
-      const AURORA_PEAK = 8.0;
-      const AURORA_DIM = 9.6;
-      const AURORA_GONE = 11.4;
-
-      function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
-      function lerp(a, b, t) { return a + (b - a) * t; }
-      function smoothstep(e0, e1, x) {
-        const t = clamp((x - e0) / (e1 - e0), 0, 1);
-        return t * t * (3 - 2 * t);
-      }
-      function smootherstep(e0, e1, x) {
-        const t = clamp((x - e0) / (e1 - e0), 0, 1);
-        return t * t * t * (t * (t * 6 - 15) + 10);
-      }
-      function easeOutBack(x) {
-        const t = clamp(x, 0, 1);
-        const c1 = 1.55;
-        const c3 = c1 + 1;
-        return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
-      }
-      function hash(n) {
-        const x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
-        return x - Math.floor(x);
-      }
-
-      // ================================================================
-      // 3. GLYPH GRID & CANVAS ENGINE
-      // ================================================================
-      const canvas = document.getElementById('penguin-canvas');
-      const ctx = canvas.getContext('2d', { alpha: false });
-      const W = canvas.width;   // 760
-      const H = canvas.height;  // 1032
-
-      const COLS = 94;
-      const ROWS = 118;
-      const CELL_W = W / COLS;
-      const CELL_H = H / ROWS;
-      const TOTAL = COLS * ROWS;
-
-      const gridChar = new Uint16Array(TOTAL);
-      const gridR = new Uint8Array(TOTAL);
-      const gridG = new Uint8Array(TOTAL);
-      const gridB = new Uint8Array(TOTAL);
-      const gridA = new Float32Array(TOTAL);
-      const gridZ = new Float32Array(TOTAL);
-
-      function clearGrid() {
-        gridChar.fill(0);
-        gridA.fill(0);
-        gridZ.fill(-1e6);
-      }
-
-      function setCell(c, r, z, chCode, cr, cg, cb, alpha) {
-        const ci = c | 0;
-        const ri = r | 0;
-        if (ci < 0 || ci >= COLS || ri < 0 || ri >= ROWS) return;
-        if (alpha <= 0.015) return;
-        const idx = ri * COLS + ci;
-        if (z < gridZ[idx]) return;
-        gridZ[idx] = z;
-        gridChar[idx] = chCode;
-        gridR[idx] = cr < 0 ? 0 : (cr > 255 ? 255 : cr);
-        gridG[idx] = cg < 0 ? 0 : (cg > 255 ? 255 : cg);
-        gridB[idx] = cb < 0 ? 0 : (cb > 255 ? 255 : cb);
-        gridA[idx] = alpha > 1 ? 1 : alpha;
-      }
-
-      function blendSkyCell(c, r, chCode, cr, cg, cb, alpha) {
-        const ci = c | 0;
-        const ri = r | 0;
-        if (ci < 0 || ci >= COLS || ri < 0 || ri >= ROWS) return;
-        if (alpha <= 0.015) return;
-        const idx = ri * COLS + ci;
-        if (gridChar[idx] !== 0) return;
-        gridZ[idx] = -500;
-        gridChar[idx] = chCode;
-        gridR[idx] = cr;
-        gridG[idx] = cg;
-        gridB[idx] = cb;
-        gridA[idx] = alpha > 1 ? 1 : alpha;
-      }
-
-      function wordChar(word, idx) {
-        return word.charCodeAt(((idx % word.length) + word.length) % word.length);
-      }
-
-      // World-to-grid projection (shifted slightly left so penguin + right thumbs-up are balanced)
-      const SCALE_X = 16.8;
-      const SCALE_Y = 16.0;
-      const ORIGIN_C = COLS * 0.455;
-      const ORIGIN_R = ROWS * 0.59;
-
-      function project(wx, wy, wz) {
-        const persp = 1 / (1 - wz * 0.072);
-        return {
-          c: ORIGIN_C + wx * SCALE_X * persp,
-          r: ORIGIN_R - wy * SCALE_Y * persp,
-          z: wz
-        };
-      }
-
-      // ================================================================
-      // 4. PRECOMPUTED PARTICLES (INITIAL SNOWFALL, STARS, DRIFTING FLAKES)
-      // ================================================================
-      const FALL_DROPS = [];
-      for (let i = 0; i < 68; i++) {
-        FALL_DROPS.push({
-          col: 6 + hash(i * 3.1 + 1) * (COLS - 12),
-          t0: hash(i * 7.3 + 2) * 1.45,
-          speed: 36 + hash(i * 5.7 + 3) * 28,
-          ground: 92 + hash(i * 11.1 + 4) * 17,
-          phase: hash(i * 13.7 + 5) * Math.PI * 2,
-          amp: 0.7 + hash(i * 17.9 + 6) * 1.6
-        });
-      }
-
-      const STARS = [];
-      for (let i = 0; i < 72; i++) {
-        STARS.push({
-          c: 2 + hash(i * 19.3 + 7) * (COLS - 4),
-          r: 2 + hash(i * 23.1 + 8) * (ROWS * 0.62),
-          phase: hash(i * 29.7 + 9) * Math.PI * 2,
-          speed: 1.5 + hash(i * 31.3 + 10) * 3.0,
-          ch: ['·', '✦', '.', '*', '+'][i % 5]
-        });
-      }
-
-      const DRIFT_FLAKES = [];
-      for (let i = 0; i < 42; i++) {
-        DRIFT_FLAKES.push({
-          birth: 1.2 + hash(i * 37.1 + 11) * 9.0,
-          c0: 3 + hash(i * 41.3 + 12) * (COLS - 6),
-          r0: -4 - hash(i * 43.7 + 13) * 16,
-          vy: 5.5 + hash(i * 47.9 + 14) * 7.5,
-          vx: -1.4 + hash(i * 53.1 + 15) * 2.8,
-          swayAmp: 1.4 + hash(i * 59.3 + 16) * 2.8,
-          swayFreq: 0.8 + hash(i * 61.7 + 17) * 1.3,
-          phase: hash(i * 67.1 + 18) * Math.PI * 2,
-          front: i % 3 === 0,
-          ch: ['*', '·', '✦', '°', '+'][i % 5]
-        });
-      }
-
-      // ================================================================
-      // 5. 3D PENGUIN PRIMITIVES
-      // ================================================================
-      function getLightDir(t, auroraAmt) {
-        const angle = -0.50 + Math.sin(t * 0.45) * 0.22 + auroraAmt * 0.30;
-        const lx = Math.sin(angle) * 0.68;
-        const ly = 0.56 + auroraAmt * 0.16;
-        const lz = 0.72;
-        const len = Math.hypot(lx, ly, lz);
-        return [lx / len, ly / len, lz / len];
-      }
-
-      function drawSnowfall(t) {
-        const stormFade = 1 - smoothstep(1.8, 3.6, t);
-        if (stormFade <= 0.01) return;
-        const trailGlyphs = 'icepolar*·.';
-        for (let i = 0; i < FALL_DROPS.length; i++) {
-          const d = FALL_DROPS[i];
-          const dt = t - d.t0;
-          if (dt <= 0) continue;
-          const headR = dt * d.speed;
-          const len = 9;
-          for (let k = Math.max(0, Math.floor(headR - len)); k < Math.min(headR, d.ground); k++) {
-            const frac = (k - (headR - len)) / len;
-            const c = d.col + Math.sin(k * 0.14 + d.phase) * d.amp;
-            const ch = wordChar(trailGlyphs, i + k);
-            const alpha = clamp(frac * 0.92 * stormFade, 0, 1);
-            setCell(c, k, 2.2, ch, 168, 224, 255, alpha);
-          }
-          const a = (headR - d.ground) / d.speed / 0.36;
-          if (a > 0 && a < 1) {
-            const dxs = [-1, -0.45, 0.45, 1];
-            const dys = [1.4, 2.8, 2.8, 1.4];
-            for (let p = 0; p < 4; p++) {
-              const pc = d.col + dxs[p] * 5.8 * a;
-              const pr = d.ground - dys[p] * 3.8 * a * (1 - a);
-              setCell(pc, pr, 2.1, p % 2 === 0 ? 42 : 183, 210, 238, 255, (1 - a) * 0.85 * stormFade);
-            }
-          }
-        }
-      }
-
-      // Sculpted icy snow floe under the penguin
-      function drawIceFloe(reveal, light, auroraAmt) {
-        if (reveal <= 0.01) return;
-        const word = 'icefloesnow';
-        const baseY = -2.26;
-        const stepsX = 80;
-        const stepsZ = 24;
-        for (let ix = 0; ix <= stepsX; ix++) {
-          const u = (ix / stepsX) * 2 - 1;
-          const wx = u * 2.55 + 0.22;
-          for (let iz = 0; iz <= stepsZ; iz++) {
-            const v = (iz / stepsZ) * 2 - 1;
-            const wz = v * 1.15;
-            const distSq = (u * u) * 0.94 + (v * v) * 0.86;
-            if (distSq > 1.0) continue;
-            const dist = Math.sqrt(distSq);
-            const plateau = smoothstep(1.0, 0.62, dist);
-            const wy = baseY + plateau * 0.38 * reveal;
-            const nx = u * 0.28;
-            const ny = 0.93;
-            const nz = v * 0.24;
-            const ndl = clamp(nx * light[0] + ny * light[1] + nz * light[2], 0, 1);
-            const isRim = dist > 0.80 && v > 0.05;
-            const edgeFade = smoothstep(1.0, 0.50, dist);
-            const p = project(wx, wy, wz);
-            let cr, cg, cb;
-            if (isRim) {
-              cr = Math.round(74 + auroraAmt * 20);
-              cg = Math.round(176 + auroraAmt * 34);
-              cb = Math.round(238 + auroraAmt * 12);
-            } else {
-              cr = Math.round(lerp(66, 224, ndl) + auroraAmt * 12);
-              cg = Math.round(lerp(106, 242, ndl) + auroraAmt * 24);
-              cb = Math.round(lerp(156, 255, ndl) + auroraAmt * 16);
-            }
-            setCell(p.c, p.r, p.z - 0.12, wordChar(word, ix + iz * 3), cr, cg, cb, edgeFade * reveal * 0.90);
-          }
-        }
-      }
-
-      // Reusable 3D shaded ellipsoid helper (for body parts, fingers, thumb, feet)
-      function drawEllipsoid(cx, cy, cz, rx, ry, rz, opts) {
-        const {
-          reveal = 1,
-          light,
-          auroraAmt = 0,
-          word = 'penguin',
-          palette = 'tuxedo',
-          tilt = 0,
-          zBias = 0,
-          taperTop = 0, // >0 makes pear-shape (narrower at top, wider at bottom)
-          bellyMask = false,
-          headCheeks = false
-        } = opts;
-        if (reveal <= 0.01) return;
-
-        const cosT = Math.cos(tilt);
-        const sinT = Math.sin(tilt);
-        const centerP = project(cx, cy, cz);
-        const maxR = Math.max(rx, ry) * (1 + Math.abs(taperTop) * 0.25);
-        const radC = Math.ceil(maxR * SCALE_X * 1.24) + 3;
-        const radR = Math.ceil(maxR * SCALE_Y * 1.24) + 3;
-        const cMin = Math.max(0, Math.floor(centerP.c - radC));
-        const cMax = Math.min(COLS - 1, Math.ceil(centerP.c + radC));
-        const rMin = Math.max(0, Math.floor(centerP.r - radR));
-        const rMax = Math.min(ROWS - 1, Math.ceil(centerP.r + radR));
-
-        for (let ri = rMin; ri <= rMax; ri++) {
-          for (let ci = cMin; ci <= cMax; ci++) {
-            const dx = (ci - centerP.c) / (SCALE_X * 1.04);
-            const dy = (centerP.r - ri) / (SCALE_Y * 1.04);
-            // Rotate into local ellipsoid frame
-            const lx = dx * cosT + dy * sinT;
-            const ly = -dx * sinT + dy * cosT;
-            const uy = ly / ry;
-            const uy2 = uy * uy;
-            if (uy2 >= 1.0) continue;
-
-            // Optional pear-taper along y
-            const widthFactor = clamp(1 - uy * taperTop, 0.55, 1.35);
-            const ux = lx / (rx * widthFactor);
-            const r2 = ux * ux + uy2;
-            if (r2 >= 1.0) continue;
-
-            const uz = Math.sqrt(1.0 - r2);
-            const nx0 = ux / (rx * widthFactor);
-            const ny0 = uy / ry;
-            const nz0 = uz / rz;
-            const nLen = Math.hypot(nx0, ny0, nz0) || 1;
-            const nnx = (nx0 * cosT - ny0 * sinT) / nLen;
-            const nny = (nx0 * sinT + ny0 * cosT) / nLen;
-            const nnz = nz0 / nLen;
-
-            const wz = cz + uz * rz + zBias;
-            const ndl = clamp(nnx * light[0] + nny * light[1] + nnz * light[2], 0, 1);
-            const rim = Math.pow(1 - clamp(nnz, 0, 1), 1.85);
-            const ao = 0.68 + 0.32 * clamp((nny + 1) * 0.55, 0, 1);
-            const shade = clamp((0.26 + 0.74 * ndl) * ao, 0, 1);
-
-            let activePalette = palette;
-            let activeWord = word;
-
-            // Optional front white belly on tuxedo body
-            if (bellyMask && uz > 0.16) {
-              const bScaleX = 0.72 - clamp(uy, -1, 1) * 0.14;
-              const bux = ux / bScaleX;
-              const buy = (uy + 0.08) / 0.86;
-              const br2 = bux * bux + buy * buy;
-              if (br2 < 1.0) {
-                activePalette = 'belly';
-                activeWord = 'snowdownbelly';
-              }
-            }
-
-            // Optional iconic white face cheeks / heart mask on head
-            if (headCheeks && uz > 0.20 && uy < 0.48) {
-              const cL = Math.hypot((ux + 0.34) / 0.48, (uy - 0.04) / 0.50);
-              const cR = Math.hypot((ux - 0.34) / 0.48, (uy - 0.04) / 0.50);
-              const chin = Math.hypot(ux / 0.62, (uy + 0.28) / 0.48);
-              if (cL < 1.0 || cR < 1.0 || chin < 1.0) {
-                activePalette = 'belly';
-                activeWord = 'cheeksoft';
-              }
-            }
-
-            let cr, cg, cb;
-            if (activePalette === 'tuxedo') {
-              // Glossy dark slate-navy plumage with crisp icy-cyan silhouette rim
-              cr = lerp(46, 114, shade) + rim * (52 + auroraAmt * 24);
-              cg = lerp(64, 146, shade) + rim * (112 + auroraAmt * 56);
-              cb = lerp(100, 194, shade) + rim * (156 + auroraAmt * 42);
-              const sheen = Math.pow(clamp(nnx * 0.2 + nny * 0.55 + nnz * 0.8, 0, 1), 9);
-              cr += sheen * 36;
-              cg += sheen * 48;
-              cb += sheen * 66;
-            } else if (activePalette === 'thumb') {
-              // Heroic bright icy-slate flipper hand/thumb so 👍 pops unmistakably
-              cr = lerp(70, 162, shade) + rim * (78 + auroraAmt * 26);
-              cg = lerp(104, 206, shade) + rim * (132 + auroraAmt * 50);
-              cb = lerp(152, 246, shade) + rim * (162 + auroraAmt * 28);
-              const spec = Math.pow(clamp(nnx * 0.15 + nny * 0.62 + nnz * 0.78, 0, 1), 8);
-              cr += spec * 58;
-              cg += spec * 72;
-              cb += spec * 86;
-            } else if (activePalette === 'knuckle') {
-              // Crisp stacked curled fingers with strong top-to-bottom 3D ridge contrast
-              const ridge = clamp(nny * 0.55 + 0.5, 0, 1);
-              cr = lerp(44, 152, shade * (0.45 + 0.55 * ridge)) + rim * 52;
-              cg = lerp(66, 196, shade * (0.45 + 0.55 * ridge)) + rim * 108;
-              cb = lerp(106, 242, shade * (0.45 + 0.55 * ridge)) + rim * 144;
-            } else if (activePalette === 'belly') {
-              // Bright pearl-white snowy belly/cheeks
-              cr = lerp(164, 252, shade) + rim * (14 + auroraAmt * 18);
-              cg = lerp(186, 254, shade) + rim * (30 + auroraAmt * 40);
-              cb = lerp(214, 255, shade) + rim * (44 + auroraAmt * 26);
-            } else if (activePalette === 'orange') {
-              // Vibrant tangerine-gold beak & webbed feet
-              cr = lerp(204, 255, shade) + rim * 22;
-              cg = lerp(102, 184, shade) + rim * 26;
-              cb = lerp(18, 56, shade);
-              const spec = Math.pow(clamp(nnx * 0.2 + nny * 0.65 + nnz * 0.75, 0, 1), 10);
-              cr += spec * 36;
-              cg += spec * 34;
-              cb += spec * 20;
-            } else if (activePalette === 'blush') {
-              cr = lerp(225, 255, shade);
-              cg = lerp(112, 156, shade);
-              cb = lerp(142, 184, shade);
-            } else if (activePalette === 'scarf') {
-              cr = lerp(145, 248, shade);
-              cg = lerp(38, 88, shade);
-              cb = lerp(56, 108, shade);
-            }
-
-            const edgeAlpha = smoothstep(1.0, 0.85, r2);
-            const ch = wordChar(activeWord, ri * 3 + ci);
-            setCell(ci, ri, wz, ch, Math.round(cr), Math.round(cg), Math.round(cb), reveal * edgeAlpha);
-          }
-        }
-      }
-
-      // Draw a 3D tapered rounded capsule between two world points (great for flippers, wrist, thumb!)
-      function drawCapsule3D(x0, y0, z0, x1, y1, z1, r0, r1, opts) {
-        const {
-          reveal = 1,
-          light,
-          auroraAmt = 0,
-          word = 'flipper',
-          palette = 'tuxedo',
-          steps = 22,
-          zBias = 0
-        } = opts;
-        if (reveal <= 0.01) return;
-        const maxSteps = Math.max(2, Math.floor(steps * reveal));
-        for (let i = 0; i <= maxSteps; i++) {
-          const u = i / steps;
-          const wx = lerp(x0, x1, u);
-          const wy = lerp(y0, y1, u);
-          const wz = lerp(z0, z1, u);
-          const rad = lerp(r0, r1, u);
-          drawEllipsoid(wx, wy, wz, rad, rad, rad * 0.85, {
-            reveal: Math.min(1, reveal * 1.15),
-            light,
-            auroraAmt,
-            word,
-            palette,
-            zBias
-          });
-        }
-      }
-
-      function drawWebbedFeet(reveal, swayX, light, auroraAmt) {
-        if (reveal <= 0.01) return;
-        const scale = 0.25 + 0.75 * reveal;
-        const footY = -1.78;
-        const sides = [-1, 1];
-        for (const side of sides) {
-          const fx = swayX * 0.10 + side * 0.50;
-          drawEllipsoid(fx, footY, 0.42, 0.35 * scale, 0.145 * scale, 0.26 * scale, {
-            reveal,
-            light,
-            auroraAmt,
-            word: 'waddle',
-            palette: 'orange',
-            tilt: side * -0.18,
-            zBias: 0.14
-          });
-          for (let toe = -1; toe <= 1; toe++) {
-            const tx = fx + side * 0.14 + toe * 0.12 * scale;
-            const ty = footY - 0.03 + Math.abs(toe) * 0.02;
-            drawEllipsoid(tx, ty, 0.58, 0.105 * scale, 0.085 * scale, 0.12 * scale, {
-              reveal,
-              light,
-              auroraAmt,
-              word: 'toe',
-              palette: 'orange',
-              zBias: 0.18
-            });
-          }
-        }
-      }
-
-      function drawPenguinBodyAndHead(bodyRev, bellyRev, headRev, swayX, bobY, light, auroraAmt) {
-        if (bodyRev > 0.01) {
-          const sc = 0.20 + 0.80 * bodyRev;
-          const yOff = (1 - bodyRev) * -0.45;
-          drawEllipsoid(
-            swayX * 0.26,
-            -0.55 + yOff + bobY * 0.5,
-            0.0,
-            1.02 * sc,
-            1.22 * sc,
-            0.88 * sc,
-            {
-              reveal: bodyRev,
-              light,
-              auroraAmt,
-              word: 'penguintuxedo',
-              palette: 'tuxedo',
-              taperTop: 0.24,
-              bellyMask: bellyRev > 0.25
-            }
-          );
-        }
-
-        if (headRev > 0.01) {
-          const sc = 0.22 + 0.78 * headRev;
-          const yOff = (1 - headRev) * -0.35;
-          drawEllipsoid(
-            swayX * 0.85,
-            0.92 + yOff + bobY,
-            0.06,
-            0.67 * sc,
-            0.61 * sc,
-            0.58 * sc,
-            {
-              reveal: headRev,
-              light,
-              auroraAmt,
-              word: 'penguincrown',
-              palette: 'tuxedo',
-              headCheeks: headRev > 0.55,
-              zBias: 0.06
-            }
-          );
-        }
-      }
-
-      function drawHeadTuft(headY, reveal, swayX, light, auroraAmt) {
-        if (reveal <= 0.01) return;
-        const word = 'tuft';
-        // Three snug crown feathers seated right onto the top of the head
-        const feathers = [
-          { dx: -0.05, dy: 0.50, ex: -0.15, ey: 0.74 },
-          { dx:  0.02, dy: 0.52, ex:  0.04, ey: 0.79 },
-          { dx:  0.09, dy: 0.50, ex:  0.20, ey: 0.72 }
-        ];
-        for (let f = 0; f < feathers.length; f++) {
-          const ft = feathers[f];
-          drawCapsule3D(
-            swayX * 0.9 + ft.dx, headY + ft.dy, 0.12,
-            swayX * 0.95 + ft.ex, headY + ft.ey, 0.16,
-            0.075, 0.040,
-            {
-              reveal,
-              light,
-              auroraAmt,
-              word,
-              palette: 'thumb',
-              steps: 10,
-              zBias: 0.10
-            }
-          );
-        }
-      }
-
-      function drawEye(wx, wy, wz, reveal, winkAmt) {
-        if (reveal <= 0.01) return;
-        const p = project(wx, wy, wz);
-        if (winkAmt > 0.35) {
-          // Crisp cheerful curved wink '^' clearly visible on bright white cheek
-          const pts = [
-            [-2, 1], [-1, 0], [0, -1], [1, 0], [2, 1]
-          ];
-          for (let i = 0; i < pts.length; i++) {
-            setCell(p.c + pts[i][0], p.r + pts[i][1], p.z + 0.55, 94, 30, 56, 98, reveal);
-            setCell(p.c + pts[i][0], p.r + pts[i][1] + 1, p.z + 0.54, 126, 62, 108, 162, reveal * 0.85);
-          }
-          return;
-        }
-        // Expressive glossy dark-indigo eye with bright catchlight glint
-        for (let dr = -2; dr <= 2; dr++) {
-          for (let dc = -2; dc <= 2; dc++) {
-            const d = Math.hypot(dc * 0.95, dr * 0.92);
-            if (d > 2.05) continue;
-            const isGlint = (dc === -1 && dr === -1) || (dc === 0 && dr === -1);
-            const isRim = d > 1.35;
-            const isSubGlint = (dc === 1 && dr === 1);
-            let ch = 64; // '@' dense pupil
-            let cr = 18, cg = 28, cb = 52;
-            if (isGlint) {
-              ch = 42; // '*'
-              cr = 250; cg = 253; cb = 255;
-            } else if (isSubGlint) {
-              ch = 111; // 'o'
-              cr = 155; cg = 216; cb = 255;
-            } else if (isRim) {
-              ch = 35; // '#'
-              cr = 34; cg = 52; cb = 86;
-            }
-            setCell(p.c + dc, p.r + dr, p.z + 0.55, ch, cr, cg, cb, reveal);
-          }
-        }
-      }
-
-      function drawFace(headY, cheeksRev, eyesRev, beakRev, winkAmt, swayX, light, auroraAmt) {
-        // Soft rosy blush spots under each eye
-        if (cheeksRev > 0.01) {
-          drawEllipsoid(swayX * 0.88 - 0.37, headY - 0.14, 0.54, 0.125, 0.072, 0.08, {
-            reveal: cheeksRev * 0.88,
-            light,
-            auroraAmt,
-            word: 'rosy',
-            palette: 'blush',
-            zBias: 0.24
-          });
-          drawEllipsoid(swayX * 0.88 + 0.37, headY - 0.14, 0.54, 0.125, 0.072, 0.08, {
-            reveal: cheeksRev * 0.88,
-            light,
-            auroraAmt,
-            word: 'rosy',
-            palette: 'blush',
-            zBias: 0.24
-          });
-        }
-
-        // Sparkling eyes (right eye winks playfully on thumbs-up!)
-        if (eyesRev > 0.01) {
-          drawEye(swayX * 0.88 - 0.23, headY + 0.09, 0.58, eyesRev, 0);
-          drawEye(swayX * 0.88 + 0.23, headY + 0.09, 0.58, eyesRev, winkAmt);
-        }
-
-        // 3D Sculpted Orange Penguin Beak (vibrant diamond/triangle pointing forward & slightly down)
-        if (beakRev > 0.01) {
-          const word = 'beakgold';
-          const lenSteps = 22;
-          const radSteps = 20;
-          const maxLen = 0.46 * beakRev;
-          for (let il = 0; il <= lenSteps; il++) {
-            const u = il / lenSteps;
-            const halfW = (1 - u * 0.88) * 0.235;
-            const halfH = (1 - u * 0.86) * 0.155;
-            const cx = swayX * 0.90;
-            const cy = headY - 0.08 - u * 0.12;
-            const cz = 0.56 + u * maxLen;
-            for (let ir = 0; ir <= radSteps; ir++) {
-              const ang = (ir / radSteps) * Math.PI * 2;
-              const cosA = Math.cos(ang);
-              const sinA = Math.sin(ang);
-              const wx = cx + cosA * halfW;
-              const wy = cy + sinA * halfH;
-              const wz = cz + Math.max(0, cosA * 0.03);
-              const isLower = sinA < -0.15;
-              const ndl = clamp(cosA * 0.4 * light[0] + sinA * 0.7 * light[1] + 0.75 * light[2], 0, 1);
-              const shade = 0.52 + 0.48 * ndl;
-              const cr = Math.round(lerp(isLower ? 204 : 238, 255, shade));
-              const cg = Math.round(lerp(isLower ? 86 : 126, isLower ? 156 : 206, shade));
-              const cb = Math.round(lerp(14, 58, shade));
-              const p = project(wx, wy, wz);
-              setCell(p.c, p.r, p.z + 0.44, wordChar(word, il + ir), cr, cg, cb, beakRev);
-            }
-          }
-        }
-      }
-
-      // Cozy miniature scarf collar (separates head & belly; tail hangs left so right stays open!)
-      function drawMiniScarf(neckY, reveal, swayX, t, light) {
-        if (reveal <= 0.01) return;
-        const word = 'cozyscarf';
-        const ringSteps = 40;
-        const thickSteps = 9;
-        const R = 0.65;
-        const maxAngle = lerp(-Math.PI * 0.46, Math.PI * 0.46, reveal);
-        for (let i = 0; i <= ringSteps; i++) {
-          const phi = lerp(-Math.PI * 0.46, maxAngle, i / ringSteps);
-          const sinP = Math.sin(phi);
-          const cosP = Math.cos(phi);
-          for (let j = 0; j <= thickSteps; j++) {
-            const v = (j / thickSteps) * 2 - 1;
-            const wy = neckY + v * 0.105 - Math.cos(phi) * 0.06;
-            const rOut = R + Math.cos(v * Math.PI * 0.5) * 0.08;
-            const wx = swayX * 0.68 + sinP * rOut;
-            const wz = cosP * rOut;
-            const stripe = ((i + j) % 8 === 0);
-            const ndl = clamp(sinP * light[0] + v * 0.35 * light[1] + cosP * light[2], 0, 1);
-            const shade = 0.42 + 0.58 * ndl;
-            const cr = stripe ? Math.round(lerp(165, 250, shade)) : Math.round(lerp(130, 242, shade));
-            const cg = stripe ? Math.round(lerp(155, 238, shade)) : Math.round(lerp(32, 84, shade));
-            const cb = stripe ? Math.round(lerp(135, 212, shade)) : Math.round(lerp(50, 106, shade));
-            const p = project(wx, wy, wz + 0.18);
-            setCell(p.c, p.r, p.z, wordChar(word, i + j), cr, cg, cb, reveal);
-          }
-        }
-        const tailRev = smoothstep(0.35, 1.0, reveal);
-        if (tailRev > 0.01) {
-          for (let il = 0; il <= 20; il++) {
-            const u = il / 20;
-            if (u > tailRev) break;
-            const flutter = Math.sin(t * 2.5 - u * 4.0) * 0.055 * u;
-            const cx = swayX * 0.60 - 0.34 - u * 0.24 + flutter;
-            const cy = neckY - 0.06 - u * 0.62;
-            const cz = 0.66 + (1 - u) * 0.14;
-            for (let iw = 0; iw <= 6; iw++) {
-              const wf = (iw / 6) * 2 - 1;
-              const stripe = il % 6 === 0;
-              const shade = 0.64 + 0.36 * (1 - Math.abs(wf) * 0.4);
-              const cr = Math.round((stripe ? 248 : 238) * shade);
-              const cg = Math.round((stripe ? 232 : 74) * shade);
-              const cb = Math.round((stripe ? 196 : 94) * shade);
-              const p = project(cx + wf * 0.085, cy, cz);
-              setCell(p.c, p.r, p.z + 0.12, wordChar(word, il + iw), cr, cg, cb, tailRev);
-            }
-          }
-        }
-      }
-
-      // Left flipper resting smoothly alongside the penguin's body
-      function drawLeftFlipper(reveal, swayX, bobY, light, auroraAmt) {
-        if (reveal <= 0.01) return;
-        const sx = swayX * 0.45 - 0.72;
-        const sy = 0.18 + bobY * 0.6;
-        const ex = swayX * 0.35 - 1.28;
-        const ey = -0.84 + bobY * 0.4;
-        const mx = lerp(sx, ex, 0.50) - 0.15;
-        const my = lerp(sy, ey, 0.46) + 0.06;
-        drawCapsule3D(sx, sy, 0.18, mx, my, 0.28, 0.26, 0.22, {
-          reveal,
-          light,
-          auroraAmt,
-          word: 'flipperwing',
-          palette: 'tuxedo',
-          steps: 18,
-          zBias: 0.15
-        });
-        drawCapsule3D(mx, my, 0.28, ex, ey, 0.24, 0.22, 0.10, {
-          reveal: smoothstep(0.28, 1.0, reveal),
-          light,
-          auroraAmt,
-          word: 'flipperwing',
-          palette: 'tuxedo',
-          steps: 18,
-          zBias: 0.15
-        });
-      }
-
-      // ================================================================
-      // THE HERO GESTURE: RIGHT FLIPPER GIVING A CHUNKY, ICONIC 3D THUMBS UP!
-      // ================================================================
-      function drawThumbsUp(armPop, fingersRev, thumbPop, sparkleRev, t, swayX, bobY, auroraAmt, light) {
-        if (armPop <= 0.01) return;
-
-        // Subtle confident thumbs-up pump during aurora & after lock-in
-        const locked = smoothstep(5.8, 6.6, t);
-        const pumpY = Math.sin(t * 3.1) * 0.065 * locked * (0.55 + 0.65 * auroraAmt);
-        const pumpTilt = Math.sin(t * 3.1) * 0.045 * locked;
-
-        // Shoulder anchor on right side of penguin
-        const shX = swayX * 0.48 + 0.72;
-        const shY = 0.14 + bobY * 0.6;
-        const shZ = 0.22;
-
-        // Swing wrist from relaxed down-right up to proud raised position!
-        const lift = clamp(armPop, 0, 1.15);
-        const wristX = lerp(shX + 0.42, shX + 0.66, clamp(armPop, 0, 1));
-        const wristY = lerp(shY - 0.62, 0.22 + bobY * 0.7 + pumpY, lift);
-        const wristZ = 0.44;
-
-        // Curved forearm / raised right flipper
-        const elbowX = lerp(shX, wristX, 0.50) + 0.06;
-        const elbowY = lerp(shY, wristY, 0.55) - 0.12 * (1 - clamp(armPop, 0, 1) * 0.5);
-        const elbowZ = 0.34;
-
-        drawCapsule3D(shX, shY, shZ, elbowX, elbowY, elbowZ, 0.24, 0.20, {
-          reveal: clamp(armPop, 0, 1),
-          light,
-          auroraAmt,
-          word: 'flipperup',
-          palette: 'tuxedo',
-          steps: 14,
-          zBias: 0.20
-        });
-        drawCapsule3D(elbowX, elbowY, elbowZ, wristX, wristY, wristZ, 0.20, 0.18, {
-          reveal: clamp(armPop, 0, 1),
-          light,
-          auroraAmt,
-          word: 'flipperup',
-          palette: 'thumb',
-          steps: 14,
-          zBias: 0.22
-        });
-
-        // Solid chunky palm core of the raised fist
-        const handX = wristX + 0.26;
-        const handY = wristY + 0.15;
-        const handZ = wristZ + 0.10;
-        const handRev = clamp(armPop, 0, 1);
-
-        drawEllipsoid(handX, handY, handZ, 0.32, 0.35, 0.28, {
-          reveal: handRev,
-          light,
-          auroraAmt,
-          word: 'fistpalm',
-          palette: 'thumb',
-          tilt: pumpTilt,
-          zBias: 0.26
-        });
-
-        // 4 Tightly-Stacked Curled Fingers (index, middle, ring, pinky) hugging the right side of the fist!
-        if (fingersRev > 0.01) {
-          const fingerOffsets = [
-            { dy:  0.23, rx: 0.25, ry: 0.105, dx: 0.24 }, // index (top)
-            { dy:  0.08, rx: 0.27, ry: 0.105, dx: 0.26 }, // middle
-            { dy: -0.07, rx: 0.25, ry: 0.100, dx: 0.24 }, // ring
-            { dy: -0.21, rx: 0.21, ry: 0.095, dx: 0.19 }  // pinky (bottom)
-          ];
-          for (let i = 0; i < fingerOffsets.length; i++) {
-            const f = fingerOffsets[i];
-            const fRev = smoothstep(i * 0.12, i * 0.12 + 0.56, fingersRev);
-            if (fRev <= 0.01) continue;
-            const fx = handX + f.dx;
-            const fy = handY + f.dy;
-            drawEllipsoid(fx, fy, handZ + 0.10, f.rx * fRev, f.ry * fRev, 0.20 * fRev, {
-              reveal: fRev,
-              light,
-              auroraAmt,
-              word: 'niceok',
-              palette: 'knuckle',
-              tilt: pumpTilt - 0.05,
-              zBias: 0.32
-            });
-            // Subtle crisp crease line tucked on the seam between curled fingers
-            if (i < 3) {
-              const cp = project(fx + 0.04, fy - 0.078, handZ + 0.28);
-              for (let dc = -2; dc <= 3; dc++) {
-                setCell(cp.c + dc, cp.r, cp.z + 0.40, 45, 22, 38, 66, fRev * 0.90);
-              }
-            }
-          }
-        }
-
-        // THE UPWARD THUMB!! Chunky, sculpted, natural slight curve, unmistakable 👍 silhouette!
-        if (thumbPop > 0.01) {
-          const thumbLen = 0.54 * thumbPop;
-          const baseX = handX - 0.06;
-          const baseY = handY + 0.27;
-          const baseZ = handZ + 0.12;
-          const midX  = baseX + 0.02;
-          const midY  = baseY + thumbLen * 0.52;
-          const tipX  = baseX + 0.09 + Math.sin(pumpTilt) * 0.16;
-          const tipY  = baseY + thumbLen;
-          const tipZ  = baseZ + 0.08;
-
-          // Fleshy thumb base / saddle connecting smoothly into palm
-          drawEllipsoid(baseX - 0.03, baseY - 0.03, baseZ + 0.02, 0.22, 0.19, 0.18, {
-            reveal: clamp(thumbPop, 0, 1),
-            light,
-            auroraAmt,
-            word: 'thumbup',
-            palette: 'thumb',
-            zBias: 0.34
-          });
-
-          // Lower thumb segment (chunky base)
-          drawCapsule3D(baseX, baseY, baseZ, midX, midY, baseZ + 0.04, 0.19, 0.17, {
-            reveal: clamp(thumbPop, 0, 1.08),
-            light,
-            auroraAmt,
-            word: 'thumbup',
-            palette: 'thumb',
-            steps: 12,
-            zBias: 0.38
-          });
-
-          // Upper thumb segment + rounded thumb tip curving slightly outward like 👍
-          drawCapsule3D(midX, midY, baseZ + 0.04, tipX, tipY, tipZ, 0.17, 0.145, {
-            reveal: clamp(thumbPop, 0, 1.12),
-            light,
-            auroraAmt,
-            word: 'thumbnice',
-            palette: 'thumb',
-            steps: 14,
-            zBias: 0.40
-          });
-
-          // Bright icy-white highlight on the thumb tip/nail edge so it shines!
-          if (thumbPop > 0.65) {
-            const tp = project(tipX - 0.02, tipY + 0.03, tipZ + 0.22);
-            const gAlpha = smoothstep(0.65, 1.0, thumbPop);
-            setCell(tp.c, tp.r, tp.z + 0.50, 42, 238, 250, 255, gAlpha);
-            setCell(tp.c + 1, tp.r, tp.z + 0.50, 43, 196, 238, 255, gAlpha * 0.90);
-            setCell(tp.c, tp.r + 1, tp.z + 0.50, 111, 210, 244, 255, gAlpha * 0.85);
-          }
-
-          // Celebratory radiant approval rays & sparkles around the thumb tip!
-          if (sparkleRev > 0.01) {
-            const rays = [
-              { ang: -2.42, dist: 0.48, ch: '✦', col: [255, 224, 108] },
-              { ang: -1.55, dist: 0.50, ch: '✦', col: [125, 228, 255] },
-              { ang: -0.74, dist: 0.48, ch: '✦', col: [255, 212, 92]  },
-              { ang: -0.10, dist: 0.46, ch: '+', col: [158, 242, 255] },
-              { ang: -2.98, dist: 0.44, ch: '+', col: [172, 236, 255] }
-            ];
-            for (let i = 0; i < rays.length; i++) {
-              const ray = rays[i];
-              const pulse = 0.62 + 0.38 * Math.sin(t * 4.2 + i * 1.4);
-              const rad = ray.dist * (0.72 + 0.28 * sparkleRev) + Math.sin(t * 3.0 + i) * 0.04;
-              const sx = tipX + Math.cos(ray.ang) * rad;
-              const sy = tipY - Math.sin(ray.ang) * rad;
-              const sp = project(sx, sy, tipZ + 0.35);
-              setCell(
-                sp.c, sp.r, sp.z + 0.62,
-                ray.ch.charCodeAt(0),
-                ray.col[0], ray.col[1], ray.col[2],
-                sparkleRev * pulse
-              );
-              // Inner ray spark dash
-              const rIn = rad * 0.60;
-              const ip = project(tipX + Math.cos(ray.ang) * rIn, tipY - Math.sin(ray.ang) * rIn, tipZ + 0.35);
-              setCell(
-                ip.c, ip.r, ip.z + 0.60,
-                42, // '*'
-                ray.col[0], ray.col[1], ray.col[2],
-                sparkleRev * pulse * 0.78
-              );
-            }
-          }
-        }
-      }
-
-      // ================================================================
-      // 6. AURORA AUSTRALIS, STARS & FLOATING SNOWFLAKES
-      // ================================================================
-      function getAuroraGlow(t) {
-        const rise = smootherstep(AURORA_START, AURORA_PEAK, t);
-        const fall = 1 - smootherstep(AURORA_DIM, AURORA_GONE, t);
-        return rise * fall;
-      }
-
-      function drawStarsAndAurora(t, auroraAmt) {
-        const starVis = smoothstep(2.2, 5.0, t);
-        if (starVis > 0.01) {
-          for (let i = 0; i < STARS.length; i++) {
-            const s = STARS[i];
-            const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
-            blendSkyCell(s.c, s.r, s.ch.charCodeAt(0), 175, 212, 255, tw * 0.58 * starVis);
-          }
-        }
-
-        if (auroraAmt <= 0.005) return;
-        const auroraGlyphs = '~^.:*aurora';
-        const maxSkyRow = Math.floor(ROWS * 0.72);
-        for (let r = 2; r < maxSkyRow; r++) {
-          const ny = r / maxSkyRow;
-          for (let c = 1; c < COLS - 1; c++) {
-            const nx = c / COLS;
-            const wave1 = 0.27 + 0.14 * Math.sin(nx * 5.2 + t * 0.85) + 0.07 * Math.cos(nx * 10.4 - t * 0.6);
-            const wave2 = 0.43 + 0.12 * Math.sin(nx * 3.8 - t * 0.7 + 1.4) + 0.06 * Math.sin(nx * 8.1 + t * 0.9);
-            const d1 = ny - wave1;
-            const d2 = ny - wave2;
-            const band1 = d1 > -0.18 && d1 < 0.10 ? Math.exp(-Math.pow((d1 + 0.03) * 11, 2)) : 0;
-            const band2 = d2 > -0.16 && d2 < 0.10 ? Math.exp(-Math.pow((d2 + 0.02) * 12, 2)) : 0;
-            const intensity = Math.max(band1, band2 * 0.85);
-            if (intensity < 0.12) continue;
-
-            const streak = 0.65 + 0.35 * Math.sin(nx * 34 + t * 2.2 + ny * 3);
-            const val = clamp(intensity * streak * auroraAmt * 0.82, 0, 0.9);
-            if (val < 0.08) continue;
-
-            const hueT = clamp(nx * 0.65 + ny * 0.55 + Math.sin(t * 0.4) * 0.1, 0, 1);
-            let cr, cg, cb;
-            if (hueT < 0.38) {
-              const k = hueT / 0.38;
-              cr = Math.round(lerp(42, 56, k));
-              cg = Math.round(lerp(225, 198, k));
-              cb = Math.round(lerp(158, 248, k));
-            } else if (hueT < 0.72) {
-              const k = (hueT - 0.38) / 0.34;
-              cr = Math.round(lerp(56, 152, k));
-              cg = Math.round(lerp(198, 128, k));
-              cb = Math.round(lerp(248, 250, k));
-            } else {
-              const k = (hueT - 0.72) / 0.28;
-              cr = Math.round(lerp(152, 232, k));
-              cg = Math.round(lerp(128, 114, k));
-              cb = Math.round(lerp(250, 224, k));
-            }
-
-            const ch = wordChar(auroraGlyphs, c + r * 2 + Math.floor(t * 3));
-            blendSkyCell(c, r, ch, cr, cg, cb, val);
-          }
-        }
-      }
-
-      function drawDriftingFlakes(t, auroraAmt) {
-        let activeCount = 0;
-        for (let i = 0; i < DRIFT_FLAKES.length; i++) {
-          const f = DRIFT_FLAKES[i];
-          if (t < f.birth) continue;
-          const age = t - f.birth;
-          const r = ((f.r0 + age * f.vy) % (ROWS + 10)) - 5;
-          if (r < 0 || r >= ROWS) continue;
-          activeCount++;
-          const c = ((f.c0 + age * f.vx + Math.sin(age * f.swayFreq + f.phase) * f.swayAmp) % COLS + COLS) % COLS;
-          const z = f.front ? 3.5 : -2.5;
-          const fadeIn = smoothstep(0, 0.8, age);
-          const alpha = (f.front ? 0.9 : 0.55) * fadeIn;
-          const cr = Math.round(188 + auroraAmt * 20);
-          const cg = Math.round(230 + auroraAmt * 18);
-          const cb = 255;
-          setCell(c, r, z, f.ch.charCodeAt(0), cr, cg, cb, alpha);
-        }
-        return activeCount;
-      }
-
-      // ================================================================
-      // 7. RENDER FRAME TO CANVAS & SYNC CODE PANEL
-      // ================================================================
-      function renderScene(t) {
-        clearGrid();
-
-        const auroraAmt = getAuroraGlow(t);
-        const light = getLightDir(t, auroraAmt);
-
-        // Cheerful waddle sway & gentle breath bob once penguin is shaped
-        const builtAmt = smoothstep(2.8, 4.2, t);
-        const swayX = Math.sin(t * 1.55) * 0.055 * builtAmt;
-        const bobY = Math.abs(Math.sin(t * 1.55)) * 0.035 * builtAmt;
-
-        // 1. Initial Polar Snowfall
-        drawSnowfall(t);
-
-        // 2. Ice Floe, Feet, Tuxedo Body, Belly & Head
-        const floeRev  = smoothstep(0.25, 1.55, t);
-        const feetRev  = smootherstep(0.85, 1.90, t);
-        const bodyRev  = smootherstep(1.10, 2.45, t);
-        const bellyRev = smootherstep(1.55, 2.75, t);
-        const headRev  = smootherstep(1.95, 3.15, t);
-
-        drawIceFloe(floeRev, light, auroraAmt);
-        drawWebbedFeet(feetRev, swayX, light, auroraAmt);
-        drawPenguinBodyAndHead(bodyRev, bellyRev, headRev, swayX, bobY, light, auroraAmt);
-
-        // 3. Face, Head Tuft, Mini Scarf & Left Flipper
-        const headY = 0.92 + bobY;
-        const cheeksRev = smoothstep(3.05, 4.05, t);
-        const eyesRev   = smoothstep(3.30, 4.20, t);
-        const leftFlipRev = smootherstep(3.40, 4.45, t);
-        const beakRev   = smootherstep(3.65, 4.55, t);
-        const scarfRev  = smootherstep(3.85, 4.70, t);
-        const tuftRev   = smootherstep(3.95, 4.65, t);
-
-        // Playful wink right as the thumbs-up snaps into place (and again during aurora peak!)
-        const wink1 = smoothstep(5.55, 5.75, t) * (1 - smoothstep(6.25, 6.45, t));
-        const wink2 = smoothstep(9.20, 9.38, t) * (1 - smoothstep(9.80, 9.98, t));
-        const winkAmt = Math.max(wink1, wink2);
-
-        drawHeadTuft(headY, tuftRev, swayX, light, auroraAmt);
-        drawFace(headY, cheeksRev, eyesRev, beakRev, winkAmt, swayX, light, auroraAmt);
-        drawMiniScarf(0.38 + bobY * 0.8, scarfRev, swayX, t, light);
-        drawLeftFlipper(leftFlipRev, swayX, bobY, light, auroraAmt);
-
-        // 4. Hero Right Flipper Thumbs-Up!
-        const armPop = t > THUMB_START ? easeOutBack((t - THUMB_START) / 1.25) : 0;
-        const fingersRev = smoothstep(4.95, 5.65, t);
-        const thumbPop = t > 5.15 ? easeOutBack((t - 5.15) / 0.90) : 0;
-        const sparkleRev = smoothstep(5.65, 6.25, t);
-
-        drawThumbsUp(armPop, fingersRev, thumbPop, sparkleRev, t, swayX, bobY, auroraAmt, light);
-
-        // 5. Stars & Polar Aurora (behind penguin in empty sky cells)
-        drawStarsAndAurora(t, auroraAmt);
-
-        // 6. Drifting Snowflakes
-        drawDriftingFlakes(t, auroraAmt);
-
-        // Paint glyph buffer onto canvas
-        ctx.fillStyle = '#000000';
-        ctx.fillRect(0, 0, W, H);
-        ctx.font = `600 9.5px "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-
-        for (let r = 0; r < ROWS; r++) {
-          const py = (r + 0.5) * CELL_H;
-          const rowOff = r * COLS;
-          for (let c = 0; c < COLS; c++) {
-            const idx = rowOff + c;
-            const code = gridChar[idx];
-            if (code === 0) continue;
-            ctx.fillStyle = `rgba(${gridR[idx]},${gridG[idx]},${gridB[idx]},${gridA[idx].toFixed(2)})`;
-            ctx.fillText(String.fromCharCode(code), (c + 0.5) * CELL_W, py);
-          }
-        }
-
-        // Active synchronized code range
-        if (t < 0.85) {
-          setActiveCodeRange(6, 14);
-        } else if (t < 3.05) {
-          setActiveCodeRange(16, 22);
-        } else if (t < THUMB_START) {
-          setActiveCodeRange(24, 29);
-        } else if (t < AURORA_START) {
-          setActiveCodeRange(31, 37);
-        } else if (t < AURORA_GONE) {
-          setActiveCodeRange(39, 45);
-        } else {
-          setActiveCodeRange(47, 52);
-        }
-      }
-
-      // ================================================================
-      // 8. ANIMATION LOOP, URL PARAMS & KEYBOARD SHORTCUTS
-      // ================================================================
-      let playing = false;
-      let gateOpen = true;
-      let simTime = 0;
-      let lastFrame = performance.now();
-      const stageEl = document.getElementById('stage');
-      const trustGate = document.getElementById('trust-gate');
+      const CONFIG = {
+        gateButtonText: 'Trust me',
+        greetingText: 'Feliz año nuevo tú 🐧👍',
+        // Drop a real MP3 as ./song.mp3 (or set videoSrc to './video.mp4')
+        audioSrc: './song.mp3',
+        videoSrc: '',
+        bpm: 128,
+        partyHat: true
+      };
+
+      const gateEl = document.getElementById('gate');
       const btnTrust = document.getElementById('btn-trust');
+      const stageEl = document.getElementById('party-stage');
+      const greetingEl = document.getElementById('greeting-text');
+      const btnInfo = document.getElementById('btn-info');
+      const infoToast = document.getElementById('info-toast');
+      const btnAudio = document.getElementById('btn-audio');
+      const bgAudio = document.getElementById('bg-audio');
+      const partyVideo = document.getElementById('party-video');
+      const canvas = document.getElementById('party-canvas');
+      const ctx = canvas.getContext('2d');
 
-      function toggleCodePanel(forceHidden) {
-        const hidden = typeof forceHidden === 'boolean'
-          ? forceHidden
-          : !stageEl.classList.contains('code-hidden');
-        stageEl.classList.toggle('code-hidden', hidden);
-      }
+      btnTrust.textContent = CONFIG.gateButtonText;
+      greetingEl.textContent = CONFIG.greetingText;
 
-      function loop(now) {
-        const dt = Math.min(0.08, (now - lastFrame) / 1000);
-        lastFrame = now;
-
-        if (playing) {
-          simTime = (simTime + dt) % DURATION;
-          renderScene(simTime);
-        }
-        requestAnimationFrame(loop);
-      }
-
-      // Read optional URL query params (?code=0, ?t=)
+      // Optional URL override (?msg=...&preview=1)
+      let previewMode = false;
       try {
         const qs = new URLSearchParams(window.location.search);
-        const codeParam = qs.get('code');
-        const tParam = qs.get('t');
-        if (codeParam === '0') {
-          toggleCodePanel(true);
-        }
-        if (tParam !== null && !Number.isNaN(Number(tParam))) {
-          simTime = clamp(Number(tParam), 0, DURATION);
-          playing = false;
-          gateOpen = false;
-          if (trustGate) trustGate.style.display = 'none';
-        }
-      } catch {
-        // Ignore invalid location
+        if (qs.get('msg')) greetingEl.textContent = qs.get('msg');
+        if (qs.get('preview') === '1') previewMode = true;
+      } catch {}
+
+      // ================================================================
+      // 2. AUDIO CONTROLLER (Real MP3/MP4 if present, else Conga party synth!)
+      // ================================================================
+      let hasExternalAudio = false;
+      let audioMuted = false;
+      let started = false;
+
+      // Check if ./song.mp3 (or ./video.mp4) exists in the deployed folder
+      if (CONFIG.videoSrc) {
+        partyVideo.src = CONFIG.videoSrc;
+        partyVideo.style.display = 'block';
+        canvas.style.display = 'none';
       }
 
-      // ================================================================
-      // 9. MCR "IT'S NOT A FASHION STATEMENT, IT'S A DEATHWISH" BAND ENGINE
-      // ================================================================
-      const btnAudio = document.getElementById('btn-audio');
-      const BPM = 104;
-      const STEP_SEC = 60 / BPM / 4; // 16th-note punk strums (~0.1442s)
+      if (CONFIG.audioSrc) {
+        fetch(CONFIG.audioSrc, { method: 'HEAD' })
+          .then(res => {
+            if (res.ok && (res.headers.get('content-type') || '').includes('audio')) {
+              hasExternalAudio = true;
+              bgAudio.src = CONFIG.audioSrc;
+              bgAudio.load();
+            }
+          })
+          .catch(() => {});
+      }
 
-      // Exact guitar & bass transcription in C# minor (Standard Tuning)
-      // Each entry = 8 sixteenth notes (2 beats = half a 4/4 bar)
-      const CSm = [49, 56, 61];
-      const A5  = [45, 52, 57];
-      const B5  = [47, 54, 59];
-      const Gs5 = [44, 51, 56];
-      const E5  = [40, 47, 52];
-      const Asd = [46, 52, 58]; // A#dim chromatic climb in finale
+      // Built-in festive Conga-style Web Audio fallback (plays if no MP3 is uploaded yet)
+      let actx = null;
+      let master = null;
+      let synthTimer = null;
+      let nextStep = 0;
+      let stepIdx = 0;
+      const STEP_DUR = 60 / CONFIG.bpm / 4; // 16th note
 
-      const RIFF_BARS = [
-        // --- 0-3: ICONIC SOLO CRUNCH GUITAR INTRO (no drums yet!) ---
-        // A4+G6: 6-x-6-6-x-6-6-6 | E5+G: 6-6-6-6-8-9-8-6 | E7+G: 9-x-9-9-8-8-8-8 | E4+G: 8-6-8-6-5-5-5-5
-        { mode: 'solo',  dyadRoot: 49, mel: [61,  0, 61, 61,  0, 61, 61, 61] },
-        { mode: 'solo',  dyadRoot: 45, mel: [61, 61, 61, 61, 63, 64, 63, 61] },
-        { mode: 'solo',  dyadRoot: 47, mel: [64,  0, 64, 64, 63, 63, 63, 63] },
-        { mode: 'solo',  dyadRoot: 44, mel: [63, 61, 63, 61, 60, 60, 60, 60] },
-
-        // --- 4-7: INTRO PASS 2 (bass + hats enter -> G#5 palm-mute buildup!) ---
-        { mode: 'intro2', dyadRoot: 49, bass: 37, mel: [61,  0, 61, 61,  0, 61, 61, 61] },
-        { mode: 'intro2', dyadRoot: 45, bass: 45, mel: [61, 61, 61, 61, 63, 64, 63, 61] },
-        { mode: 'intro2', dyadRoot: 47, bass: 47, mel: [64,  0, 64, 64, 63, 63, 63, 63] },
-        { mode: 'build',  chord: Gs5,   bass: 44, mel: [ 0,  0,  0,  0,  0,  0,  0,  0], fill: true },
-
-        // --- 8-11: FULL-BAND EXPLOSION OCTAVE RIFF (Ray octaves + Frank power chords!) ---
-        { mode: 'full', chord: CSm, bass: 37, oct: [64, 64, 64, 64, 64, 64, 64, 63], crash: true },
-        { mode: 'full', chord: A5,  bass: 45, oct: [64, 64, 64, 64, 64, 64, 64, 66] },
-        { mode: 'full', chord: B5,  bass: 47, oct: [68, 68, 68, 68, 68, 68, 68, 66] },
-        { mode: 'full', chord: Gs5, bass: 44, oct: [64, 64, 64, 64, 66, 66, 63, 63] },
-
-        // --- 12-13: PRE-VERSE SYNCOPATED OCTAVE BREAK (C# -> E -> G# A G#) ---
-        { mode: 'preverse', chord: CSm, bass: 37, oct: [61,  0, 61, 61,  0, 61, 61, 61], crash: true },
-        { mode: 'preverse', chord: E5,  chord2: Gs5, bass: 40, bass2: 44, oct: [64,  0, 64, 64, 68, 68, 69, 68], fill: true },
-
-        // --- 14-17: VERSE 1 ("Do you remember back there when we met?") ---
-        { mode: 'verse', chord: CSm, bass: 37, oct: [61, 61, 61, 61, 61, 61, 61, 61], crash: true },
-        { mode: 'verse', chord: A5,  bass: 45, oct: [61, 61, 63, 63, 64, 64, 63, 61] },
-        { mode: 'verse', chord: B5,  bass: 47, oct: [64, 64, 64, 64, 63, 63, 63, 63] },
-        { mode: 'verse', chord: Gs5, bass: 44, pedal: [44, 51, 44, 52, 44, 54, 44, 51] },
-
-        // --- 18-21: PRE-CHORUS ("I'm coming back from the dead / Taking back the life you stole!") ---
-        { mode: 'prech', chord: CSm, bass: 37, oct: [61, 61, 61, 61, 63, 63, 64, 64] },
-        { mode: 'prech', chord: B5,  bass: 47, oct: [59, 59, 59, 59, 63, 63, 64, 64] },
-        { mode: 'prech', chord: Gs5, bass: 44, oct: [63, 63, 63, 63, 63, 63, 63, 63] },
-        { mode: 'punch', chords: [Gs5, A5, Gs5, A5, A5, 0, A5, B5], basses: [44, 45, 44, 45, 45, 0, 45, 47], fill: true },
-
-        // --- 22-29: CHORUS ("We never got that far / Bright lights that won't kill me now!") ---
-        { mode: 'chorus', chord: E5,  bass: 40, oct: [64, 64, 64, 64, 66, 66, 64, 66], crash: true },
-        { mode: 'chorus', chord: B5,  chord2: CSm, bass: 47, bass2: 49, oct: [68, 68, 68, 68, 68, 69, 68, 66] },
-        { mode: 'chorus', chord: A5,  bass: 45, oct: [64, 64, 64, 64, 64, 64, 64, 64] },
-        { mode: 'chorus', chord: B5,  bass: 47, oct: [66, 66, 66, 66, 66, 66, 66, 66] },
-        { mode: 'chorus', chord: E5,  bass: 40, oct: [64, 64, 64, 64, 66, 66, 68, 66], crash: true },
-        { mode: 'chorus', chord: B5,  chord2: CSm, bass: 47, bass2: 49, oct: [64,  0, 64, 64,  0, 64, 64, 64] },
-        { mode: 'chorus', chord: A5,  bass: 45, oct: [69, 69, 68, 68, 66, 66, 64, 64] },
-        { mode: 'chorus', chord: B5,  bass: 47, oct: [66, 66, 66, 66, 68, 68, 66, 63], fill: true },
-
-        // --- 30-37: ICONIC FINALE ("When you go, just know that I will remember you!") ---
-        { mode: 'finale', chord: E5,  bass: 40, oct: [64, 64, 64, 64, 64, 63, 64, 64], crash: true },
-        { mode: 'finale', chord: A5,  chord2: Asd, bass: 45, bass2: 46, oct: [61, 61, 61, 61, 63, 63, 64, 64] },
-        { mode: 'finale', chord: B5,  chord2: CSm, bass: 47, bass2: 49, oct: [68, 68, 68, 68, 66, 66, 66, 66] },
-        { mode: 'finale', chord: Gs5, chord2: A5,  bass: 44, bass2: 45, oct: [64, 64, 66, 66, 68, 68, 69, 69] },
-        { mode: 'finale', chord: A5,  chord2: B5,  bass: 45, bass2: 47, oct: [69, 69, 69, 69, 71, 71, 69, 69], crash: true },
-        { mode: 'finale', chord: CSm, chord2: B5,  bass: 49, bass2: 47, oct: [68, 68, 68, 68, 69, 69, 68, 68] },
-        { mode: 'finale', chord: A5,  chord2: Gs5, bass: 45, bass2: 44, oct: [66, 66, 66, 66, 63, 63, 63, 63] },
-        { mode: 'outro',  chord: CSm, chord2: E5,  bass: 37, bass2: 40, oct: [61,  0, 61, 61, 64,  0, 64, 64], fill: true }
+      const CONGA_BASS = [
+        // Em -> C -> D -> B7/Em upbeat Latin-disco groove
+        40, 0, 0, 40,  0, 0, 47, 0,  40, 0, 43, 0,  47, 0, 43, 0,
+        48, 0, 0, 48,  0, 0, 43, 0,  50, 0, 0, 50,  0, 47, 43, 47
       ];
-      const TOTAL_BARS = RIFF_BARS.length;
-      const TOTAL_STEPS = TOTAL_BARS * 8;
+      const CONGA_BRASS = [
+        // Joyful syncopated brass/synth hook ("Come on, shake your body baby!")
+        64, 0, 67, 0,  71, 0, 71, 67,  64, 0, 67, 0,  71, 74, 71, 0,
+        72, 0, 72, 0,  76, 0, 74, 0,   74, 0, 71, 0,  67, 64, 67, 0
+      ];
 
-      function midiToHz(m) {
+      function midiHz(m) {
         return 440 * Math.pow(2, (m - 69) / 12);
       }
 
-      // Warm asymmetric tube overdrive transfer curve (even + odd Marshall harmonics, no harsh fizz)
-      function makeTubeCurve(drive, bias) {
-        const n = 2048;
-        const curve = new Float32Array(n);
-        const offset = Math.tanh(bias);
-        for (let i = 0; i < n; i++) {
-          const x = (i * 2) / n - 1;
-          curve[i] = Math.tanh(x * drive + bias) - offset;
-        }
-        return curve;
-      }
-
-      // Subtle cohesive rock studio room reverb (~0.28s stereo, RMS-normalized)
-      function createRoomIR(ctx) {
-        const sr = ctx.sampleRate;
-        const len = Math.floor(sr * 0.28);
-        const buf = ctx.createBuffer(2, len, sr);
-        for (let ch = 0; ch < 2; ch++) {
-          const d = buf.getChannelData(ch);
-          let lp = 0;
-          let sumSq = 0;
-          for (let i = 0; i < len; i++) {
-            const t = i / sr;
-            const decay = Math.pow(1 - i / len, 2.4) * Math.exp(-t * 7.5);
-            const raw = (Math.random() * 2 - 1) * decay;
-            lp = lp * 0.65 + raw * 0.35;
-            d[i] = lp;
-            sumSq += lp * lp;
-          }
-          const norm = 0.9 / Math.sqrt(sumSq || 1);
-          for (let i = 0; i < len; i++) d[i] *= norm;
-        }
-        return buf;
-      }
-
-      // Custom PeriodicWave modeled after a bridge-humbucker electric guitar
-      function createGuitarWave(ctx) {
-        const H = 22;
-        const real = new Float32Array(H);
-        const imag = new Float32Array(H);
-        for (let n = 1; n < H; n++) {
-          // Physical pick-position comb notch + warm humbucker harmonic decay
-          const pickNotch = Math.abs(Math.sin(n * Math.PI * 0.145));
-          const oddBoost = n % 2 === 1 ? 1.12 : 0.88;
-          imag[n] = (1 / Math.pow(n, 0.80)) * (0.35 + 0.65 * pickNotch) * oddBoost;
-        }
-        return ctx.createPeriodicWave(real, imag, { disableNormalization: false });
-      }
-
-      // Custom PeriodicWave modeled after a picked Fender Precision Bass
-      function createBassWave(ctx) {
-        const H = 12;
-        const real = new Float32Array(H);
-        const imag = new Float32Array(H);
-        const amps = [0, 1.0, 0.74, 0.46, 0.28, 0.18, 0.11, 0.08, 0.05, 0.035, 0.02, 0.012];
-        for (let n = 1; n < H; n++) imag[n] = amps[n];
-        return ctx.createPeriodicWave(real, imag, { disableNormalization: false });
-      }
-
-      // Pre-rendered metallic brass cymbal buffer (6 inharmonic partials + shimmer)
-      function createCymbalBuffer(ctx) {
-        const sr = ctx.sampleRate;
-        const len = Math.floor(sr * 1.1);
-        const buf = ctx.createBuffer(1, len, sr);
-        const d = buf.getChannelData(0);
-        const freqs = [263, 391, 476, 672, 695, 1028];
-        let prev = 0;
-        for (let i = 0; i < len; i++) {
-          const t = i / sr;
-          let metal = 0;
-          for (let f = 0; f < freqs.length; f++) {
-            metal += Math.sin(2 * Math.PI * freqs[f] * t) >= 0 ? 1 : -1;
-          }
-          metal /= freqs.length;
-          const noise = Math.random() * 2 - 1;
-          const mix = metal * 0.40 + noise * 0.60;
-          const hp = mix - prev * 0.78;
-          prev = mix;
-          d[i] = Math.tanh(hp * 1.25);
-        }
-        return buf;
-      }
-
-      let audioCtx = null;
-      let masterGain = null;
-      let roomSend = null;
-      let leadAmpIn = null;
-      let leadPanner = null;
-      let rhythmAmpIn = null;
-      let bassBus = null;
-      let guitarWave = null;
-      let bassWave = null;
-      let noiseBuf = null;
-      let cymbalBuf = null;
-      let lastOctNote = 0;
-      let audioPlaying = false;
-      let userMuted = false;
-      let seqTimer = null;
-      let nextStepTime = 0;
-      let currentStep = 0;
-
-      // Celestion Vintage 30 4x12 Marshall Guitar Amp + Cabinet Simulator (24 dB/oct speaker roll-off)
-      function buildGuitarRig(ctx, drive, bias, pan, presHz, presGain, cabLpHz, outGain) {
-        const hp = ctx.createBiquadFilter();
-        hp.type = 'highpass';
-        hp.frequency.value = 95;
-        hp.Q.value = 0.85;
-
-        const shaper = ctx.createWaveShaper();
-        shaper.curve = makeTubeCurve(drive, bias);
-        shaper.oversample = '2x';
-
-        // Remove boxy 420Hz cardboard resonance
-        const scoop = ctx.createBiquadFilter();
-        scoop.type = 'peaking';
-        scoop.frequency.value = 420;
-        scoop.Q.value = 1.1;
-        scoop.gain.value = -3.2;
-
-        // Celestion Vintage 30 upper-mid crunch presence
-        const pres = ctx.createBiquadFilter();
-        pres.type = 'peaking';
-        pres.frequency.value = presHz;
-        pres.Q.value = 1.0;
-        pres.gain.value = presGain;
-
-        // Steep 24 dB/oct dual lowpass cabinet speaker roll-off (eliminates digital distortion fizz!)
-        const lp1 = ctx.createBiquadFilter();
-        lp1.type = 'lowpass';
-        lp1.frequency.value = cabLpHz;
-        lp1.Q.value = 0.78;
-
-        const lp2 = ctx.createBiquadFilter();
-        lp2.type = 'lowpass';
-        lp2.frequency.value = cabLpHz * 1.08;
-        lp2.Q.value = 0.72;
-
-        const gain = ctx.createGain();
-        gain.gain.value = outGain;
-
-        const panner = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-
-        hp.connect(shaper);
-        shaper.connect(scoop);
-        scoop.connect(pres);
-        pres.connect(lp1);
-        lp1.connect(lp2);
-        lp2.connect(gain);
-        if (panner) {
-          panner.pan.value = pan;
-          gain.connect(panner);
-          panner.connect(masterGain);
-          panner.connect(roomSend);
-        } else {
-          gain.connect(masterGain);
-          gain.connect(roomSend);
-        }
-        return { input: hp, panner };
-      }
-
-      function initAudio() {
-        if (audioCtx) return;
+      function initSynth() {
+        if (actx) return;
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return;
-        audioCtx = new AC();
-
-        const comp = audioCtx.createDynamicsCompressor();
-        comp.threshold.value = -11;
-        comp.knee.value = 14;
-        comp.ratio.value = 4.2;
-        comp.attack.value = 0.005;
-        comp.release.value = 0.14;
-
-        masterGain = audioCtx.createGain();
-        masterGain.gain.value = 0.54;
-        masterGain.connect(comp);
-        comp.connect(audioCtx.destination);
-
-        // Cohesive studio room ambience (clean -16 dB wet room)
-        const roomConv = audioCtx.createConvolver();
-        roomConv.buffer = createRoomIR(audioCtx);
-        const roomGain = audioCtx.createGain();
-        roomGain.gain.value = 0.18;
-        roomConv.connect(roomGain);
-        roomGain.connect(masterGain);
-        roomSend = roomConv;
-
-        // Ray Toro Lead / Octave Guitar Rig (crisp Marshall JCM800 crunch, panned left)
-        const leadRig = buildGuitarRig(audioCtx, 2.7, 0.14, -0.26, 2350, 4.5, 4400, 0.48);
-        leadAmpIn = leadRig.input;
-        leadPanner = leadRig.panner;
-
-        // Frank Iero Rhythm Guitar Rig (thick warm Les Paul overdrive, panned right)
-        const rhythmRig = buildGuitarRig(audioCtx, 4.0, 0.20, 0.34, 1550, -2.0, 3200, 0.30);
-        rhythmAmpIn = rhythmRig.input;
-
-        // Mikey Way Picked P-Bass Bus (warm tube grit + punchy low-mids for phone clarity)
-        const bShape = audioCtx.createWaveShaper();
-        bShape.curve = makeTubeCurve(1.75, 0.07);
-        const bGrowl = audioCtx.createBiquadFilter();
-        bGrowl.type = 'peaking';
-        bGrowl.frequency.value = 340;
-        bGrowl.Q.value = 1.0;
-        bGrowl.gain.value = 3.2;
-        const bLp = audioCtx.createBiquadFilter();
-        bLp.type = 'lowpass';
-        bLp.frequency.value = 1200;
-        const bOut = audioCtx.createGain();
-        bOut.gain.value = 0.45;
-        bShape.connect(bGrowl);
-        bGrowl.connect(bLp);
-        bLp.connect(bOut);
-        bOut.connect(masterGain);
-        bassBus = bShape;
-
-        guitarWave = createGuitarWave(audioCtx);
-        bassWave = createBassWave(audioCtx);
-        cymbalBuf = createCymbalBuffer(audioCtx);
-
-        const len = Math.floor(audioCtx.sampleRate * 1.0);
-        noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-        const ch = noiseBuf.getChannelData(0);
-        for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+        actx = new AC();
+        master = actx.createGain();
+        master.gain.value = 0.34;
+        master.connect(actx.destination);
       }
 
-      // Plucked electric guitar strum (multiple strings + real pick transient + optional slide + string damping)
-      function playGuitar(bus, time, midis, dur, opts = {}) {
-        const { vol = 0.34, palmMute = false, pickBright = 3200, weights = null, slideFrom = null } = opts;
-
-        const strLp = audioCtx.createBiquadFilter();
-        strLp.type = 'lowpass';
-        const startCut = palmMute ? 1300 : 4500;
-        const endCut = palmMute ? 420 : 2000;
-        strLp.frequency.setValueAtTime(startCut, time);
-        strLp.frequency.exponentialRampToValueAtTime(endCut, time + Math.max(0.03, dur * 0.85));
-        strLp.Q.value = palmMute ? 1.5 : 0.75;
-
-        const env = audioCtx.createGain();
-        const peak = palmMute ? vol * 0.78 : vol;
-        const decTime = palmMute ? dur * 0.52 : dur * 0.96;
-        env.gain.setValueAtTime(0.0001, time);
-        env.gain.linearRampToValueAtTime(peak, time + 0.003);
-        env.gain.exponentialRampToValueAtTime(palmMute ? 0.012 : peak * 0.40, time + decTime);
-        env.gain.linearRampToValueAtTime(0.0001, time + dur + 0.015);
-
-        strLp.connect(env);
-        env.connect(bus);
-
-        for (let i = 0; i < midis.length; i++) {
-          const osc = audioCtx.createOscillator();
-          osc.setPeriodicWave(guitarWave);
-          const strumT = time + i * 0.0018;
-          const targetHz = midiToHz(midis[i]);
-          if (slideFrom && slideFrom[i] && slideFrom[i] !== midis[i]) {
-            osc.frequency.setValueAtTime(midiToHz(slideFrom[i]), strumT);
-            osc.frequency.exponentialRampToValueAtTime(targetHz, strumT + 0.022);
-          } else {
-            osc.frequency.setValueAtTime(targetHz, strumT);
-          }
-          osc.detune.setValueAtTime((i - 0.5) * 4.0, strumT);
-
-          if (weights && weights[i] !== undefined) {
-            const sg = audioCtx.createGain();
-            sg.gain.value = weights[i];
-            osc.connect(sg);
-            sg.connect(strLp);
-          } else {
-            osc.connect(strLp);
-          }
-          osc.start(strumT);
-          osc.stop(time + dur + 0.025);
-        }
-
-        // Crisp plectrum pick transient
-        const pick = audioCtx.createBufferSource();
-        pick.buffer = noiseBuf;
-        const pBp = audioCtx.createBiquadFilter();
-        pBp.type = 'bandpass';
-        pBp.frequency.value = pickBright;
-        pBp.Q.value = 1.6;
-        const pG = audioCtx.createGain();
-        pG.gain.setValueAtTime(palmMute ? vol * 0.22 : vol * 0.14, time);
-        pG.gain.exponentialRampToValueAtTime(0.0005, time + 0.010);
-        pick.connect(pBp);
-        pBp.connect(pG);
-        pG.connect(bus);
-        pick.start(time, (time * 13.7) % 0.4, 0.014);
+      function hitKick(t) {
+        const o = actx.createOscillator();
+        const g = actx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(145, t);
+        o.frequency.exponentialRampToValueAtTime(46, t + 0.11);
+        g.gain.setValueAtTime(0.65, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+        o.connect(g);
+        g.connect(master);
+        o.start(t);
+        o.stop(t + 0.16);
       }
 
-      // Picked Fender Precision Bass
-      function playBass(time, midi, dur, accent = false) {
-        const osc = audioCtx.createOscillator();
-        osc.setPeriodicWave(bassWave);
-        osc.frequency.setValueAtTime(midiToHz(midi), time);
+      function hitConga(t, hi) {
+        const o = actx.createOscillator();
+        const g = actx.createGain();
+        o.type = 'triangle';
+        o.frequency.setValueAtTime(hi ? 340 : 220, t);
+        o.frequency.exponentialRampToValueAtTime(hi ? 210 : 135, t + 0.08);
+        g.gain.setValueAtTime(0.32, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+        o.connect(g);
+        g.connect(master);
+        o.start(t);
+        o.stop(t + 0.12);
+      }
 
-        const lp = audioCtx.createBiquadFilter();
+      function hitBrass(t, midi, dur) {
+        const o1 = actx.createOscillator();
+        const o2 = actx.createOscillator();
+        const lp = actx.createBiquadFilter();
+        const g = actx.createGain();
+        o1.type = 'sawtooth';
+        o2.type = 'triangle';
+        o1.frequency.setValueAtTime(midiHz(midi), t);
+        o2.frequency.setValueAtTime(midiHz(midi), t);
+        o2.detune.setValueAtTime(6, t);
         lp.type = 'lowpass';
-        lp.frequency.setValueAtTime(accent ? 1200 : 880, time);
-        lp.frequency.exponentialRampToValueAtTime(300, time + dur * 0.9);
-
-        const g = audioCtx.createGain();
-        const peak = accent ? 0.46 : 0.36;
-        g.gain.setValueAtTime(0.0001, time);
-        g.gain.linearRampToValueAtTime(peak, time + 0.004);
-        g.gain.exponentialRampToValueAtTime(0.02, time + dur * 0.92);
-        g.gain.linearRampToValueAtTime(0.0001, time + dur + 0.01);
-
-        osc.connect(lp);
+        lp.frequency.setValueAtTime(2400, t);
+        lp.frequency.exponentialRampToValueAtTime(900, t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(0.22, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        o1.connect(lp);
+        o2.connect(lp);
         lp.connect(g);
-        g.connect(bassBus);
-        osc.start(time);
-        osc.stop(time + dur + 0.02);
-
-        // Bass pick clank
-        const clk = audioCtx.createBufferSource();
-        clk.buffer = noiseBuf;
-        const bp = audioCtx.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.value = 1350;
-        bp.Q.value = 2.0;
-        const cg = audioCtx.createGain();
-        cg.gain.setValueAtTime(0.11, time);
-        cg.gain.exponentialRampToValueAtTime(0.0005, time + 0.011);
-        clk.connect(bp);
-        bp.connect(cg);
-        cg.connect(bassBus);
-        clk.start(time, (time * 9.3) % 0.4, 0.014);
+        g.connect(master);
+        o1.start(t);
+        o2.start(t);
+        o1.stop(t + dur + 0.02);
+        o2.stop(t + dur + 0.02);
       }
 
-      // Acoustic Rock Kick Drum (sub body + beater click)
-      function playKick(time, punch = 0.62) {
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(150, time);
-        osc.frequency.exponentialRampToValueAtTime(46, time + 0.085);
-        g.gain.setValueAtTime(punch, time);
-        g.gain.exponentialRampToValueAtTime(0.001, time + 0.16);
-        osc.connect(g);
-        g.connect(masterGain);
-        osc.start(time);
-        osc.stop(time + 0.17);
-
-        // Wooden beater click so kick cuts cleanly on phone speakers
-        const click = audioCtx.createBufferSource();
-        click.buffer = noiseBuf;
-        const bp = audioCtx.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.value = 2900;
-        bp.Q.value = 1.4;
-        const cg = audioCtx.createGain();
-        cg.gain.setValueAtTime(punch * 0.24, time);
-        cg.gain.exponentialRampToValueAtTime(0.0008, time + 0.012);
-        click.connect(bp);
-        bp.connect(cg);
-        cg.connect(masterGain);
-        click.start(time, 0, 0.016);
+      function hitBass(t, midi) {
+        const o = actx.createOscillator();
+        const lp = actx.createBiquadFilter();
+        const g = actx.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(midiHz(midi), t);
+        lp.type = 'lowpass';
+        lp.frequency.value = 520;
+        g.gain.setValueAtTime(0.36, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + STEP_DUR * 1.9);
+        o.connect(lp);
+        lp.connect(g);
+        g.connect(master);
+        o.start(t);
+        o.stop(t + STEP_DUR * 2.0);
       }
 
-      // Acoustic Maple Rock Snare (shell tone + wire rattle + room ambience)
-      function playSnare(time, vol = 0.36) {
-        const src = audioCtx.createBufferSource();
-        src.buffer = noiseBuf;
-        const hp = audioCtx.createBiquadFilter();
-        hp.type = 'highpass';
-        hp.frequency.value = 1450;
-        const pk = audioCtx.createBiquadFilter();
-        pk.type = 'peaking';
-        pk.frequency.value = 3400;
-        pk.gain.value = 4.0;
-        const ng = audioCtx.createGain();
-        ng.gain.setValueAtTime(vol, time);
-        ng.gain.exponentialRampToValueAtTime(0.001, time + 0.155);
-        src.connect(hp);
-        hp.connect(pk);
-        pk.connect(ng);
-        ng.connect(masterGain);
-        ng.connect(roomSend);
-        src.start(time, (time * 5.1) % 0.3, 0.165);
-
-        const body = audioCtx.createOscillator();
-        const bg = audioCtx.createGain();
-        body.type = 'triangle';
-        body.frequency.setValueAtTime(210, time);
-        body.frequency.exponentialRampToValueAtTime(128, time + 0.055);
-        bg.gain.setValueAtTime(vol * 0.85, time);
-        bg.gain.exponentialRampToValueAtTime(0.001, time + 0.095);
-        body.connect(bg);
-        bg.connect(masterGain);
-        bg.connect(roomSend);
-        body.start(time);
-        body.stop(time + 0.105);
+      function scheduleConga(s, t) {
+        const i = s % 32;
+        if (i % 4 === 0) hitKick(t);
+        if (i % 8 === 2 || i % 8 === 6) hitConga(t, true);
+        if (i % 8 === 3 || i % 8 === 7) hitConga(t, false);
+        if (CONGA_BASS[i]) hitBass(t, CONGA_BASS[i]);
+        if (CONGA_BRASS[i]) hitBrass(t, CONGA_BRASS[i], STEP_DUR * 1.85);
       }
 
-      // Acoustic Rock Tom (for energetic MCR fills)
-      function playTom(time, startHz, endHz, vol = 0.36) {
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(startHz, time);
-        osc.frequency.exponentialRampToValueAtTime(endHz, time + 0.11);
-        g.gain.setValueAtTime(vol, time);
-        g.gain.exponentialRampToValueAtTime(0.001, time + 0.17);
-        osc.connect(g);
-        g.connect(masterGain);
-        g.connect(roomSend);
-        osc.start(time);
-        osc.stop(time + 0.18);
-      }
-
-      // Metallic Zildjian-style Hi-Hat / Open Hat / Crash Cymbal
-      function playCymbal(time, type = 'hat') {
-        const src = audioCtx.createBufferSource();
-        src.buffer = cymbalBuf;
-        const hp = audioCtx.createBiquadFilter();
-        hp.type = 'highpass';
-        const g = audioCtx.createGain();
-        let dur, vol;
-        if (type === 'crash') {
-          hp.frequency.value = 3400;
-          dur = 0.92;
-          vol = 0.24;
-        } else if (type === 'open') {
-          hp.frequency.value = 5200;
-          dur = 0.24;
-          vol = 0.15;
-        } else {
-          hp.frequency.value = 6600;
-          dur = 0.045;
-          vol = 0.10;
-        }
-        g.gain.setValueAtTime(vol, time);
-        g.gain.exponentialRampToValueAtTime(0.0008, time + dur);
-        src.connect(hp);
-        hp.connect(g);
-        g.connect(masterGain);
-        if (type === 'crash') g.connect(roomSend);
-        src.start(time, 0, dur + 0.02);
-      }
-
-      function scheduleStep(stepIdx, time) {
-        const barIdx = (stepIdx >> 3) % TOTAL_BARS;
-        const sub = stepIdx & 7;
-        const bar = RIFF_BARS[barIdx];
-
-        // Pan lead guitar dead-center during solo intro, then stereo-left when full band kicks in!
-        if (leadPanner) {
-          leadPanner.pan.setValueAtTime(bar.mode === 'solo' ? 0.0 : -0.26, time);
-        }
-
-        // 1. SOLO GUITAR INTRO (Pass 1 — pure unmistakable MCR crunch guitar!)
-        if (bar.mode === 'solo') {
-          const top = bar.mel[sub];
-          if (top > 0) {
-            const accent = (sub === 0 || sub === 4);
-            playGuitar(leadAmpIn, time, [bar.dyadRoot, top], STEP_SEC * (accent ? 1.15 : 0.92), {
-              vol: accent ? 0.44 : 0.36,
-              weights: [0.68, 1.0],
-              palmMute: false,
-              pickBright: 3400
-            });
+      function startFallbackSynth() {
+        initSynth();
+        if (!actx) return;
+        const go = () => {
+          if (actx.state !== 'running') return;
+          if (!synthTimer) {
+            nextStep = actx.currentTime + 0.03;
+            synthTimer = setInterval(() => {
+              if (audioMuted || !actx || actx.state !== 'running') return;
+              while (nextStep < actx.currentTime + 0.16) {
+                scheduleConga(stepIdx++, nextStep);
+                nextStep += STEP_DUR;
+              }
+            }, 40);
           }
-          lastOctNote = 0;
-          return;
-        }
-
-        // 2. INTRO PASS 2 (Guitar continues + Mikey's bass & crisp hi-hat enter!)
-        if (bar.mode === 'intro2') {
-          const top = bar.mel[sub];
-          if (top > 0) {
-            playGuitar(leadAmpIn, time, [bar.dyadRoot, top], STEP_SEC * 0.95, {
-              vol: 0.42,
-              weights: [0.68, 1.0],
-              palmMute: false,
-              pickBright: 3400
-            });
-          }
-          if (sub === 0 || sub === 2 || sub === 4 || sub === 6) {
-            playBass(time, bar.bass, STEP_SEC * 1.9, sub === 0);
-            playCymbal(time, sub === 0 ? 'open' : 'hat');
-          }
-          if (sub === 0) playKick(time, 0.52);
-          lastOctNote = 0;
-          return;
-        }
-
-        // 3. INTRO G#5 PALM-MUTE BUILDUP -> FULL BAND EXPLOSION!
-        if (bar.mode === 'build') {
-          const swell = 0.24 + (sub / 7) * 0.22;
-          playGuitar(rhythmAmpIn, time, bar.chord, STEP_SEC * 0.88, { vol: swell, palmMute: sub < 6, pickBright: 2600 });
-          playGuitar(leadAmpIn, time, bar.chord, STEP_SEC * 0.88, { vol: swell * 0.9, palmMute: sub < 6, pickBright: 3000 });
-          playBass(time, bar.bass, STEP_SEC * 0.92, sub % 2 === 0);
-          if (sub >= 4) {
-            playSnare(time, 0.22 + (sub - 4) * 0.055);
-            if (sub === 4 || sub === 6) playTom(time, 155, 85, 0.32);
-          } else if (sub === 0 || sub === 2) {
-            playKick(time, 0.55);
-          }
-          lastOctNote = 0;
-          return;
-        }
-
-        // 4. PRE-CHORUS STACCATO PUNCH BAR ("taking back the life you stole!")
-        if (bar.mode === 'punch') {
-          const ch = bar.chords[sub];
-          const bs = bar.basses[sub];
-          if (ch) {
-            playGuitar(rhythmAmpIn, time, ch, STEP_SEC * 0.95, { vol: 0.42, palmMute: false });
-            playGuitar(leadAmpIn, time, ch, STEP_SEC * 0.95, { vol: 0.42, palmMute: false, pickBright: 3400 });
-            playBass(time, bs, STEP_SEC * 0.95, true);
-            playKick(time, 0.62);
-          }
-          if (sub === 5 || sub === 6 || sub === 7) {
-            playSnare(time, 0.30 + (sub - 5) * 0.05);
-          }
-          if (sub === 7) playCymbal(time, 'open');
-          lastOctNote = 0;
-          return;
-        }
-
-        // Resolve split-bar chords & bass (beats 1-2 vs beats 3-4)
-        const secondHalf = sub >= 4;
-        const activeChord = (secondHalf && bar.chord2) ? bar.chord2 : bar.chord;
-        const activeBass = (secondHalf && bar.bass2) ? bar.bass2 : bar.bass;
-
-        // 5. FRANK IERO RHYTHM GUITAR (Right channel)
-        const isVerse = bar.mode === 'verse';
-        const isStopStart = (bar.mode === 'preverse' || bar.mode === 'outro');
-        const rhythmSkip = isStopStart && (sub === 1 || sub === 4 || sub === 5) && bar.oct && bar.oct[sub] === 0;
-        if (!rhythmSkip && activeChord) {
-          const pm = isVerse && (sub !== 0 && sub !== 4);
-          playGuitar(rhythmAmpIn, time, activeChord, STEP_SEC * (pm ? 0.78 : 0.98), {
-            vol: isVerse ? 0.34 : 0.39,
-            palmMute: pm,
-            pickBright: 2500
-          });
-        }
-
-        // 6. RAY TORO LEAD / OCTAVE GUITAR (Left channel — unmistakable MCR octaves with fretboard slides!)
-        if (bar.pedal) {
-          const pNote = bar.pedal[sub];
-          playGuitar(leadAmpIn, time, [pNote], STEP_SEC * 0.85, {
-            vol: 0.44,
-            palmMute: sub % 2 === 0,
-            pickBright: 3500
-          });
-          lastOctNote = 0;
-        } else if (bar.oct) {
-          const hi = bar.oct[sub];
-          if (hi > 0) {
-            const doSlide = lastOctNote > 0 && lastOctNote !== hi && Math.abs(hi - lastOctNote) <= 4;
-            playGuitar(leadAmpIn, time, [hi - 12, hi], STEP_SEC * 0.96, {
-              vol: 0.47,
-              weights: [0.82, 1.0],
-              slideFrom: doSlide ? [lastOctNote - 12, lastOctNote] : null,
-              palmMute: false,
-              pickBright: 3600
-            });
-            lastOctNote = hi;
-          } else {
-            lastOctNote = 0;
-          }
-        }
-
-        // 7. MIKEY WAY PICKED ELECTRIC BASS
-        if (!rhythmSkip && activeBass) {
-          playBass(time, activeBass, STEP_SEC * 0.92, sub % 2 === 0);
-        }
-
-        // 8. MATT PELISSIER PUNK / POST-HARDCORE DRUMS
-        if (bar.crash && sub === 0) playCymbal(time, 'crash');
-
-        if (bar.fill && sub >= 4) {
-          if (sub === 4) { playSnare(time, 0.36); playKick(time, 0.56); }
-          else if (sub === 5) { playSnare(time, 0.34); }
-          else if (sub === 6) { playTom(time, 200, 118, 0.40); }
-          else if (sub === 7) { playTom(time, 140, 78, 0.42); playKick(time, 0.58); }
-        } else if (isStopStart) {
-          if (bar.oct && bar.oct[sub] > 0) {
-            if (sub === 0 || sub === 3 || sub === 4 || sub === 6) playKick(time, 0.62);
-            if (sub === 2 || sub === 7) playSnare(time, 0.36);
-            playCymbal(time, sub === 0 || sub === 4 ? 'open' : 'hat');
-          }
-        } else if (bar.mode === 'chorus' || bar.mode === 'finale' || bar.mode === 'full') {
-          if (sub === 0 || sub === 3 || sub === 4) playKick(time, 0.64);
-          if (sub === 2 || sub === 6) playSnare(time, 0.38);
-          if (sub % 2 === 0) playCymbal(time, 'open');
-        } else {
-          if (sub === 0 || sub === 3 || sub === 4) playKick(time, 0.58);
-          if (sub === 2 || sub === 6) playSnare(time, 0.34);
-          playCymbal(time, 'hat');
-        }
-      }
-
-      function schedulerTick() {
-        if (!audioPlaying || !audioCtx) return;
-        const horizon = audioCtx.currentTime + 0.18;
-        while (nextStepTime < horizon) {
-          scheduleStep(currentStep, nextStepTime);
-          nextStepTime += STEP_SEC;
-          currentStep = (currentStep + 1) % TOTAL_STEPS;
-        }
-      }
-
-      function updateAudioUI() {
-        if (!btnAudio) return;
-        btnAudio.textContent = audioPlaying ? '🔊' : '🔇';
-        btnAudio.classList.toggle('playing', audioPlaying);
-        btnAudio.classList.toggle('waiting', !audioPlaying && !userMuted);
-      }
-
-      function startMusic(resetSong = false) {
-        initAudio();
-        if (!audioCtx) return;
-
-        // Synchronous 1-sample silent wake buffer for iOS Safari / in-app WebViews
-        try {
-          const wake = audioCtx.createBuffer(1, 1, 22050);
-          const src = audioCtx.createBufferSource();
-          src.buffer = wake;
-          src.connect(audioCtx.destination);
-          src.start(0);
-        } catch {}
-
-        const launch = () => {
-          if (audioCtx.state !== 'running') return;
-          if (resetSong) {
-            currentStep = 0;
-            lastOctNote = 0;
-          }
-          if (!audioPlaying) {
-            audioPlaying = true;
-            nextStepTime = audioCtx.currentTime + 0.03;
-            if (!seqTimer) seqTimer = setInterval(schedulerTick, 45);
-            schedulerTick();
-          }
-          updateAudioUI();
         };
+        if (actx.state === 'suspended') actx.resume().then(go).catch(() => {});
+        else go();
+      }
 
-        if (audioCtx.state === 'suspended') {
-          const p = audioCtx.resume();
-          if (p && typeof p.then === 'function') {
-            p.then(launch).catch(() => {});
-          }
+      function startAudio() {
+        audioMuted = false;
+        btnAudio.textContent = '🔊';
+        if (CONFIG.videoSrc) {
+          partyVideo.muted = false;
+          partyVideo.play().catch(() => {});
+          return;
+        }
+        if (hasExternalAudio && bgAudio.src) {
+          bgAudio.muted = false;
+          bgAudio.currentTime = 0;
+          bgAudio.play().catch(() => startFallbackSynth());
         } else {
-          launch();
+          startFallbackSynth();
         }
       }
 
-      function stopMusic(manual = false) {
-        if (manual) userMuted = true;
-        audioPlaying = false;
-        if (seqTimer) {
-          clearInterval(seqTimer);
-          seqTimer = null;
+      function toggleMute() {
+        audioMuted = !audioMuted;
+        btnAudio.textContent = audioMuted ? '🔇' : '🔊';
+        if (CONFIG.videoSrc) {
+          partyVideo.muted = audioMuted;
+          return;
         }
-        if (audioCtx && audioCtx.state === 'running') {
-          audioCtx.suspend().catch(() => {});
-        }
-        updateAudioUI();
-      }
-
-      function enterExperience() {
-        if (!gateOpen) return;
-        gateOpen = false;
-        userMuted = false;
-
-        // Unlock & launch music synchronously inside the click gesture
-        startMusic(true);
-
-        // Start penguin animation from 00.00s in sync with the intro guitar riff
-        simTime = 0;
-        lastActiveStart = -1;
-        playing = true;
-        lastFrame = performance.now();
-        renderScene(0);
-
-        if (trustGate) {
-          trustGate.classList.add('hidden');
-          setTimeout(() => {
-            trustGate.style.display = 'none';
-          }, 340);
+        if (hasExternalAudio && bgAudio.src) {
+          bgAudio.muted = audioMuted;
+          if (!audioMuted && bgAudio.paused) bgAudio.play().catch(() => {});
+        } else if (actx) {
+          if (audioMuted) actx.suspend().catch(() => {});
+          else actx.resume().catch(() => {});
         }
       }
 
-      if (btnTrust) {
-        btnTrust.addEventListener('click', enterExperience);
+      // ================================================================
+      // 3. SILKY 60FPS DANCING DITTO CANVAS ANIMATION (matias.ma/nsfw vibe!)
+      // ================================================================
+      let W = 0, H = 0, DPR = 1;
+      function resize() {
+        DPR = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * DPR);
+        canvas.height = Math.floor(H * DPR);
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       }
+      window.addEventListener('resize', resize);
+      resize();
 
-      if (btnAudio) {
-        btnAudio.addEventListener('click', (e) => {
-          e.stopPropagation();
-          if (audioPlaying) {
-            stopMusic(true);
-          } else {
-            userMuted = false;
-            startMusic(false);
-          }
+      // Confetti & sparkle particles
+      const CONFETTI_COLORS = ['#ff5fd2', '#60efff', '#ffe66d', '#7cff8a', '#ff9f43', '#ffffff', '#c77dff'];
+      const confetti = [];
+      for (let i = 0; i < 65; i++) {
+        confetti.push({
+          x: Math.random() * 1600,
+          y: Math.random() * 1200,
+          vx: (Math.random() - 0.5) * 55,
+          vy: 45 + Math.random() * 85,
+          size: 5 + Math.random() * 7,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 6,
+          col: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+          shape: i % 3
         });
       }
 
-      // Pause cleanly if tab goes into background
-      document.addEventListener('visibilitychange', () => {
-        if (document.hidden && audioPlaying) {
-          stopMusic(false);
-        } else if (!document.hidden && !gateOpen && !userMuted && audioCtx) {
-          startMusic(false);
+      const burstParticles = [];
+      let jumpBoost = 0;
+      let spinBoost = 0;
+
+      function spawnBurst(cx, cy) {
+        jumpBoost = 1.0;
+        spinBoost = (Math.random() > 0.5 ? 1 : -1) * Math.PI * 2;
+        for (let i = 0; i < 28; i++) {
+          const ang = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.3;
+          const spd = 140 + Math.random() * 240;
+          burstParticles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 90,
+            life: 1.0,
+            size: 6 + Math.random() * 7,
+            col: CONFETTI_COLORS[i % CONFETTI_COLORS.length]
+          });
         }
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (!started) return;
+        spawnBurst(e.clientX, e.clientY);
       });
 
-      // Keyboard shortcuts (Enter/Space on gate; Space, R, C, M after entering)
-      window.addEventListener('keydown', (e) => {
-        const tag = (e.target && e.target.tagName) || '';
-        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-        if (gateOpen) {
-          if (e.code === 'Space' || e.key === 'Enter') {
-            e.preventDefault();
-            enterExperience();
+      // Draw one adorable squishy Dancing Ditto!
+      function drawDitto(cx, cy, radius, phase, alpha = 1, isHero = true) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // Classic Ditto conga dance rhythm: bounce + sway + squash/stretch!
+        const beat = Math.sin(phase * 2);         // 2 bounces per cycle
+        const sway = Math.sin(phase);             // side-to-side conga hip sway
+        const hop = Math.abs(Math.sin(phase)) * radius * 0.24;
+        const extraJump = isHero ? jumpBoost * radius * 0.42 : 0;
+        const extraSpin = isHero ? spinBoost * jumpBoost : 0;
+
+        const scaleX = 1 + beat * 0.085 - (isHero ? jumpBoost * 0.10 : 0);
+        const scaleY = 1 - beat * 0.085 + (isHero ? jumpBoost * 0.14 : 0);
+        const tilt = sway * 0.14 + extraSpin;
+
+        // Soft pulsing floor shadow under hero Ditto
+        if (isHero) {
+          const shadowScale = 1 - (hop + extraJump) / (radius * 2.2);
+          ctx.save();
+          ctx.translate(cx + sway * radius * 0.16, cy + radius * 0.96);
+          ctx.scale(shadowScale, 0.30 * shadowScale);
+          ctx.beginPath();
+          ctx.arc(0, 0, radius * 0.92, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(20, 6, 36, 0.32)';
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.translate(cx + sway * radius * 0.24, cy - hop - extraJump);
+        ctx.rotate(tilt);
+        ctx.scale(scaleX, scaleY);
+
+        // Wavy arm motion (arms wave opposite each other like the classic Conga Ditto!)
+        const leftArmWave = Math.sin(phase * 2 + 0.4) * 0.26;
+        const rightArmWave = Math.sin(phase * 2 + Math.PI + 0.4) * 0.26;
+        const r = radius;
+
+        // Build iconic Ditto blobby silhouette with stubby waving arms & squishy bottom folds
+        ctx.beginPath();
+        // Top wavy crown (2 gentle bumps)
+        ctx.moveTo(-r * 0.34, -r * 0.72);
+        ctx.bezierCurveTo(-r * 0.20, -r * 0.98,  r * 0.02, -r * 0.92,  r * 0.10, -r * 0.78);
+        ctx.bezierCurveTo( r * 0.22, -r * 0.96,  r * 0.50, -r * 0.86,  r * 0.52, -r * 0.54);
+
+        // Right waving stubby arm!
+        ctx.bezierCurveTo(
+          r * 0.66, -r * 0.44 + rightArmWave * r,
+          r * 1.12, -r * 0.58 + rightArmWave * r * 1.5,
+          r * 1.06, -r * 0.24 + rightArmWave * r * 1.1
+        );
+        ctx.bezierCurveTo(
+          r * 1.00, -r * 0.02 + rightArmWave * r * 0.5,
+          r * 0.72,  r * 0.04,
+          r * 0.74,  r * 0.24
+        );
+
+        // Right squishy hip & bottom jelly folds
+        ctx.bezierCurveTo( r * 0.94,  r * 0.58,  r * 0.86,  r * 0.86,  r * 0.52,  r * 0.84);
+        ctx.bezierCurveTo( r * 0.30,  r * 0.82,  r * 0.18,  r * 0.94,  r * 0.00,  r * 0.88);
+        ctx.bezierCurveTo(-r * 0.18,  r * 0.95, -r * 0.34,  r * 0.82, -r * 0.56,  r * 0.85);
+        ctx.bezierCurveTo(-r * 0.92,  r * 0.88, -r * 0.96,  r * 0.56, -r * 0.74,  r * 0.24);
+
+        // Left waving stubby arm!
+        ctx.bezierCurveTo(
+          -r * 0.72,  r * 0.04,
+          -r * 1.02, -r * 0.02 + leftArmWave * r * 0.5,
+          -r * 1.06, -r * 0.26 + leftArmWave * r * 1.1
+        );
+        ctx.bezierCurveTo(
+          -r * 1.12, -r * 0.58 + leftArmWave * r * 1.5,
+          -r * 0.64, -r * 0.44 + leftArmWave * r,
+          -r * 0.50, -r * 0.56
+        );
+        ctx.bezierCurveTo(-r * 0.48, -r * 0.74, -r * 0.42, -r * 0.76, -r * 0.34, -r * 0.72);
+        ctx.closePath();
+
+        // Soft volumetric lavender-pink jelly gradient
+        const grad = ctx.createRadialGradient(-r * 0.24, -r * 0.34, r * 0.10, 0, r * 0.10, r * 1.15);
+        grad.addColorStop(0, '#f3c6ff');
+        grad.addColorStop(0.45, '#dc94f9');
+        grad.addColorStop(0.85, '#be6be8');
+        grad.addColorStop(1, '#9d4ccf');
+        ctx.fillStyle = grad;
+        ctx.fill();
+
+        // Crisp dark-plum cartoon outline (makes Ditto pop over any rainbow hue!)
+        ctx.lineWidth = Math.max(2.5, r * 0.055);
+        ctx.strokeStyle = '#33164a';
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        // Marshmallow specular jelly highlight on upper-left cheek/forehead
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.26, -r * 0.46, r * 0.16, r * 0.08, -0.45, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+        ctx.fill();
+
+        // Soft bottom jelly fold shadow line
+        ctx.beginPath();
+        ctx.arc(0, r * 0.54, r * 0.46, 0.25, Math.PI - 0.25);
+        ctx.strokeStyle = 'rgba(116, 44, 166, 0.24)';
+        ctx.lineWidth = Math.max(2, r * 0.035);
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // ICONIC DITTO FACE (slightly shifts with the conga sway!)
+        const fx = sway * r * 0.07;
+        const fy = -r * 0.12 + beat * r * 0.03;
+
+        // Rosy party cheeks
+        ctx.fillStyle = 'rgba(255, 118, 178, 0.34)';
+        ctx.beginPath();
+        ctx.ellipse(fx - r * 0.34, fy + r * 0.10, r * 0.11, r * 0.065, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(fx + r * 0.34, fy + r * 0.10, r * 0.11, r * 0.065, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Classic tiny black dot eyes
+        ctx.fillStyle = '#1f0d2e';
+        const eyeR = Math.max(3, r * 0.062);
+        ctx.beginPath();
+        ctx.arc(fx - r * 0.22, fy - r * 0.04, eyeR, 0, Math.PI * 2);
+        ctx.arc(fx + r * 0.22, fy - r * 0.04, eyeR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Classic wide happy Ditto smile!
+        ctx.beginPath();
+        ctx.moveTo(fx - r * 0.28, fy + r * 0.10);
+        ctx.quadraticCurveTo(fx, fy + r * 0.30, fx + r * 0.28, fy + r * 0.10);
+        ctx.strokeStyle = '#1f0d2e';
+        ctx.lineWidth = Math.max(2.5, r * 0.052);
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // Optional festive New Year's party hat on hero Ditto!
+        if (isHero && CONFIG.partyHat) {
+          ctx.save();
+          ctx.translate(r * 0.16, -r * 0.80);
+          ctx.rotate(0.22 + sway * 0.08);
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.24, 0);
+          ctx.lineTo(0, -r * 0.56);
+          ctx.lineTo(r * 0.24, 0);
+          ctx.closePath();
+          const hGrad = ctx.createLinearGradient(-r * 0.2, -r * 0.5, r * 0.2, 0);
+          hGrad.addColorStop(0, '#ffe066');
+          hGrad.addColorStop(0.5, '#ff6ec7');
+          hGrad.addColorStop(1, '#5ce1e6');
+          ctx.fillStyle = hGrad;
+          ctx.fill();
+          ctx.lineWidth = Math.max(2, r * 0.04);
+          ctx.strokeStyle = '#33164a';
+          ctx.stroke();
+          // Pom-pom on top of hat
+          ctx.beginPath();
+          ctx.arc(0, -r * 0.58, r * 0.095, 0, Math.PI * 2);
+          ctx.fillStyle = '#fff59d';
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      let lastT = performance.now();
+      let elapsed = 0;
+
+      function render(now) {
+        const dt = Math.min(0.05, (now - lastT) / 1000);
+        lastT = now;
+
+        if (started && !CONFIG.videoSrc) {
+          elapsed += dt;
+          if (jumpBoost > 0) jumpBoost = Math.max(0, jumpBoost - dt * 2.6);
+
+          // Beat-synced phase (CONFIG.bpm)
+          const beats = elapsed * (CONFIG.bpm / 60);
+          const phase = beats * Math.PI;
+          const pulse = Math.pow(0.5 + 0.5 * Math.sin(phase * 2), 2);
+
+          // 1. Psychedelic rainbow party background (matias.ma/nsfw energy!)
+          const h1 = (elapsed * 68) % 360;
+          const h2 = (h1 + 75) % 360;
+          const h3 = (h1 + 155) % 360;
+          const bg = ctx.createLinearGradient(0, 0, W, H);
+          bg.addColorStop(0, `hsl(${h1}, 88%, ${48 + pulse * 8}%)`);
+          bg.addColorStop(0.5, `hsl(${h2}, 86%, ${45 + pulse * 8}%)`);
+          bg.addColorStop(1, `hsl(${h3}, 88%, ${46 + pulse * 8}%)`);
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, W, H);
+
+          // 2. Rotating disco sunbeams radiating behind Ditto
+          ctx.save();
+          ctx.translate(W * 0.5, H * 0.53);
+          ctx.rotate(elapsed * 0.55);
+          const rays = 14;
+          const maxDim = Math.hypot(W, H);
+          ctx.fillStyle = `rgba(255, 255, 255, ${0.10 + pulse * 0.08})`;
+          for (let i = 0; i < rays; i++) {
+            const a0 = (i / rays) * Math.PI * 2;
+            const a1 = a0 + (Math.PI / rays) * 0.85;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.arc(0, 0, maxDim, a0, a1);
+            ctx.closePath();
+            ctx.fill();
           }
-          return;
+          ctx.restore();
+
+          // 3. Subtle background mini dancing Ditto conga tiles!
+          const tileR = Math.max(24, Math.min(W, H) * 0.062);
+          const spacingX = tileR * 4.2;
+          const spacingY = tileR * 3.8;
+          const scrollX = (elapsed * 42) % spacingX;
+          for (let row = -1; row <= Math.ceil(H / spacingY) + 1; row++) {
+            for (let col = -1; col <= Math.ceil(W / spacingX) + 1; col++) {
+              const tx = col * spacingX + scrollX + (row % 2 ? spacingX * 0.5 : 0);
+              const ty = row * spacingY;
+              drawDitto(tx, ty, tileR, phase + (row + col) * 0.6, 0.22, false);
+            }
+          }
+
+          // 4. Falling party confetti
+          for (let i = 0; i < confetti.length; i++) {
+            const c = confetti[i];
+            c.y += c.vy * dt;
+            c.x += (c.vx + Math.sin(elapsed * 2 + i) * 28) * dt;
+            c.rot += c.vrot * dt;
+            if (c.y > H + 20) { c.y = -20; c.x = Math.random() * W; }
+            if (c.x < -20) c.x = W + 20;
+            if (c.x > W + 20) c.x = -20;
+
+            ctx.save();
+            ctx.translate(c.x, c.y);
+            ctx.rotate(c.rot);
+            ctx.fillStyle = c.col;
+            if (c.shape === 0) ctx.fillRect(-c.size * 0.5, -c.size * 0.3, c.size, c.size * 0.6);
+            else if (c.shape === 1) { ctx.beginPath(); ctx.arc(0, 0, c.size * 0.4, 0, Math.PI * 2); ctx.fill(); }
+            else {
+              ctx.beginPath();
+              ctx.moveTo(0, -c.size * 0.5);
+              ctx.lineTo(c.size * 0.45, c.size * 0.45);
+              ctx.lineTo(-c.size * 0.45, c.size * 0.45);
+              ctx.closePath();
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+
+          // 5. HERO DANCING DITTO DEAD-CENTER!
+          const heroR = Math.min(W, H) * 0.26;
+          drawDitto(W * 0.5, H * 0.54, heroR, phase, 1.0, true);
+
+          // 6. Tap burst sparkles
+          for (let i = burstParticles.length - 1; i >= 0; i--) {
+            const p = burstParticles[i];
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vy += 420 * dt;
+            p.life -= dt * 1.4;
+            if (p.life <= 0) {
+              burstParticles.splice(i, 1);
+              continue;
+            }
+            ctx.save();
+            ctx.globalAlpha = p.life;
+            ctx.fillStyle = p.col;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
         }
-        if (e.code === 'Space') {
-          e.preventDefault();
-          playing = !playing;
-          lastFrame = performance.now();
-        } else if (e.key === 'r' || e.key === 'R') {
-          simTime = 0;
-          lastActiveStart = -1;
-          lastFrame = performance.now();
-          if (!playing) renderScene(simTime);
-        } else if (e.key === 'c' || e.key === 'C') {
-          toggleCodePanel();
-        } else if (e.key === 'm' || e.key === 'M') {
-          if (audioPlaying) stopMusic(true);
-          else { userMuted = false; startMusic(false); }
+
+        requestAnimationFrame(render);
+      }
+
+      // ================================================================
+      // 4. INTERACTIONS ("Trust me" -> UNLEASH THE PARTY!)
+      // ================================================================
+      function launchParty() {
+        if (started) return;
+        started = true;
+        gateEl.classList.add('hidden');
+        setTimeout(() => { gateEl.style.display = 'none'; }, 280);
+        stageEl.classList.add('active');
+        btnAudio.style.display = 'inline-flex';
+        startAudio();
+        spawnBurst(W * 0.5, H * 0.52);
+      }
+
+      btnTrust.addEventListener('click', launchParty);
+      btnAudio.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleMute();
+      });
+      btnInfo.addEventListener('click', (e) => {
+        e.stopPropagation();
+        infoToast.classList.toggle('open');
+      });
+      window.addEventListener('pointerdown', (e) => {
+        if (infoToast.classList.contains('open') && e.target !== btnInfo && !infoToast.contains(e.target)) {
+          infoToast.classList.remove('open');
         }
       });
 
-      // Start!
-      renderScene(simTime);
-      requestAnimationFrame(loop);
+      window.addEventListener('keydown', (e) => {
+        if (!started && (e.key === 'Enter' || e.code === 'Space')) {
+          e.preventDefault();
+          launchParty();
+        } else if (started && (e.key === 'm' || e.key === 'M')) {
+          toggleMute();
+        }
+      });
+
+      if (previewMode) {
+        started = true;
+        gateEl.style.display = 'none';
+        stageEl.classList.add('active');
+        btnAudio.style.display = 'inline-flex';
+      }
+
+      requestAnimationFrame(render);
     })();
   </script>
 </body>
