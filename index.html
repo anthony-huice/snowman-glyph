@@ -505,17 +505,12 @@
       // 1. SYNCHRONIZED SOURCE CODE PANEL (penguin.ts)
       // ================================================================
       const SOURCE_LINES = [
-        '# a thumbs-up penguin shaped from polar snowfall, in code.',
-        '# buildPenguin() sculpts tuxedo & belly, raiseThumbsUp() approves,',
-        '# then an aurora() lights up the antarctic sky.',
-        '',
         'const DURATION = 15.0, PARTS = 4, DETAILS = 10',
         'const THUMB_AT = 4.55, AURORA = 6.5, PEAK = 8.0, GONE = 11.4',
         'const ACCENT = rgb(125, 211, 252), BEAK = rgb(251, 146, 60)',
         "const WORDS = ['penguin', 'tuxedo', 'flipper', 'thumb', 'nice']",
         '',
         'function snowfall(g, t) {',
-        '  // polar flakes drift diagonally and settle into soft puffs',
         '  for (const flake of FLAKES) {',
         '    const r = (t - flake.t0) * SPEED',
         '    if (r <= 0) continue',
@@ -526,7 +521,6 @@
         '}',
         '',
         'function buildPenguin(g, t) {',
-        '  // ice floe, webbed orange feet, tuxedo torso & rounded head',
         '  drawIceFloe(g, smoothstep(0.25, 1.55, t))',
         '  drawWebbedFeet(g, smootherstep(0.85, 1.90, t), BEAK)',
         '  drawTuxedoBody(g, smootherstep(1.10, 2.45, t), lightDir(t))',
@@ -535,7 +529,6 @@
         '}',
         '',
         'function paintFace(g, t, wink) {',
-        '  // white cheeks, rosy blush, sparkling eyes, tuft & golden beak',
         '  drawCheeksAndBlush(g, smoothstep(3.05, 4.05, t))',
         '  drawEyes(g, smoothstep(3.30, 4.20, t), wink)',
         '  drawBeak(g, smootherstep(3.65, 4.55, t), BEAK)',
@@ -543,7 +536,6 @@
         '}',
         '',
         'function raiseThumbsUp(g, t, bounce) {',
-        '  // right flipper swings up, 4 fingers curl, thumb locks high!',
         '  const pop = easeOutBack(clamp((t - THUMB_AT) / 1.35, 0, 1))',
         '  drawRaisedFlipper(g, pop, bounce)',
         '  drawCurledFingers(g, smoothstep(4.95, 5.65, t), bounce)',
@@ -553,7 +545,6 @@
         '',
         'function aurora(g, glow) {',
         '  if (glow <= 0.005) return',
-        '  // southern lights dance across the polar sky behind the penguin',
         '  for (const cell of emptySky(g)) {',
         '    const band = ribbonWave(cell.x, cell.y, t)',
         '    if (band > 0) paintGlyph(g, cell, polarPalette(band), glow)',
@@ -561,7 +552,6 @@
         '}',
         '',
         'function driftFlakes(g, t) {',
-        '  // luminous ice crystals float gently across the dark',
         '  for (const f of FLOATING) {',
         '    if (t < f.birth) continue',
         '    drawFloatingFlake(g, f.pos(t), ACCENT)',
@@ -1663,17 +1653,17 @@
 
         // Active synchronized code range
         if (t < 0.85) {
-          setActiveCodeRange(10, 19);
+          setActiveCodeRange(6, 14);
         } else if (t < 3.05) {
-          setActiveCodeRange(21, 28);
+          setActiveCodeRange(16, 22);
         } else if (t < THUMB_START) {
-          setActiveCodeRange(30, 36);
+          setActiveCodeRange(24, 29);
         } else if (t < AURORA_START) {
-          setActiveCodeRange(38, 45);
+          setActiveCodeRange(31, 37);
         } else if (t < AURORA_GONE) {
-          setActiveCodeRange(47, 54);
+          setActiveCodeRange(39, 45);
         } else {
-          setActiveCodeRange(56, 62);
+          setActiveCodeRange(47, 52);
         }
       }
 
