@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>snowman.ts — a snowman in code</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23000'/><circle cx='16' cy='22' r='7' fill='%23e2f1ff'/><circle cx='16' cy='12' r='4.8' fill='%23f1f8ff'/><rect x='11' y='5' width='10' height='2.2' rx='1' fill='%237dd3fc'/><rect x='13' y='2' width='6' height='4' rx='1' fill='%237dd3fc'/></svg>" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #000000;
+      --surface: #07080c;
+      --surface-elevated: #0d0f16;
+      --border: #1b1e28;
+      --border-strong: #2c3142;
+      --text: #d7dce8;
+      --text-dim: #7b8399;
+      --text-muted: #4b5266;
+      --accent: #7dd3fc;
+      --accent-soft: rgba(125, 211, 252, 0.14);
+      --scarf: #ef5b6c;
+      --active-line: rgba(114, 154, 198, 0.14);
+      --tok-comment: #58627a;
+      --tok-keyword: #cf8ef4;
+      --tok-fn: #7cb7ff;
+      --tok-number: #f2b47c;
+      --tok-string: #9cd6a4;
+      --tok-const: #7dd3fc;
+      --tok-punct: #78829a;
+      --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    main.stage {
+      height: 100dvh;
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 12px 12px;
+      gap: 8px;
+      transition: max-width 220ms ease;
+    }
+
+    main.stage.code-hidden {
+      max-width: 720px;
+    }
+
+    .canvas-stage {
+      position: relative;
+      flex: 1 1 64%;
+      min-height: 220px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    main.stage.code-hidden .canvas-stage {
+      flex: 1 1 86%;
+    }
+
+    #snowman-canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .hud-top {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 10;
+      opacity: 0.72;
+      transition: opacity 180ms ease;
+      flex-wrap: wrap;
+    }
+
+    .hud-top:hover,
+    .hud-top:focus-within {
+      opacity: 1;
+    }
+
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .hud-btn {
+      appearance: none;
+      background: rgba(7, 8, 12, 0.85);
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 4px 9px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.3;
+      cursor: pointer;
+      transition: color 140ms ease, border-color 140ms ease, background-color 140ms ease;
+      backdrop-filter: blur(6px);
+    }
+
+    .hud-btn:hover,
+    .hud-btn:focus-visible {
+      color: var(--text);
+      border-color: var(--border-strong);
+      background: rgba(13, 15, 22, 0.96);
+      outline: none;
+    }
+
+    .hud-btn--accent {
+      color: var(--accent);
+      border-color: rgba(125, 211, 252, 0.35);
+      background: rgba(125, 211, 252, 0.06);
+    }
+
+    .hud-btn--accent:hover,
+    .hud-btn--accent:focus-visible {
+      color: #bae6fd;
+      border-color: rgba(125, 211, 252, 0.7);
+      background: var(--accent-soft);
+    }
+
+    .timer {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+      padding: 3px 6px;
+      background: rgba(0, 0, 0, 0.55);
+      border-radius: 4px;
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px rgba(125, 211, 252, 0.75);
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+
+    .pulse-dot.paused {
+      animation: none;
+      opacity: 0.45;
+      box-shadow: none;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.55; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.12); }
+    }
+
+    .telemetry {
+      flex: 0 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 4px 2px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .dedication-bar {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      color: var(--text-dim);
+    }
+
+    .dedication-bar.has-recipient .dedication-target {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .dedication-note {
+      color: var(--text);
+    }
+
+    .dedication-from {
+      color: var(--text-muted);
+    }
+
+    .metrics-row {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .phase-label {
+      color: var(--text);
+      font-weight: 600;
+      min-width: 82px;
+    }
+
+    .metric {
+      color: var(--text-dim);
+    }
+
+    .metric strong {
+      color: var(--text);
+      font-weight: 500;
+      margin-left: 4px;
+    }
+
+    .code-panel {
+      flex: 0 0 32%;
+      min-height: 165px;
+      max-height: 36dvh;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    main.stage.code-hidden .code-panel {
+      display: none;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-elevated);
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .code-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .code-scroll {
+      position: relative;
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 8px 0;
+      scroll-behavior: smooth;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+      mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 10%, black 90%, transparent 100%);
+    }
+
+    .code-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .code-scroll::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 3px;
+    }
+
+    .code-line {
+      display: flex;
+      align-items: baseline;
+      padding: 1px 12px 1px 0;
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre;
+      border-left: 2px solid transparent;
+      transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .code-line.active {
+      background: var(--active-line);
+      border-left-color: var(--accent);
+    }
+
+    .code-ln {
+      width: 36px;
+      flex: 0 0 36px;
+      text-align: right;
+      padding-right: 12px;
+      color: var(--text-muted);
+      user-select: none;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .code-src {
+      color: var(--text);
+    }
+
+    .tok-comment { color: var(--tok-comment); }
+    .tok-keyword { color: var(--tok-keyword); }
+    .tok-fn { color: var(--tok-fn); }
+    .tok-number { color: var(--tok-number); }
+    .tok-string { color: var(--tok-string); }
+    .tok-const { color: var(--tok-const); }
+    .tok-punct { color: var(--tok-punct); }
+
+    dialog.dedicate-dialog {
+      margin: auto;
+      width: min(92vw, 440px);
+      background: var(--surface-elevated);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 0;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+      font-family: var(--font-mono);
+    }
+
+    dialog.dedicate-dialog::backdrop {
+      background: rgba(0, 0, 0, 0.74);
+      backdrop-filter: blur(4px);
+    }
+
+    .dialog-inner {
+      padding: 18px 20px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dialog-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .dialog-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .dialog-sub {
+      font-size: 12px;
+      color: var(--text-dim);
+      line-height: 1.45;
+    }
+
+    .dialog-close {
+      appearance: none;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      width: 28px;
+      height: 28px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      flex: 0 0 auto;
+    }
+
+    .dialog-close:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-field label {
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .form-field input[type="text"] {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 8px 10px;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    .form-field input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-dim);
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      accent-color: var(--accent);
+    }
+
+    .link-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .link-label {
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .link-value {
+      font-size: 12px;
+      color: var(--accent);
+      word-break: break-all;
+      line-height: 1.4;
+    }
+
+    .dialog-feedback {
+      min-height: 16px;
+      font-size: 12px;
+      color: var(--tok-string);
+    }
+
+    .dialog-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      appearance: none;
+      background: var(--accent);
+      color: #03131f;
+      border: 1px solid var(--accent);
+      border-radius: 5px;
+      padding: 7px 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: #bae6fd;
+    }
+
+    .btn-secondary {
+      appearance: none;
+      background: transparent;
+      color: var(--text-dim);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 7px 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    @media (max-width: 480px) {
+      main.stage {
+        padding: 8px 8px 10px;
+      }
+      .hud-btn {
+        padding: 4px 7px;
+      }
+      .metrics-row {
+        gap: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" id="stage">
+    <section class="canvas-stage" aria-label="Escena generativa del muñeco de nieve">
+      <div class="hud-top" role="toolbar" aria-label="Controles de animación">
+        <div class="hud-controls">
+          <button id="btn-play" class="hud-btn" type="button" title="Pausar / Reanudar (Espacio)">pausar</button>
+          <button id="btn-replay" class="hud-btn" type="button" title="Reiniciar desde 00s (R)">00s</button>
+          <button id="btn-code" class="hud-btn" type="button" aria-expanded="true" title="Mostrar u ocultar código (C)">ocultar código</button>
+          <button id="btn-dedicate" class="hud-btn hud-btn--accent" type="button">dedicar</button>
+        </div>
+        <div class="timer" aria-live="off">
+          <span class="pulse-dot" id="timer-dot"></span>
+          <span id="timer-text">t 00.00s</span>
+        </div>
+      </div>
+
+      <canvas id="snowman-canvas" width="760" height="1032"></canvas>
+    </section>
+
+    <section class="telemetry" aria-label="Estado y dedicatoria">
+      <div class="dedication-bar" id="dedication-bar">
+        <span class="dedication-target" id="dedication-target">@snowman</span>
+        <span class="dedication-note" id="dedication-note"></span>
+        <span class="dedication-from" id="dedication-from"></span>
+      </div>
+      <div class="metrics-row">
+        <span class="phase-label" id="phase-label">snowing</span>
+        <span class="metric">spheres<strong id="m-spheres">0/3</strong></span>
+        <span class="metric">details<strong id="m-details">0/12</strong></span>
+        <span class="metric">flakes<strong id="m-flakes">0</strong></span>
+      </div>
+      <div class="metrics-row">
+        <span class="metric">letters<strong id="m-letters">0</strong></span>
+      </div>
+    </section>
+
+    <section class="code-panel" aria-label="Código fuente sincronizado">
+      <div class="code-header">
+        <span>snowman.ts</span>
+        <span class="code-status">
+          <span class="pulse-dot" id="fps-dot"></span>
+          <span id="fps-text">running · 60 fps</span>
+        </span>
+      </div>
+      <div class="code-scroll" id="code-scroll" role="list"></div>
+    </section>
+  </main>
+
+  <dialog class="dedicate-dialog" id="dedicate-dialog" aria-labelledby="dialog-title">
+    <form class="dialog-inner" id="dedication-form" method="dialog">
+      <div class="dialog-head">
+        <div>
+          <h2 class="dialog-title" id="dialog-title">Dedicar este muñeco de nieve</h2>
+          <p class="dialog-sub">Personaliza la dedicatoria y genera un enlace listo para enviar a esa persona especial.</p>
+        </div>
+        <button class="dialog-close" id="btn-dialog-close" type="button" aria-label="Cerrar ventana">✕</button>
+      </div>
+
+      <div class="form-field">
+        <label for="input-para">Para</label>
+        <input id="input-para" name="para" type="text" maxlength="40" placeholder="Ej. Sofía" />
+      </div>
+
+      <div class="form-field">
+        <label for="input-msg">Mensaje corto</label>
+        <input id="input-msg" name="msg" type="text" maxlength="120" placeholder="Ej. para quien abriga mis inviernos" />
+      </div>
+
+      <div class="form-field">
+        <label for="input-de">De / firma</label>
+        <input id="input-de" name="de" type="text" maxlength="40" placeholder="Ej. @anthony" />
+      </div>
+
+      <label class="checkbox-row">
+        <input id="input-hide-code" type="checkbox" />
+        <span>Ocultar panel de código al abrir el enlace</span>
+      </label>
+
+      <div class="link-box">
+        <span class="link-label">ENLACE GENERADO</span>
+        <span class="link-value" id="generated-link"></span>
+      </div>
+
+      <div class="dialog-feedback" id="dialog-feedback" aria-live="polite"></div>
+
+      <div class="dialog-actions">
+        <button class="btn-secondary" id="btn-clear-dedication" type="button">Limpiar</button>
+        <button class="btn-primary" id="btn-copy-link" type="button">Copiar enlace</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ================================================================
+      // 1. SYNCHRONIZED SOURCE CODE PANEL (snowman.ts)
+      // ================================================================
+      const SOURCE_LINES = [
+        '# a snowman shaped from a few seconds of snowfall, in code.',
+        '# snowfall() stacks three spheres, dress() wraps scarf & hat,',
+        '# then an aurora() lights up the winter sky.',
+        '',
+        'const DURATION = 15.0, SPHERES = 3, DETAILS = 12',
+        'const AURORA = 6.5, PEAK = 8.0, DIM = 9.6, GONE = 11.4',
+        'const SLANT = -0.14, ACCENT = rgb(125, 211, 252)',
+        "const WORDS = ['snow', 'frost', 'scarf', 'hat', 'carrot', 'coal']",
+        '',
+        'function snowfall(g, t) {',
+        '  // icy flakes drift diagonally; each settles into a soft puff',
+        '  for (const flake of FLAKES) {',
+        '    const r = (t - flake.t0) * SPEED',
+        '    if (r <= 0) continue',
+        '    for (let k = max(0, r - 9); k < min(r, flake.ground); k++)',
+        '      chill(g, k, flake.col + sway(k), (k - r + 10) / 10)',
+        '    driftPuff(g, (r - flake.ground) / SPEED / 0.34, flake.ground, flake.col)',
+        '  }',
+        '}',
+        '',
+        'function driftPuff(g, a, r, c) {',
+        '  if (a <= 0 || a >= 1) return',
+        '  const dx = [-1, -0.45, 0.45, 1].map(v => v * 6 * a)',
+        '  const dy = [1.4, 2.8, 2.8, 1.4].map(v => 4 * a * (1 - a) * v)',
+        '  for (let i = 0; i < 4; i++) chill(g, r - dy[i], c + dx[i], 1 - a)',
+        '}',
+        '',
+        'function rollSpheres(g, t) {',
+        '  // three volumetric snowballs pack & rise from the snowbank',
+        '  const base = smoothstep(0.85, 2.05, t)',
+        '  const mid  = smootherstep(1.50, 2.75, t)',
+        '  const head = smootherstep(2.15, 3.35, t)',
+        '  drawSnowbank(g, smoothstep(0.25, 1.65, t))',
+        '  for (const ball of [BASE, TORSO, HEAD]) {',
+        '    splatSphere(g, ball, [base, mid, head][ball.id], lightDir(t))',
+        '  }',
+        '}',
+        '',
+        'function dress(g, t, wave) {',
+        '  // crimson scarf, twig arms, coal smile, carrot nose & top hat',
+        '  drawScarf(g, scarfReveal(t), t)',
+        '  drawTwigArms(g, armReveal(t), wave)',
+        '  drawCoalFeatures(g, coalReveal(t))',
+        '  drawCarrotNose(g, noseReveal(t), lightDir(t))',
+        '  drawTopHat(g, SLANT, hatReveal(t), lightDir(t))',
+        '}',
+        '',
+        'function moonlight(t) {',
+        '  // northern lights wake: snow shimmers & twig arms wave',
+        '  const rise = smootherstep(AURORA, PEAK, t)',
+        '  const fall = 1 - smootherstep(DIM, GONE, t)',
+        '  return rise * fall',
+        '}',
+        '',
+        'function aurora(g, glow) {',
+        '  if (glow <= 0.005) return',
+        '  // undulating spectral ribbons painted across the night sky',
+        '  for (const cell of emptySky(g)) {',
+        '    const band = ribbonWave(cell.x, cell.y, t)',
+        '    if (band > 0) paintGlyph(g, cell, polarPalette(band), glow)',
+        '  }',
+        '}',
+        '',
+        'function driftFlakes(g, t) {',
+        '  // luminous snow crystals float gently across the dark',
+        '  for (const f of FLOATING) {',
+        '    if (t < f.birth) continue',
+        '    drawFloatingFlake(g, f.pos(t), ACCENT)',
+        '  }',
+        '}'
+      ];
+
+      function escapeHtml(s) {
+        return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function highlightLine(line) {
+        if (!line) return ' ';
+        const trimmed = line.trim();
+        if (trimmed.startsWith('#') || trimmed.startsWith('//')) {
+          return `<span class="tok-comment">${escapeHtml(line)}</span>`;
+        }
+        let out = '';
+        const tokenRe = /('[^']*'|\b(?:const|let|for|of|if|return|continue|function)\b|\b(?:DURATION|SPHERES|DETAILS|AURORA|PEAK|DIM|GONE|SLANT|ACCENT|WORDS|FLAKES|SPEED|BASE|TORSO|HEAD|FLOATING)\b|\b\d+(?:\.\d+)?\b|\b[a-zA-Z_]\w*(?=\s*\()|[{}()[\].,=<>+\-*/:!]+)/g;
+        let last = 0;
+        let m;
+        while ((m = tokenRe.exec(line)) !== null) {
+          if (m.index > last) out += escapeHtml(line.slice(last, m.index));
+          const tok = m[0];
+          let cls = '';
+          if (tok.startsWith("'")) cls = 'tok-string';
+          else if (/^(const|let|for|of|if|return|continue|function)$/.test(tok)) cls = 'tok-keyword';
+          else if (/^[A-Z_]{2,}$/.test(tok)) cls = 'tok-const';
+          else if (/^\d/.test(tok)) cls = 'tok-number';
+          else if (/^[a-zA-Z_]/.test(tok)) cls = 'tok-fn';
+          else cls = 'tok-punct';
+          out += `<span class="${cls}">${escapeHtml(tok)}</span>`;
+          last = m.index + tok.length;
+        }
+        if (last < line.length) out += escapeHtml(line.slice(last));
+        return out;
+      }
+
+      const codeScroll = document.getElementById('code-scroll');
+      const codeLineEls = SOURCE_LINES.map((text, idx) => {
+        const row = document.createElement('div');
+        row.className = 'code-line';
+        row.setAttribute('role', 'listitem');
+        row.innerHTML = `<span class="code-ln">${idx + 1}</span><span class="code-src">${highlightLine(text)}</span>`;
+        codeScroll.appendChild(row);
+        return row;
+      });
+
+      let lastActiveStart = -1;
+      function setActiveCodeRange(startLine, endLine) {
+        if (lastActiveStart === startLine) return;
+        lastActiveStart = startLine;
+        for (let i = 0; i < codeLineEls.length; i++) {
+          const ln = i + 1;
+          codeLineEls[i].classList.toggle('active', ln >= startLine && ln <= endLine);
+        }
+        const target = codeLineEls[Math.max(0, startLine - 1)];
+        if (target && !document.getElementById('stage').classList.contains('code-hidden')) {
+          const containerH = codeScroll.clientHeight;
+          const desiredTop = Math.max(0, target.offsetTop - containerH * 0.25);
+          codeScroll.scrollTo({ top: desiredTop, behavior: 'smooth' });
+        }
+      }
+
+      // ================================================================
+      // 2. MATH & DETERMINISTIC RNG HELPERS
+      // ================================================================
+      const DURATION = 15.0;
+      const AURORA_START = 6.5;
+      const AURORA_PEAK = 8.0;
+      const AURORA_DIM = 9.6;
+      const AURORA_GONE = 11.4;
+
+      function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+      function lerp(a, b, t) { return a + (b - a) * t; }
+      function smoothstep(e0, e1, x) {
+        const t = clamp((x - e0) / (e1 - e0), 0, 1);
+        return t * t * (3 - 2 * t);
+      }
+      function smootherstep(e0, e1, x) {
+        const t = clamp((x - e0) / (e1 - e0), 0, 1);
+        return t * t * t * (t * (t * 6 - 15) + 10);
+      }
+      function hash(n) {
+        const x = Math.sin(n * 127.1 + 311.7) * 43758.5453123;
+        return x - Math.floor(x);
+      }
+
+      // ================================================================
+      // 3. GLYPH GRID & CANVAS ENGINE
+      // ================================================================
+      const canvas = document.getElementById('snowman-canvas');
+      const ctx = canvas.getContext('2d', { alpha: false });
+      const W = canvas.width;   // 760
+      const H = canvas.height;  // 1032
+
+      const COLS = 94;
+      const ROWS = 118;
+      const CELL_W = W / COLS;
+      const CELL_H = H / ROWS;
+      const TOTAL = COLS * ROWS;
+
+      const gridChar = new Uint16Array(TOTAL);
+      const gridR = new Uint8Array(TOTAL);
+      const gridG = new Uint8Array(TOTAL);
+      const gridB = new Uint8Array(TOTAL);
+      const gridA = new Float32Array(TOTAL);
+      const gridZ = new Float32Array(TOTAL);
+
+      function clearGrid() {
+        gridChar.fill(0);
+        gridA.fill(0);
+        gridZ.fill(-1e6);
+      }
+
+      function setCell(c, r, z, chCode, cr, cg, cb, alpha) {
+        const ci = c | 0;
+        const ri = r | 0;
+        if (ci < 0 || ci >= COLS || ri < 0 || ri >= ROWS) return;
+        if (alpha <= 0.015) return;
+        const idx = ri * COLS + ci;
+        if (z < gridZ[idx]) return;
+        gridZ[idx] = z;
+        gridChar[idx] = chCode;
+        gridR[idx] = cr < 0 ? 0 : (cr > 255 ? 255 : cr);
+        gridG[idx] = cg < 0 ? 0 : (cg > 255 ? 255 : cg);
+        gridB[idx] = cb < 0 ? 0 : (cb > 255 ? 255 : cb);
+        gridA[idx] = alpha > 1 ? 1 : alpha;
+      }
+
+      function blendSkyCell(c, r, chCode, cr, cg, cb, alpha) {
+        const ci = c | 0;
+        const ri = r | 0;
+        if (ci < 0 || ci >= COLS || ri < 0 || ri >= ROWS) return;
+        if (alpha <= 0.015) return;
+        const idx = ri * COLS + ci;
+        if (gridChar[idx] !== 0) return; // only paint empty sky behind snowman
+        gridZ[idx] = -500;
+        gridChar[idx] = chCode;
+        gridR[idx] = cr;
+        gridG[idx] = cg;
+        gridB[idx] = cb;
+        gridA[idx] = alpha > 1 ? 1 : alpha;
+      }
+
+      function wordChar(word, idx) {
+        return word.charCodeAt(((idx % word.length) + word.length) % word.length);
+      }
+
+      // 3D world-to-grid projection (center of snowman stage)
+      // World coordinates: x in [-2.6, 2.6], y in [-3.4, 3.4] (+y is up), z (+z toward viewer)
+      const SCALE_X = 17.2;
+      const SCALE_Y = 16.0;
+      const ORIGIN_C = COLS * 0.5;
+      const ORIGIN_R = ROWS * 0.60;
+
+      function project(wx, wy, wz) {
+        const persp = 1 / (1 - wz * 0.075);
+        return {
+          c: ORIGIN_C + wx * SCALE_X * persp,
+          r: ORIGIN_R - wy * SCALE_Y * persp,
+          z: wz
+        };
+      }
+
+      // ================================================================
+      // 4. PRECOMPUTED PARTICLES (INITIAL SNOWFALL, STARS, DRIFTING FLAKES)
+      // ================================================================
+      const FALL_DROPS = [];
+      for (let i = 0; i < 68; i++) {
+        FALL_DROPS.push({
+          col: 6 + hash(i * 3.1 + 1) * (COLS - 12),
+          t0: hash(i * 7.3 + 2) * 1.45,
+          speed: 36 + hash(i * 5.7 + 3) * 28,
+          ground: 92 + hash(i * 11.1 + 4) * 17,
+          phase: hash(i * 13.7 + 5) * Math.PI * 2,
+          amp: 0.7 + hash(i * 17.9 + 6) * 1.6
+        });
+      }
+
+      const STARS = [];
+      for (let i = 0; i < 72; i++) {
+        STARS.push({
+          c: 2 + hash(i * 19.3 + 7) * (COLS - 4),
+          r: 2 + hash(i * 23.1 + 8) * (ROWS * 0.62),
+          phase: hash(i * 29.7 + 9) * Math.PI * 2,
+          speed: 1.5 + hash(i * 31.3 + 10) * 3.0,
+          ch: ['·', '✦', '.', '*', '+'][i % 5]
+        });
+      }
+
+      const DRIFT_FLAKES = [];
+      for (let i = 0; i < 42; i++) {
+        DRIFT_FLAKES.push({
+          birth: 1.2 + hash(i * 37.1 + 11) * 9.0,
+          c0: 3 + hash(i * 41.3 + 12) * (COLS - 6),
+          r0: -4 - hash(i * 43.7 + 13) * 16,
+          vy: 5.5 + hash(i * 47.9 + 14) * 7.5,
+          vx: -1.4 + hash(i * 53.1 + 15) * 2.8,
+          swayAmp: 1.4 + hash(i * 59.3 + 16) * 2.8,
+          swayFreq: 0.8 + hash(i * 61.7 + 17) * 1.3,
+          phase: hash(i * 67.1 + 18) * Math.PI * 2,
+          front: i % 3 === 0,
+          ch: ['*', '·', '✦', '°', '+'][i % 5]
+        });
+      }
+
+      // ================================================================
+      // 5. 3D SCENE PRIMITIVES (SNOWBANK, SPHERES, SCARF, ARMS, COAL, CARROT, HAT)
+      // ================================================================
+      function getLightDir(t, auroraAmt) {
+        const angle = -0.55 + Math.sin(t * 0.45) * 0.25 + auroraAmt * 0.35;
+        const lx = Math.sin(angle) * 0.72;
+        const ly = 0.52 + auroraAmt * 0.18;
+        const lz = 0.68;
+        const len = Math.hypot(lx, ly, lz);
+        return [lx / len, ly / len, lz / len];
+      }
+
+      function drawSnowfall(t) {
+        const stormFade = 1 - smoothstep(1.8, 3.6, t);
+        if (stormFade <= 0.01) return;
+        const trailGlyphs = 'snowfrost*·.';
+        for (let i = 0; i < FALL_DROPS.length; i++) {
+          const d = FALL_DROPS[i];
+          const dt = t - d.t0;
+          if (dt <= 0) continue;
+          const headR = dt * d.speed;
+          const len = 9;
+          for (let k = Math.max(0, Math.floor(headR - len)); k < Math.min(headR, d.ground); k++) {
+            const frac = (k - (headR - len)) / len;
+            const c = d.col + Math.sin(k * 0.14 + d.phase) * d.amp;
+            const ch = wordChar(trailGlyphs, i + k);
+            const alpha = clamp(frac * 0.92 * stormFade, 0, 1);
+            setCell(c, k, 2.2, ch, 168, 224, 255, alpha);
+          }
+          // soft snow puff on landing
+          const a = (headR - d.ground) / d.speed / 0.36;
+          if (a > 0 && a < 1) {
+            const dxs = [-1, -0.45, 0.45, 1];
+            const dys = [1.4, 2.8, 2.8, 1.4];
+            for (let p = 0; p < 4; p++) {
+              const pc = d.col + dxs[p] * 5.8 * a;
+              const pr = d.ground - dys[p] * 3.8 * a * (1 - a);
+              setCell(pc, pr, 2.1, p % 2 === 0 ? 42 : 183, 210, 238, 255, (1 - a) * 0.85 * stormFade);
+            }
+          }
+        }
+      }
+
+      function drawSnowbank(reveal, light, auroraAmt) {
+        if (reveal <= 0.01) return;
+        const word = 'snowdriftfrost';
+        const baseY = -2.25;
+        const stepsX = 76;
+        const stepsZ = 22;
+        for (let ix = 0; ix <= stepsX; ix++) {
+          const u = (ix / stepsX) * 2 - 1; // -1..1
+          const wx = u * 2.45;
+          for (let iz = 0; iz <= stepsZ; iz++) {
+            const v = (iz / stepsZ) * 2 - 1; // -1..1
+            const wz = v * 1.15;
+            const distSq = (u * u) * 0.95 + (v * v) * 0.85;
+            if (distSq > 1.0) continue;
+            const dome = Math.cos(Math.sqrt(distSq) * Math.PI * 0.5);
+            const wy = baseY + dome * 0.46 * reveal;
+            const nx = u * 0.32;
+            const ny = 0.92;
+            const nz = v * 0.25;
+            const ndl = clamp(nx * light[0] + ny * light[1] + nz * light[2], 0, 1);
+            const edgeFade = smoothstep(1.0, 0.45, Math.sqrt(distSq));
+            const p = project(wx, wy, wz);
+            const r = Math.round(lerp(56, 224, ndl) + auroraAmt * 10);
+            const g = Math.round(lerp(82, 240, ndl) + auroraAmt * 22);
+            const b = Math.round(lerp(122, 252, ndl) + auroraAmt * 14);
+            setCell(p.c, p.r, p.z - 0.1, wordChar(word, ix + iz * 3), r, g, b, edgeFade * reveal * 0.88);
+          }
+        }
+      }
+
+      function drawSnowSphere(cx, cy, cz, rx, ry, rz, reveal, light, auroraAmt, word, swayX) {
+        if (reveal <= 0.01) return;
+        const scale = 0.15 + 0.85 * reveal;
+        const yOff = (1 - reveal) * -0.45;
+        const sx = rx * scale;
+        const sy = ry * scale;
+        const sz = rz * scale;
+        const centerX = cx + swayX;
+        const centerY = cy + yOff;
+
+        const centerP = project(centerX, centerY, cz);
+        const radC = Math.ceil(sx * SCALE_X * 1.16) + 2;
+        const radR = Math.ceil(sy * SCALE_Y * 1.16) + 2;
+        const cMin = Math.max(0, Math.floor(centerP.c - radC));
+        const cMax = Math.min(COLS - 1, Math.ceil(centerP.c + radC));
+        const rMin = Math.max(0, Math.floor(centerP.r - radR));
+        const rMax = Math.min(ROWS - 1, Math.ceil(centerP.r + radR));
+
+        for (let ri = rMin; ri <= rMax; ri++) {
+          const uy = (centerP.r - ri) / (sy * SCALE_Y * 1.05);
+          const uy2 = uy * uy;
+          if (uy2 >= 1.0) continue;
+          for (let ci = cMin; ci <= cMax; ci++) {
+            const ux = (ci - centerP.c) / (sx * SCALE_X * 1.05);
+            const r2 = ux * ux + uy2;
+            if (r2 >= 1.0) continue;
+
+            const uz = Math.sqrt(1.0 - r2);
+            // Smooth ellipsoid surface normal
+            const nx = ux / sx;
+            const ny = uy / sy;
+            const nz = uz / sz;
+            const nLen = Math.hypot(nx, ny, nz) || 1;
+            const nnx = nx / nLen;
+            const nny = ny / nLen;
+            const nnz = nz / nLen;
+
+            const wz = cz + uz * sz;
+            const ndl = clamp(nnx * light[0] + nny * light[1] + nnz * light[2], 0, 1);
+            const rim = Math.pow(1 - clamp(nnz, 0, 1), 2.0);
+            const ao = 0.65 + 0.35 * clamp((nny + 1) * 0.55, 0, 1);
+            const shade = clamp((0.24 + 0.76 * ndl) * ao, 0, 1);
+
+            let cr = lerp(64, 246, shade) + rim * (24 + auroraAmt * 28);
+            let cg = lerp(92, 250, shade) + rim * (68 + auroraAmt * 78);
+            let cb = lerp(138, 255, shade) + rim * (96 + auroraAmt * 56);
+
+            // Specular frost sparkle
+            const spec = Math.pow(clamp(nnx * 0.25 + nny * 0.55 + nnz * 0.8, 0, 1), 14);
+            cr += spec * 48;
+            cg += spec * 48;
+            cb += spec * 48;
+
+            const edgeAlpha = smoothstep(1.0, 0.86, r2);
+            const ch = wordChar(word, ri * 3 + ci);
+            setCell(ci, ri, wz, ch, Math.round(cr), Math.round(cg), Math.round(cb), reveal * edgeAlpha);
+          }
+        }
+      }
+
+      function drawScarf(neckY, reveal, t, swayX, light) {
+        if (reveal <= 0.01) return;
+        const word = 'scarfwarmwool';
+        // 1. Neck wrap ring
+        const ringSteps = 44;
+        const thickSteps = 12;
+        const R = 0.56;
+        const maxAngle = lerp(-Math.PI * 0.52, Math.PI * 0.52, reveal);
+        for (let i = 0; i <= ringSteps; i++) {
+          const frac = i / ringSteps;
+          const phi = lerp(-Math.PI * 0.52, maxAngle, frac);
+          const sinP = Math.sin(phi);
+          const cosP = Math.cos(phi);
+          for (let j = 0; j <= thickSteps; j++) {
+            const v = (j / thickSteps) * 2 - 1; // -1..1
+            const wy = neckY + v * 0.145 - Math.cos(phi) * 0.05;
+            const rOut = R + Math.cos(v * Math.PI * 0.5) * 0.095;
+            const wx = swayX * 0.72 + sinP * rOut;
+            const wz = cosP * rOut;
+
+            const stripe = ((i + j) % 9 === 0);
+            const ndl = clamp(sinP * light[0] + v * 0.35 * light[1] + cosP * light[2], 0, 1);
+            const shade = 0.35 + 0.65 * ndl;
+            let cr, cg, cb;
+            if (stripe) {
+              cr = Math.round(lerp(150, 250, shade));
+              cg = Math.round(lerp(130, 232, shade));
+              cb = Math.round(lerp(110, 200, shade));
+            } else {
+              cr = Math.round(lerp(115, 239, shade));
+              cg = Math.round(lerp(24, 78, shade));
+              cb = Math.round(lerp(42, 98, shade));
+            }
+            const p = project(wx, wy, wz + 0.06);
+            setCell(p.c, p.r, p.z, wordChar(word, i + j), cr, cg, cb, reveal);
+          }
+        }
+
+        // 2. Draped fluttering scarf tail on right side
+        const tailReveal = smoothstep(0.35, 1.0, reveal);
+        if (tailReveal > 0.01) {
+          const lenSteps = 28;
+          const widSteps = 9;
+          for (let il = 0; il <= lenSteps; il++) {
+            const u = il / lenSteps;
+            if (u > tailReveal) break;
+            const flutter = Math.sin(t * 2.6 - u * 4.2) * 0.065 * u;
+            const cx = swayX * 0.65 + 0.36 + u * 0.30 + flutter;
+            const cy = neckY - 0.05 - u * 0.92;
+            const cz = 0.54 + (1 - u) * 0.22 + Math.sin(u * Math.PI) * 0.14;
+            const halfW = 0.105 + u * 0.045;
+            const isFringe = u > 0.91;
+            for (let iw = 0; iw <= widSteps; iw++) {
+              if (isFringe && iw % 2 === 1) continue;
+              const wFrac = (iw / widSteps) * 2 - 1;
+              const wx = cx + wFrac * halfW;
+              const wy = cy;
+              const wz = cz + (1 - Math.abs(wFrac)) * 0.04;
+              const stripe = (!isFringe && il % 7 === 0);
+              const shade = 0.58 + 0.42 * (1 - Math.abs(wFrac) * 0.45);
+              let cr, cg, cb;
+              if (isFringe || stripe) {
+                cr = Math.round(248 * shade);
+                cg = Math.round(226 * shade);
+                cb = Math.round(188 * shade);
+              } else {
+                cr = Math.round(232 * shade);
+                cg = Math.round(68 * shade);
+                cb = Math.round(88 * shade);
+              }
+              const p = project(wx, wy, wz);
+              setCell(p.c, p.r, p.z, isFringe ? 124 : wordChar(word, il + iw), cr, cg, cb, tailReveal);
+            }
+          }
+        }
+      }
+
+      function drawTwigBranch(x0, y0, z0, x1, y1, z1, thickness, reveal, word) {
+        if (reveal <= 0.01) return;
+        const steps = 26;
+        for (let i = 0; i <= steps; i++) {
+          const u = i / steps;
+          if (u > reveal) break;
+          const bend = Math.sin(u * Math.PI) * 0.06;
+          const wx = lerp(x0, x1, u);
+          const wy = lerp(y0, y1, u) + bend;
+          const wz = lerp(z0, z1, u);
+          const p = project(wx, wy, wz);
+          const shade = 0.55 + 0.45 * (1 - u * 0.35);
+          const cr = Math.round(168 * shade);
+          const cg = Math.round(118 * shade);
+          const cb = Math.round(78 * shade);
+          const ch = wordChar(word, i);
+          setCell(p.c, p.r, p.z, ch, cr, cg, cb, reveal);
+          if (thickness > 1) {
+            setCell(p.c, p.r + 1, p.z - 0.01, ch, Math.round(cr * 0.72), Math.round(cg * 0.72), Math.round(cb * 0.72), reveal);
+          }
+        }
+      }
+
+      function drawTwigArms(torsoY, reveal, wave, swayX) {
+        if (reveal <= 0.01) return;
+        const word = 'twigbark';
+        // Left arm
+        const lLift = Math.sin(wave * Math.PI * 2) * 0.22 * smoothstep(0.05, 0.3, wave);
+        const lx0 = -0.68 + swayX * 0.45, ly0 = torsoY + 0.14, lz0 = 0.15;
+        const lx1 = -1.62 + swayX * 0.55, ly1 = torsoY + 0.62 + lLift, lz1 = 0.35;
+        drawTwigBranch(lx0, ly0, lz0, lx1, ly1, lz1, 2, reveal, word);
+        const fingerRev = smoothstep(0.55, 1.0, reveal);
+        if (fingerRev > 0.01) {
+          drawTwigBranch(lerp(lx0, lx1, 0.72), lerp(ly0, ly1, 0.72), lerp(lz0, lz1, 0.72), lx1 - 0.16, ly1 + 0.28, lz1 + 0.05, 1, fingerRev, word);
+          drawTwigBranch(lerp(lx0, lx1, 0.80), lerp(ly0, ly1, 0.80), lerp(lz0, lz1, 0.80), lx1 - 0.26, ly1 - 0.10, lz1 + 0.04, 1, fingerRev, word);
+        }
+
+        // Right arm (waves happily during aurora!)
+        const rLift = Math.sin(wave * Math.PI * 3.0) * 0.34 * smoothstep(0.02, 0.25, wave);
+        const rx0 = 0.68 + swayX * 0.45, ry0 = torsoY + 0.14, rz0 = 0.15;
+        const rx1 = 1.62 + swayX * 0.55, ry1 = torsoY + 0.66 + rLift, rz1 = 0.35;
+        drawTwigBranch(rx0, ry0, rz0, rx1, ry1, rz1, 2, reveal, word);
+        if (fingerRev > 0.01) {
+          drawTwigBranch(lerp(rx0, rx1, 0.72), lerp(ry0, ry1, 0.72), lerp(rz0, rz1, 0.72), rx1 + 0.16, ry1 + 0.28, rz1 + 0.05, 1, fingerRev, word);
+          drawTwigBranch(lerp(rx0, rx1, 0.80), lerp(ry0, ry1, 0.80), lerp(rz0, rz1, 0.80), rx1 + 0.26, ry1 - 0.08, rz1 + 0.04, 1, fingerRev, word);
+        }
+      }
+
+      function drawCoalPebble(wx, wy, wz, rad, reveal) {
+        if (reveal <= 0.01) return;
+        const p = project(wx, wy, wz);
+        const rCells = Math.max(1, Math.round(rad * SCALE_X));
+        for (let dr = -rCells; dr <= rCells; dr++) {
+          for (let dc = -rCells; dc <= rCells; dc++) {
+            const d = Math.hypot(dc, dr);
+            if (d > rCells + 0.25) continue;
+            const isGlint = (dc === -rCells + 1 || (dc <= 0 && dr <= 0 && d < 0.6));
+            const ch = isGlint ? 111 : 35; // 'o' glint or '#' charcoal
+            const cr = isGlint ? 195 : 14;
+            const cg = isGlint ? 220 : 18;
+            const cb = isGlint ? 245 : 26;
+            setCell(p.c + dc, p.r + dr, p.z + 0.32, ch, cr, cg, cb, reveal);
+          }
+        }
+      }
+
+      function drawCoalFeatures(headY, torsoY, reveal, swayX) {
+        if (reveal <= 0.01) return;
+        // Eyes
+        const eyeRev = smoothstep(0.0, 0.45, reveal);
+        drawCoalPebble(swayX - 0.19, headY + 0.14, 0.50, 0.068, eyeRev);
+        drawCoalPebble(swayX + 0.19, headY + 0.14, 0.50, 0.068, eyeRev);
+
+        // Curved coal smile (5 pebbles)
+        const smileRev = smoothstep(0.25, 0.72, reveal);
+        const smilePts = [
+          [-0.22, -0.10],
+          [-0.12, -0.17],
+          [0.0,   -0.20],
+          [0.12,  -0.17],
+          [0.22,  -0.10]
+        ];
+        for (let i = 0; i < smilePts.length; i++) {
+          const sx = smilePts[i][0];
+          const sy = smilePts[i][1];
+          const sz = Math.sqrt(Math.max(0.04, 0.54 * 0.54 - sx * sx - sy * sy));
+          drawCoalPebble(swayX + sx, headY + sy, sz + 0.04, 0.038, smileRev);
+        }
+
+        // 3 Belly buttons
+        const btnRev = smoothstep(0.45, 1.0, reveal);
+        const btnYs = [torsoY + 0.22, torsoY - 0.06, torsoY - 0.34];
+        for (let i = 0; i < btnYs.length; i++) {
+          const dy = btnYs[i] - torsoY;
+          const bz = Math.sqrt(Math.max(0.05, 0.78 * 0.78 - dy * dy));
+          drawCoalPebble(swayX * 0.45, btnYs[i], bz + 0.05, 0.068, btnRev);
+        }
+      }
+
+      function drawCarrotNose(headY, reveal, swayX, light) {
+        if (reveal <= 0.01) return;
+        const word = 'carrot';
+        const lenSteps = 26;
+        const radSteps = 16;
+        const maxLen = 0.62 * reveal;
+        for (let il = 0; il <= lenSteps; il++) {
+          const u = il / lenSteps;
+          const r = (1 - u * 0.88) * 0.10;
+          // Nose juts forward (+z) and slightly right (+x) and slightly down
+          const cx = swayX + u * maxLen * 0.44;
+          const cy = headY + 0.01 - u * maxLen * 0.08;
+          const cz = 0.54 + u * maxLen * 0.92;
+          for (let ir = 0; ir <= radSteps; ir++) {
+            const ang = (ir / radSteps) * Math.PI * 2;
+            const nx = Math.cos(ang);
+            const ny = Math.sin(ang);
+            const nz = 0.35;
+            const wx = cx + nx * r * 0.6;
+            const wy = cy + ny * r;
+            const wz = cz + Math.cos(ang) * r * 0.4;
+            const ndl = clamp(nx * light[0] + ny * light[1] + nz * light[2], 0, 1);
+            const shade = 0.46 + 0.54 * ndl;
+            const cr = Math.round(lerp(205, 255, shade));
+            const cg = Math.round(lerp(84, 162, shade));
+            const cb = Math.round(lerp(18, 52, shade));
+            const p = project(wx, wy, wz);
+            setCell(p.c, p.r, p.z + 0.25, wordChar(word, il + ir), cr, cg, cb, reveal);
+          }
+        }
+      }
+
+      function drawTopHat(headY, reveal, swayX, light, auroraAmt) {
+        if (reveal <= 0.01) return;
+        const word = 'tophatfelt';
+        const tilt = -0.14;
+        const cosT = Math.cos(tilt);
+        const sinT = Math.sin(tilt);
+        const dropY = (1 - reveal) * 0.75;
+        const baseX = swayX - 0.04;
+        const baseY = headY + 0.45 + dropY;
+
+        function rotHat(lx, ly, lz) {
+          return [
+            baseX + lx * cosT - ly * sinT,
+            baseY + lx * sinT + ly * cosT,
+            lz
+          ];
+        }
+
+        // 1. Wide brim disc
+        const brimRSteps = 22;
+        const brimASteps = 64;
+        for (let ir = 0; ir <= brimRSteps; ir++) {
+          const rad = lerp(0.30, 0.78, ir / brimRSteps);
+          for (let ia = 0; ia <= brimASteps; ia++) {
+            const ang = -Math.PI * 0.65 + (ia / brimASteps) * Math.PI * 1.3;
+            const lx = Math.sin(ang) * rad;
+            const lz = Math.cos(ang) * rad;
+            const ly = -Math.pow(rad / 0.78, 2) * 0.04;
+            const [wx, wy, wz] = rotHat(lx, ly, lz);
+            const ndl = clamp(0.15 * light[0] + 0.9 * light[1] + 0.35 * light[2], 0, 1);
+            const rim = ir >= brimRSteps - 1 ? 52 : 0;
+            const cr = Math.round(lerp(50, 102, ndl) + rim);
+            const cg = Math.round(lerp(60, 120, ndl) + rim + auroraAmt * 18);
+            const cb = Math.round(lerp(82, 152, ndl) + rim + auroraAmt * 22);
+            const p = project(wx, wy, wz + 0.08);
+            setCell(p.c, p.r, p.z, wordChar(word, ir + ia), cr, cg, cb, reveal);
+          }
+        }
+
+        // 2. Slightly flared cylinder crown + crimson band
+        const hSteps = 44;
+        const aSteps = 60;
+        const crownH = 0.78;
+        for (let ih = 0; ih <= hSteps; ih++) {
+          const u = ih / hSteps;
+          const ly = u * crownH;
+          const rad = lerp(0.42, 0.49, u);
+          const isBand = u > 0.04 && u < 0.24;
+          for (let ia = 0; ia <= aSteps; ia++) {
+            const ang = -Math.PI * 0.55 + (ia / aSteps) * Math.PI * 1.1;
+            const nx = Math.sin(ang);
+            const nz = Math.cos(ang);
+            const lx = nx * rad;
+            const lz = nz * rad;
+            const [wx, wy, wz] = rotHat(lx, ly, lz);
+            const ndl = clamp(nx * light[0] + 0.2 * light[1] + nz * light[2], 0, 1);
+            const rim = Math.pow(1 - clamp(nz, 0, 1), 1.9);
+            let cr, cg, cb;
+            if (isBand) {
+              const shade = 0.42 + 0.58 * ndl;
+              cr = Math.round(lerp(145, 248, shade));
+              cg = Math.round(lerp(32, 86, shade));
+              cb = Math.round(lerp(50, 108, shade));
+            } else {
+              const shade = 0.28 + 0.72 * ndl;
+              cr = Math.round(lerp(42, 98, shade) + rim * 64);
+              cg = Math.round(lerp(52, 114, shade) + rim * (82 + auroraAmt * 38));
+              cb = Math.round(lerp(72, 148, shade) + rim * (108 + auroraAmt * 32));
+            }
+            const p = project(wx, wy, wz + 0.08);
+            setCell(p.c, p.r, p.z, isBand ? wordChar('ribbon', ia) : wordChar(word, ih + ia), cr, cg, cb, reveal);
+          }
+        }
+
+        // 3. Soft dusting of snow on top of the hat!
+        for (let ir = 0; ir <= 16; ir++) {
+          const rad = (ir / 16) * 0.48;
+          for (let ia = 0; ia <= 44; ia++) {
+            const ang = (ia / 44) * Math.PI * 2;
+            const lx = Math.sin(ang) * rad;
+            const lz = Math.cos(ang) * rad;
+            const ly = crownH + (1 - ir / 16) * 0.06;
+            const [wx, wy, wz] = rotHat(lx, ly, lz);
+            const p = project(wx, wy, wz + 0.09);
+            setCell(p.c, p.r, p.z, wordChar('snow', ir + ia), 232, 244, 255, reveal * 0.96);
+          }
+        }
+      }
+
+      // ================================================================
+      // 6. AURORA BOREALIS, STARS & FLOATING SNOWFLAKES
+      // ================================================================
+      function getAuroraGlow(t) {
+        const rise = smootherstep(AURORA_START, AURORA_PEAK, t);
+        const fall = 1 - smootherstep(AURORA_DIM, AURORA_GONE, t);
+        return rise * fall;
+      }
+
+      function drawStarsAndAurora(t, auroraAmt) {
+        // Twinkling winter stars in empty sky
+        const starVis = smoothstep(2.2, 5.0, t);
+        if (starVis > 0.01) {
+          for (let i = 0; i < STARS.length; i++) {
+            const s = STARS[i];
+            const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+            blendSkyCell(s.c, s.r, s.ch.charCodeAt(0), 175, 212, 255, tw * 0.58 * starVis);
+          }
+        }
+
+        // Aurora Borealis ribbons behind the snowman
+        if (auroraAmt <= 0.005) return;
+        const auroraGlyphs = '~^.:*aurora';
+        const maxSkyRow = Math.floor(ROWS * 0.72);
+        for (let r = 2; r < maxSkyRow; r++) {
+          const ny = r / maxSkyRow; // 0 top .. 1 horizon
+          for (let c = 1; c < COLS - 1; c++) {
+            const nx = c / COLS;
+            // Two overlapping sinusoidal curtains
+            const wave1 = 0.28 + 0.14 * Math.sin(nx * 5.2 + t * 0.85) + 0.07 * Math.cos(nx * 10.4 - t * 0.6);
+            const wave2 = 0.44 + 0.12 * Math.sin(nx * 3.8 - t * 0.7 + 1.4) + 0.06 * Math.sin(nx * 8.1 + t * 0.9);
+            const d1 = ny - wave1;
+            const d2 = ny - wave2;
+            const band1 = d1 > -0.18 && d1 < 0.10 ? Math.exp(-Math.pow((d1 + 0.03) * 11, 2)) : 0;
+            const band2 = d2 > -0.16 && d2 < 0.10 ? Math.exp(-Math.pow((d2 + 0.02) * 12, 2)) : 0;
+            const intensity = Math.max(band1, band2 * 0.85);
+            if (intensity < 0.12) continue;
+
+            // Vertical curtain shimmer streaks
+            const streak = 0.65 + 0.35 * Math.sin(nx * 34 + t * 2.2 + ny * 3);
+            const val = clamp(intensity * streak * auroraAmt * 0.82, 0, 0.9);
+            if (val < 0.08) continue;
+
+            // Color shifts from emerald -> cyan -> violet -> magenta
+            const hueT = clamp(nx * 0.65 + ny * 0.55 + Math.sin(t * 0.4) * 0.1, 0, 1);
+            let cr, cg, cb;
+            if (hueT < 0.38) {
+              const k = hueT / 0.38;
+              cr = Math.round(lerp(42, 56, k));
+              cg = Math.round(lerp(225, 198, k));
+              cb = Math.round(lerp(158, 248, k));
+            } else if (hueT < 0.72) {
+              const k = (hueT - 0.38) / 0.34;
+              cr = Math.round(lerp(56, 152, k));
+              cg = Math.round(lerp(198, 128, k));
+              cb = Math.round(lerp(248, 250, k));
+            } else {
+              const k = (hueT - 0.72) / 0.28;
+              cr = Math.round(lerp(152, 232, k));
+              cg = Math.round(lerp(128, 114, k));
+              cb = Math.round(lerp(250, 224, k));
+            }
+
+            const ch = wordChar(auroraGlyphs, c + r * 2 + Math.floor(t * 3));
+            blendSkyCell(c, r, ch, cr, cg, cb, val);
+          }
+        }
+      }
+
+      function drawDriftingFlakes(t, auroraAmt) {
+        let activeCount = 0;
+        for (let i = 0; i < DRIFT_FLAKES.length; i++) {
+          const f = DRIFT_FLAKES[i];
+          if (t < f.birth) continue;
+          const age = t - f.birth;
+          const r = ((f.r0 + age * f.vy) % (ROWS + 10)) - 5;
+          if (r < 0 || r >= ROWS) continue;
+          activeCount++;
+          const c = ((f.c0 + age * f.vx + Math.sin(age * f.swayFreq + f.phase) * f.swayAmp) % COLS + COLS) % COLS;
+          const z = f.front ? 3.5 : -2.5;
+          const fadeIn = smoothstep(0, 0.8, age);
+          const alpha = (f.front ? 0.9 : 0.55) * fadeIn;
+          const cr = Math.round(188 + auroraAmt * 20);
+          const cg = Math.round(230 + auroraAmt * 18);
+          const cb = 255;
+          setCell(c, r, z, f.ch.charCodeAt(0), cr, cg, cb, alpha);
+        }
+        return activeCount;
+      }
+
+      // ================================================================
+      // 7. RENDER FRAME TO CANVAS & UPDATE TELEMETRY
+      // ================================================================
+      const elTimer = document.getElementById('timer-text');
+      const elPhase = document.getElementById('phase-label');
+      const elSpheres = document.getElementById('m-spheres');
+      const elDetails = document.getElementById('m-details');
+      const elFlakes = document.getElementById('m-flakes');
+      const elLetters = document.getElementById('m-letters');
+      const elFps = document.getElementById('fps-text');
+
+      function renderScene(t) {
+        clearGrid();
+
+        const auroraAmt = getAuroraGlow(t);
+        const light = getLightDir(t, auroraAmt);
+
+        // Gentle cheerful sway once built
+        const builtAmt = smoothstep(3.0, 4.5, t);
+        const swayX = Math.sin(t * 1.45) * 0.055 * builtAmt;
+
+        // 1. Initial Snowfall
+        drawSnowfall(t);
+
+        // 2. Snowbank + 3 Volumetric Spheres
+        const bankRev = smoothstep(0.25, 1.65, t);
+        const baseRev = smoothstep(0.85, 2.05, t);
+        const midRev  = smootherstep(1.50, 2.75, t);
+        const headRev = smootherstep(2.15, 3.35, t);
+
+        drawSnowbank(bankRev, light, auroraAmt);
+        const baseY = -1.30;
+        const torsoY = -0.05;
+        const headY = 1.04;
+
+        drawSnowSphere(0, baseY, 0, 1.12, 0.94, 1.02, baseRev, light, auroraAmt, 'snowpack', swayX * 0.12);
+        drawSnowSphere(0, torsoY, 0, 0.82, 0.72, 0.78, midRev, light, auroraAmt, 'frostsnow', swayX * 0.45);
+        drawSnowSphere(0, headY, 0, 0.56, 0.52, 0.54, headRev, light, auroraAmt, 'snowice', swayX);
+
+        // 3. Dress the Snowman (scarf, twig arms, coal eyes/smile/buttons, carrot nose, top hat)
+        const scarfRev = smootherstep(3.10, 4.45, t);
+        const armRev   = smootherstep(3.60, 4.90, t);
+        const coalRev  = smootherstep(4.10, 5.25, t);
+        const noseRev  = smootherstep(4.55, 5.55, t);
+        const hatRev   = smootherstep(5.00, 6.25, t);
+
+        drawScarf(torsoY + 0.56, scarfRev, t, swayX, light);
+        drawTwigArms(torsoY, armRev, auroraAmt, swayX);
+        drawCoalFeatures(headY, torsoY, coalRev, swayX);
+        drawCarrotNose(headY, noseRev, swayX, light);
+        drawTopHat(headY, hatRev, swayX, light, auroraAmt);
+
+        // 4. Stars & Aurora Borealis (behind snowman in empty sky cells)
+        drawStarsAndAurora(t, auroraAmt);
+
+        // 5. Drifting Snowflakes
+        const activeFlakes = drawDriftingFlakes(t, auroraAmt);
+
+        // Paint glyph buffer onto canvas
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, W, H);
+        ctx.font = `600 9.5px "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        let lettersCount = 0;
+        for (let r = 0; r < ROWS; r++) {
+          const py = (r + 0.5) * CELL_H;
+          const rowOff = r * COLS;
+          for (let c = 0; c < COLS; c++) {
+            const idx = rowOff + c;
+            const code = gridChar[idx];
+            if (code === 0) continue;
+            lettersCount++;
+            ctx.fillStyle = `rgba(${gridR[idx]},${gridG[idx]},${gridB[idx]},${gridA[idx].toFixed(2)})`;
+            ctx.fillText(String.fromCharCode(code), (c + 0.5) * CELL_W, py);
+          }
+        }
+
+        // Update telemetry
+        elTimer.textContent = `t ${t.toFixed(2).padStart(5, '0')}s`;
+
+        const spheresDone = (baseRev > 0.75 ? 1 : 0) + (midRev > 0.75 ? 1 : 0) + (headRev > 0.75 ? 1 : 0);
+        const detailsDone =
+          (scarfRev > 0.5 ? 2 : 0) +
+          (armRev > 0.5 ? 2 : 0) +
+          (coalRev > 0.4 ? 2 : 0) +
+          (coalRev > 0.65 ? 2 : 0) +
+          (coalRev > 0.85 ? 2 : 0) +
+          (noseRev > 0.5 ? 1 : 0) +
+          (hatRev > 0.6 ? 1 : 0);
+
+        elSpheres.textContent = `${spheresDone}/3`;
+        elDetails.textContent = `${detailsDone}/12`;
+        elFlakes.textContent = `${activeFlakes}`;
+        elLetters.textContent = lettersCount.toLocaleString('en-US');
+
+        // Phase & active synchronized code range
+        if (t < 0.85) {
+          elPhase.textContent = 'snowing';
+          setActiveCodeRange(10, 19);
+        } else if (t < 3.15) {
+          elPhase.textContent = 'rolling';
+          setActiveCodeRange(28, 37);
+        } else if (t < AURORA_START) {
+          elPhase.textContent = 'dressing';
+          setActiveCodeRange(39, 46);
+        } else if (t < AURORA_GONE) {
+          elPhase.textContent = 'aurora';
+          setActiveCodeRange(55, 62);
+        } else {
+          elPhase.textContent = 'twilight';
+          setActiveCodeRange(64, 70);
+        }
+      }
+
+      // ================================================================
+      // 8. ANIMATION LOOP & CONTROLS
+      // ================================================================
+      let playing = true;
+      let simTime = 0;
+      let lastFrame = performance.now();
+      let fpsAccum = 0;
+      let fpsFrames = 0;
+      let currentFps = 60;
+
+      const btnPlay = document.getElementById('btn-play');
+      const btnReplay = document.getElementById('btn-replay');
+      const btnCode = document.getElementById('btn-code');
+      const stageEl = document.getElementById('stage');
+      const timerDot = document.getElementById('timer-dot');
+      const fpsDot = document.getElementById('fps-dot');
+
+      function updatePlayState() {
+        btnPlay.textContent = playing ? 'pausar' : 'reanudar';
+        timerDot.classList.toggle('paused', !playing);
+        fpsDot.classList.toggle('paused', !playing);
+        elFps.textContent = playing ? `running · ${currentFps} fps` : 'paused';
+      }
+
+      function toggleCodePanel(forceHidden) {
+        const hidden = typeof forceHidden === 'boolean'
+          ? forceHidden
+          : !stageEl.classList.contains('code-hidden');
+        stageEl.classList.toggle('code-hidden', hidden);
+        btnCode.textContent = hidden ? 'mostrar código' : 'ocultar código';
+        btnCode.setAttribute('aria-expanded', String(!hidden));
+      }
+
+      btnPlay.addEventListener('click', () => {
+        playing = !playing;
+        lastFrame = performance.now();
+        updatePlayState();
+      });
+
+      btnReplay.addEventListener('click', () => {
+        simTime = 0;
+        lastActiveStart = -1;
+        lastFrame = performance.now();
+        if (!playing) {
+          renderScene(simTime);
+        }
+      });
+
+      btnCode.addEventListener('click', () => toggleCodePanel());
+
+      function loop(now) {
+        const dt = Math.min(0.08, (now - lastFrame) / 1000);
+        lastFrame = now;
+
+        fpsAccum += dt;
+        fpsFrames++;
+        if (fpsAccum >= 0.5) {
+          currentFps = Math.max(1, Math.round(fpsFrames / fpsAccum));
+          fpsAccum = 0;
+          fpsFrames = 0;
+          if (playing) elFps.textContent = `running · ${currentFps} fps`;
+        }
+
+        if (playing) {
+          simTime = (simTime + dt) % DURATION;
+          renderScene(simTime);
+        }
+        requestAnimationFrame(loop);
+      }
+
+      // ================================================================
+      // 9. DEDICATION MODAL & URL QUERY PARAMETERS
+      // ================================================================
+      const dialog = document.getElementById('dedicate-dialog');
+      const btnDedicate = document.getElementById('btn-dedicate');
+      const btnDialogClose = document.getElementById('btn-dialog-close');
+      const inputPara = document.getElementById('input-para');
+      const inputMsg = document.getElementById('input-msg');
+      const inputDe = document.getElementById('input-de');
+      const inputHideCode = document.getElementById('input-hide-code');
+      const generatedLinkEl = document.getElementById('generated-link');
+      const dialogFeedback = document.getElementById('dialog-feedback');
+      const btnClearDedication = document.getElementById('btn-clear-dedication');
+      const btnCopyLink = document.getElementById('btn-copy-link');
+
+      const dedBar = document.getElementById('dedication-bar');
+      const dedTarget = document.getElementById('dedication-target');
+      const dedNote = document.getElementById('dedication-note');
+      const dedFrom = document.getElementById('dedication-from');
+
+      function applyDedication(para, msg, de) {
+        const p = (para || '').trim();
+        const m = (msg || '').trim();
+        const d = (de || '').trim();
+        if (p || m || d) {
+          dedBar.classList.add('has-recipient');
+          dedTarget.textContent = p ? `para ${p}` : '@snowman';
+          dedNote.textContent = m ? `· ${m}` : '';
+          dedFrom.textContent = d ? `— ${d}` : '';
+        } else {
+          dedBar.classList.remove('has-recipient');
+          dedTarget.textContent = '@snowman';
+          dedNote.textContent = '';
+          dedFrom.textContent = '';
+        }
+      }
+
+      function buildShareUrl() {
+        const base = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+          ? `${window.location.origin}${window.location.pathname}`
+          : 'https://snowman-glyph.vercel.app/';
+        const params = new URLSearchParams();
+        if (inputPara.value.trim()) params.set('para', inputPara.value.trim());
+        if (inputMsg.value.trim()) params.set('msg', inputMsg.value.trim());
+        if (inputDe.value.trim()) params.set('de', inputDe.value.trim());
+        if (inputHideCode.checked) params.set('code', '0');
+        const qs = params.toString();
+        return qs ? `${base}?${qs}` : base;
+      }
+
+      function syncDedicationPreview() {
+        generatedLinkEl.textContent = buildShareUrl();
+        applyDedication(inputPara.value, inputMsg.value, inputDe.value);
+      }
+
+      [inputPara, inputMsg, inputDe, inputHideCode].forEach(el => {
+        el.addEventListener('input', () => {
+          dialogFeedback.textContent = '';
+          syncDedicationPreview();
+        });
+        el.addEventListener('change', syncDedicationPreview);
+      });
+
+      btnDedicate.addEventListener('click', () => {
+        dialogFeedback.textContent = '';
+        syncDedicationPreview();
+        dialog.showModal();
+      });
+
+      btnDialogClose.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog) dialog.close();
+      });
+
+      btnClearDedication.addEventListener('click', () => {
+        inputPara.value = '';
+        inputMsg.value = '';
+        inputDe.value = '';
+        inputHideCode.checked = false;
+        syncDedicationPreview();
+        dialogFeedback.textContent = 'Dedicatoria limpiada.';
+      });
+
+      btnCopyLink.addEventListener('click', async () => {
+        const url = buildShareUrl();
+        try {
+          await navigator.clipboard.writeText(url);
+          dialogFeedback.textContent = 'Enlace copiado al portapapeles.';
+        } catch {
+          dialogFeedback.textContent = 'Enlace listo arriba (cópialo manualmente).';
+        }
+      });
+
+      // Read initial URL query params
+      try {
+        const qs = new URLSearchParams(window.location.search);
+        const para = qs.get('para') || '';
+        const msg = qs.get('msg') || '';
+        const de = qs.get('de') || '';
+        const codeParam = qs.get('code');
+        inputPara.value = para;
+        inputMsg.value = msg;
+        inputDe.value = de;
+        if (codeParam === '0') {
+          inputHideCode.checked = true;
+          toggleCodePanel(true);
+        }
+        applyDedication(para, msg, de);
+      } catch {
+        // Ignore invalid location
+      }
+
+      // Keyboard shortcuts (Space, R, C)
+      window.addEventListener('keydown', (e) => {
+        if (dialog.open) return;
+        const tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          btnPlay.click();
+        } else if (e.key === 'r' || e.key === 'R') {
+          btnReplay.click();
+        } else if (e.key === 'c' || e.key === 'C') {
+          btnCode.click();
+        }
+      });
+
+      // Start!
+      renderScene(0);
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
