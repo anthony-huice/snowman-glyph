@@ -21,4 +21,4 @@ Todo está agrupado en el objeto `CONFIG` al inicio del `<script>` en `index.htm
 
 Sitio 100% estático (sin paso de build):
 
-- Producción: https://snowman-glyph.vercel.app
+- Producción: https://hola-que-hay.vercel.app (también accesible en https://snowman-glyph.vercel.app)
