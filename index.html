@@ -1,872 +1,666 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Trust me</title>
-  <meta property="og:title" content="Trust me" />
-  <meta property="og:description" content="Confía en mí." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23111'/><path d='M8 23c-3 0-4-3-2-6 1-2 0-5 2-7 2-2 5-1 8-2 3-1 6 0 7 3 1 2 0 4 2 6 2 3 0 6-3 6-3 1-5-1-7 0-2 1-4 1-7 0z' fill='%23df9eff'/><circle cx='12.5' cy='14.5' r='1.3' fill='%231a1024'/><circle cx='19.5' cy='14.5' r='1.3' fill='%231a1024'/><path d='M12 17.5q4 2.6 8 0' fill='none' stroke='%231a1024' stroke-width='1.5' stroke-linecap='round'/></svg>" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="ie=edge">
+  <meta name="description" content="Come on, shake your body baby.">
+  <meta property="og:title" content="?">
+  <meta property="og:description" content="Come on, shake your body baby.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="data:,">
+  <title>?</title>
   <style>
-    * {
-      box-sizing: border-box;
+    html, body, span, button, canvas, audio, embed {
+      font-size: 100%;
+      font: inherit;
+      vertical-align: baseline;
+      border: 0;
       margin: 0;
       padding: 0;
-      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      line-height: 1;
+    }
+
+    html {
+      width: 100%;
+      display: table;
+    }
+
+    body {
+      vertical-align: middle;
+      text-align: center;
+      -webkit-font-smoothing: antialiased;
+      color: #444;
+      -webkit-perspective: 1000px;
+      perspective: 1000px;
+      background-color: #000;
+      font-family: sans-serif;
+      font-size: 24px;
+      font-weight: 600;
+      display: table-cell;
     }
 
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #0d0d10;
-      color: #ffffff;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      user-select: none;
     }
 
-    /* ============================================================
-       1. ENTRY SCREEN ("Trust me" — matias.ma/nsfw style)
-       ============================================================ */
-    .gate {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: #0d0d10;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      transition: opacity 260ms ease, transform 260ms ease;
+    canvas {
+      image-rendering: auto;
+      image-rendering: crisp-edges;
+      image-rendering: pixelated;
     }
 
-    .gate.hidden {
-      opacity: 0;
-      transform: scale(1.06);
-      pointer-events: none;
-    }
-
-    .trust-btn {
+    button {
+      font: inherit;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      -ms-appearance: none;
       appearance: none;
-      background: #1b1b22;
-      color: #f4f4f8;
-      border: 2px solid #3a3a4a;
-      border-radius: 10px;
-      padding: 18px 44px;
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
+      color: #000;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, .15);
       cursor: pointer;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
-      transition: transform 140ms ease, background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
-    }
-
-    .trust-btn:hover,
-    .trust-btn:focus-visible {
-      background: #252530;
-      border-color: #d89cf6;
-      box-shadow: 0 10px 36px rgba(216, 156, 246, 0.25);
-      transform: translateY(-2px) scale(1.03);
+      background-color: #ad68d9;
+      background-image: -webkit-gradient(linear, 0 0, 0 100%, from(#ad68d9), to(#a960d7));
+      background-image: -webkit-linear-gradient(270deg, #ad68d9 0%, #a960d7 100%);
+      background-image: linear-gradient(#ad68d9 0%, #a960d7 100%);
+      border: none;
+      -webkit-border-radius: 8px;
+      -moz-border-radius: 8px;
+      border-radius: 8px;
       outline: none;
+      padding: 8px 16px;
+      -webkit-transition: all .15s ease-out;
+      -o-transition: all .15s ease-out;
+      transition: all .15s ease-out;
+      -webkit-box-shadow: inset 0 0 2px rgba(255, 255, 255, .15);
+      -moz-box-shadow: inset 0 0 2px rgba(255, 255, 255, .15);
+      box-shadow: inset 0 0 2px rgba(255, 255, 255, .15);
     }
 
-    .trust-btn:active {
-      transform: scale(0.96);
+    button:hover {
+      background-image: -webkit-gradient(linear, 0 0, 0 100%, from(#c391e3), to(#bf89e1));
+      background-image: -webkit-linear-gradient(270deg, #c391e3 0%, #bf89e1 100%);
+      background-image: linear-gradient(#c391e3 0%, #bf89e1 100%);
+      -webkit-transform: scale(1.05);
+      -moz-transform: scale(1.05);
+      -ms-transform: scale(1.05);
+      -o-transform: scale(1.05);
+      transform: scale(1.05);
     }
 
-    /* ============================================================
-       2. FULL-SCREEN PARTY STAGE (DANCING DITTO)
-       ============================================================ */
-    .party-stage {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      opacity: 0;
-      transition: opacity 280ms ease;
+    button:active {
+      opacity: .5;
+      -webkit-transform: scale(.95);
+      -moz-transform: scale(.95);
+      -ms-transform: scale(.95);
+      -o-transform: scale(.95);
+      transform: scale(.95);
     }
 
-    .party-stage.active {
-      opacity: 1;
+    audio {
+      visibility: hidden;
+      width: 0;
+      height: 0;
+      position: absolute;
     }
 
-    #party-canvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      cursor: pointer;
+    @-webkit-keyframes Cue-In {
+      0% {
+        opacity: 0;
+        -webkit-transform: scale(.1) rotateX(45deg);
+        transform: scale(.1) rotateX(45deg);
+      }
+      to {
+        opacity: 1;
+        -webkit-transform: scale(1) rotateX(0);
+        transform: scale(1) rotateX(0);
+      }
     }
 
-    /* Optional real video element if user replaces Ditto with an MP4 later */
-    #party-video {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: none;
-      z-index: 1;
+    @keyframes Cue-In {
+      0% {
+        opacity: 0;
+        -webkit-transform: scale(.1) rotateX(45deg);
+        transform: scale(.1) rotateX(45deg);
+      }
+      to {
+        opacity: 1;
+        -webkit-transform: scale(1) rotateX(0);
+        transform: scale(1) rotateX(0);
+      }
     }
 
-    /* Festive New Year's banner floating cleanly on top */
-    .greeting-wrap {
-      position: fixed;
-      top: max(18px, env(safe-area-inset-top, 18px));
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 20;
-      pointer-events: none;
-      width: max-content;
-      max-width: calc(100vw - 110px);
-      text-align: center;
-    }
-
-    .greeting-pill {
-      display: inline-block;
-      padding: 10px 22px;
-      border-radius: 999px;
-      background: rgba(15, 10, 26, 0.56);
-      border: 2px solid rgba(255, 255, 255, 0.34);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      color: #ffffff;
-      font-size: clamp(18px, 4.8vw, 30px);
-      font-weight: 800;
-      letter-spacing: 0.01em;
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.55);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
-      animation: bannerBob 0.94s ease-in-out infinite;
-    }
-
-    @keyframes bannerBob {
-      0%, 100% { transform: translateY(0) rotate(-1.2deg) scale(1); }
-      50% { transform: translateY(-5px) rotate(1.2deg) scale(1.03); }
-    }
-
-    /* Subtle corner buttons (just like matias.ma/nsfw's '?' + audio control) */
-    .corner-btn {
-      position: fixed;
-      z-index: 60;
-      appearance: none;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      background: rgba(15, 15, 22, 0.55);
-      border: 1.5px solid rgba(255, 255, 255, 0.26);
-      color: rgba(255, 255, 255, 0.85);
-      font-size: 16px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease;
-    }
-
-    .corner-btn:hover,
-    .corner-btn:focus-visible {
-      background: rgba(28, 22, 42, 0.82);
-      border-color: rgba(255, 255, 255, 0.7);
-      transform: scale(1.08);
-      outline: none;
-    }
-
-    #btn-info {
-      top: max(16px, env(safe-area-inset-top, 16px));
-      left: 16px;
-    }
-
-    #btn-audio {
-      top: max(16px, env(safe-area-inset-top, 16px));
-      right: 16px;
-      display: none;
-    }
-
-    .party-stage.active ~ #btn-audio {
-      display: inline-flex;
-    }
-
-    .info-toast {
-      position: fixed;
-      top: calc(max(16px, env(safe-area-inset-top, 16px)) + 44px);
-      left: 16px;
-      z-index: 65;
-      max-width: 260px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: rgba(14, 14, 22, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      color: #e9e4f5;
-      font-size: 13px;
-      line-height: 1.45;
-      backdrop-filter: blur(10px);
-      opacity: 0;
-      transform: translateY(-6px);
-      pointer-events: none;
-      transition: opacity 180ms ease, transform 180ms ease;
-    }
-
-    .info-toast.open {
-      opacity: 1;
-      transform: translateY(0);
-      pointer-events: auto;
+    .cue-in {
+      -webkit-animation: 2s ease-in-out Cue-In;
+      animation: 2s ease-in-out Cue-In;
     }
   </style>
 </head>
 <body>
-  <!-- ============================================================
-       ENTRY SCREEN ("Trust me")
-       ============================================================ -->
-  <div class="gate" id="gate" role="dialog" aria-modal="true" aria-label="Trust me">
-    <button class="trust-btn" id="btn-trust" type="button">Trust me</button>
-  </div>
-
-  <!-- ============================================================
-       FULL-SCREEN DANCING DITTO PARTY STAGE
-       ============================================================ -->
-  <main class="party-stage" id="party-stage" aria-label="Ditto bailando">
-    <video id="party-video" loop playsinline preload="auto"></video>
-    <canvas id="party-canvas"></canvas>
-    <div class="greeting-wrap">
-      <div class="greeting-pill" id="greeting-text">Feliz año nuevo tú 🐧👍</div>
-    </div>
-  </main>
-
-  <!-- Discreet corner controls -->
-  <button id="btn-info" class="corner-btn" type="button" aria-label="Información">?</button>
-  <button id="btn-audio" class="corner-btn" type="button" aria-label="Silenciar o activar audio">🔊</button>
-  <div class="info-toast" id="info-toast">
-    Feliz año nuevo tú 🐧👍<br />
-    Toca a Ditto para que salte y saque confeti.
-  </div>
-
-  <!-- Real audio file hook (plays ./song.mp3 automatically once uploaded!) -->
-  <audio id="bg-audio" loop preload="auto" playsinline></audio>
+  <audio id="music" controls preload="auto" loop>
+    <source src="./song.mp3" type="audio/mpeg">
+  </audio>
 
   <script>
-    (() => {
-      'use strict';
-
-      // ================================================================
-      // 1. EASY EDITABLE CONFIGURATION (change text, audio, or video here!)
-      // ================================================================
-      const CONFIG = {
-        gateButtonText: 'Trust me',
-        greetingText: 'Feliz año nuevo tú 🐧👍',
-        // Drop a real MP3 as ./song.mp3 (or set videoSrc to './video.mp4')
-        audioSrc: './song.mp3',
-        videoSrc: '',
-        bpm: 128,
-        partyHat: true
+    (function () {
+      // ============================================================
+      // CONFIGURACION EDITABLE (por defecto 1-a-1 igual a matias.me/nsfw/)
+      // ============================================================
+      var CONFIG = {
+        buttonText: "Trust me",
+        preparingText: "Preparing\u2026",
+        playingTitle: "Conga!",
+        audioSrc: "./song.mp3",
+        spriteSrc: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIQAAAAdAgMAAAAWQyy/AAAADFBMVEX///+4YOA4ODj4+PhASPNeAAAAAXRSTlMAQObYZgAAAStJREFUeF6l08FqhEAMBuBhbk6fYyj6Pgmul3pZEN9hWV8i9FgvC3X6PELpe2zP9Y/pyCLLFprLoP83STzo/lv+/ZEoGGwMw10RacmePmML4PfOjyqev6WGKDs/Kth40QiEXInxLPzxle+WHUS8kgoi6vU8zzaobIQB31R4QrU4T9RVKl5ngpheaBP1KlmWLlU4z0iCJioORKxCmzm5nDSJAOx0jxthdEBwzOLIkJyFIEGgQpvVqxSMhVRxQKCiEYhozQtbPV/Fmx6iJE5ErYkWgi8mlOYkEiVZxQRpglUojSZB9wJUTDoxkTeMN4J3ot0JT79CTMifRUmUEtV5803EJcD3+5ScS+MmML+feHBhCcKSWOVvw9s07H+LTdwvL/1Fp9yvaggJUx/WD0e0wREEScedAAAAAElFTkSuQmCC",
+        frameWidth: 33,
+        frameHeight: 29,
+        frameCount: 4,
+        animationFrameDuration: 0.085,
+        colorChangeInterval: 0.4,
+        canvasScale: 0.5,
+        borderInset: 32,
+        borderRadius: 12,
+        protagonistMaxSize: 600,
+        protagonistViewportRatio: 0.8,
+        spawnScaleMin: 4,
+        spawnScaleMax: 16,
+        spawnSpeedMin: 400,
+        spawnSpeedMax: 1000
       };
 
-      const gateEl = document.getElementById('gate');
-      const btnTrust = document.getElementById('btn-trust');
-      const stageEl = document.getElementById('party-stage');
-      const greetingEl = document.getElementById('greeting-text');
-      const btnInfo = document.getElementById('btn-info');
-      const infoToast = document.getElementById('info-toast');
-      const btnAudio = document.getElementById('btn-audio');
-      const bgAudio = document.getElementById('bg-audio');
-      const partyVideo = document.getElementById('party-video');
-      const canvas = document.getElementById('party-canvas');
-      const ctx = canvas.getContext('2d');
-
-      btnTrust.textContent = CONFIG.gateButtonText;
-      greetingEl.textContent = CONFIG.greetingText;
-
-      // Optional URL override (?msg=...&preview=1)
-      let previewMode = false;
-      try {
-        const qs = new URLSearchParams(window.location.search);
-        if (qs.get('msg')) greetingEl.textContent = qs.get('msg');
-        if (qs.get('preview') === '1') previewMode = true;
-      } catch {}
-
-      // ================================================================
-      // 2. AUDIO CONTROLLER (Real MP3/MP4 if present, else Conga party synth!)
-      // ================================================================
-      let hasExternalAudio = false;
-      let audioMuted = false;
-      let started = false;
-
-      // Check if ./song.mp3 (or ./video.mp4) exists in the deployed folder
-      if (CONFIG.videoSrc) {
-        partyVideo.src = CONFIG.videoSrc;
-        partyVideo.style.display = 'block';
-        canvas.style.display = 'none';
+      function randomInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
       }
 
-      if (CONFIG.audioSrc) {
-        fetch(CONFIG.audioSrc, { method: 'HEAD' })
-          .then(res => {
-            if (res.ok && (res.headers.get('content-type') || '').includes('audio')) {
-              hasExternalAudio = true;
-              bgAudio.src = CONFIG.audioSrc;
-              bgAudio.load();
-            }
-          })
-          .catch(() => {});
+      function randomHexColor() {
+        return "#" + ("00000" + Math.floor(16777215 * Math.random()).toString(16)).slice(-6);
       }
 
-      // Built-in festive Conga-style Web Audio fallback (plays if no MP3 is uploaded yet)
-      let actx = null;
-      let master = null;
-      let synthTimer = null;
-      let nextStep = 0;
-      let stepIdx = 0;
-      const STEP_DUR = 60 / CONFIG.bpm / 4; // 16th note
+      CanvasRenderingContext2D.prototype.roundedRect = function (x, y, width, height, radius) {
+        if (width < 2 * radius) radius = width / 2;
+        if (height < 2 * radius) radius = height / 2;
+        this.beginPath();
+        this.moveTo(x + radius, y);
+        this.arcTo(x + width, y, x + width, y + height, radius);
+        this.arcTo(x + width, y + height, x, y + height, radius);
+        this.arcTo(x, y + height, x, y, radius);
+        this.arcTo(x, y, x + width, y, radius);
+        this.closePath();
+        return this;
+      };
 
-      const CONGA_BASS = [
-        // Em -> C -> D -> B7/Em upbeat Latin-disco groove
-        40, 0, 0, 40,  0, 0, 47, 0,  40, 0, 43, 0,  47, 0, 43, 0,
-        48, 0, 0, 48,  0, 0, 43, 0,  50, 0, 0, 50,  0, 47, 43, 47
-      ];
-      const CONGA_BRASS = [
-        // Joyful syncopated brass/synth hook ("Come on, shake your body baby!")
-        64, 0, 67, 0,  71, 0, 71, 67,  64, 0, 67, 0,  71, 74, 71, 0,
-        72, 0, 72, 0,  76, 0, 74, 0,   74, 0, 71, 0,  67, 64, 67, 0
-      ];
-
-      function midiHz(m) {
-        return 440 * Math.pow(2, (m - 69) / 12);
+      function SpriteSheet(image, frames) {
+        var width = image.width;
+        var height = image.height;
+        var offscreen = document.createElement("canvas");
+        offscreen.width = width;
+        offscreen.height = height;
+        var ctx = offscreen.getContext("2d");
+        ctx.drawImage(image, 0, 0);
+        this.canvas = offscreen;
+        this.context = ctx;
+        this.frames = frames;
       }
 
-      function initSynth() {
-        if (actx) return;
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        actx = new AC();
-        master = actx.createGain();
-        master.gain.value = 0.34;
-        master.connect(actx.destination);
-      }
+      SpriteSheet.prototype.drawFrame = function (ctx, frameIndex, x, y, width, height) {
+        var frame = this.frames[frameIndex];
+        x |= 0;
+        y |= 0;
+        if (width === undefined) width = frame.width;
+        if (height === undefined) height = frame.height;
+        ctx.drawImage(
+          this.canvas,
+          frame.x,
+          frame.y,
+          frame.width,
+          frame.height,
+          x,
+          y,
+          width,
+          height
+        );
+      };
 
-      function hitKick(t) {
-        const o = actx.createOscillator();
-        const g = actx.createGain();
-        o.type = 'sine';
-        o.frequency.setValueAtTime(145, t);
-        o.frequency.exponentialRampToValueAtTime(46, t + 0.11);
-        g.gain.setValueAtTime(0.65, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
-        o.connect(g);
-        g.connect(master);
-        o.start(t);
-        o.stop(t + 0.16);
-      }
-
-      function hitConga(t, hi) {
-        const o = actx.createOscillator();
-        const g = actx.createGain();
-        o.type = 'triangle';
-        o.frequency.setValueAtTime(hi ? 340 : 220, t);
-        o.frequency.exponentialRampToValueAtTime(hi ? 210 : 135, t + 0.08);
-        g.gain.setValueAtTime(0.32, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
-        o.connect(g);
-        g.connect(master);
-        o.start(t);
-        o.stop(t + 0.12);
-      }
-
-      function hitBrass(t, midi, dur) {
-        const o1 = actx.createOscillator();
-        const o2 = actx.createOscillator();
-        const lp = actx.createBiquadFilter();
-        const g = actx.createGain();
-        o1.type = 'sawtooth';
-        o2.type = 'triangle';
-        o1.frequency.setValueAtTime(midiHz(midi), t);
-        o2.frequency.setValueAtTime(midiHz(midi), t);
-        o2.detune.setValueAtTime(6, t);
-        lp.type = 'lowpass';
-        lp.frequency.setValueAtTime(2400, t);
-        lp.frequency.exponentialRampToValueAtTime(900, t + dur);
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.linearRampToValueAtTime(0.22, t + 0.012);
-        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-        o1.connect(lp);
-        o2.connect(lp);
-        lp.connect(g);
-        g.connect(master);
-        o1.start(t);
-        o2.start(t);
-        o1.stop(t + dur + 0.02);
-        o2.stop(t + dur + 0.02);
-      }
-
-      function hitBass(t, midi) {
-        const o = actx.createOscillator();
-        const lp = actx.createBiquadFilter();
-        const g = actx.createGain();
-        o.type = 'sawtooth';
-        o.frequency.setValueAtTime(midiHz(midi), t);
-        lp.type = 'lowpass';
-        lp.frequency.value = 520;
-        g.gain.setValueAtTime(0.36, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + STEP_DUR * 1.9);
-        o.connect(lp);
-        lp.connect(g);
-        g.connect(master);
-        o.start(t);
-        o.stop(t + STEP_DUR * 2.0);
-      }
-
-      function scheduleConga(s, t) {
-        const i = s % 32;
-        if (i % 4 === 0) hitKick(t);
-        if (i % 8 === 2 || i % 8 === 6) hitConga(t, true);
-        if (i % 8 === 3 || i % 8 === 7) hitConga(t, false);
-        if (CONGA_BASS[i]) hitBass(t, CONGA_BASS[i]);
-        if (CONGA_BRASS[i]) hitBrass(t, CONGA_BRASS[i], STEP_DUR * 1.85);
-      }
-
-      function startFallbackSynth() {
-        initSynth();
-        if (!actx) return;
-        const go = () => {
-          if (actx.state !== 'running') return;
-          if (!synthTimer) {
-            nextStep = actx.currentTime + 0.03;
-            synthTimer = setInterval(() => {
-              if (audioMuted || !actx || actx.state !== 'running') return;
-              while (nextStep < actx.currentTime + 0.16) {
-                scheduleConga(stepIdx++, nextStep);
-                nextStep += STEP_DUR;
-              }
-            }, 40);
-          }
-        };
-        if (actx.state === 'suspended') actx.resume().then(go).catch(() => {});
-        else go();
-      }
-
-      function startAudio() {
-        audioMuted = false;
-        btnAudio.textContent = '🔊';
-        if (CONFIG.videoSrc) {
-          partyVideo.muted = false;
-          partyVideo.play().catch(() => {});
-          return;
-        }
-        if (hasExternalAudio && bgAudio.src) {
-          bgAudio.muted = false;
-          bgAudio.currentTime = 0;
-          bgAudio.play().catch(() => startFallbackSynth());
-        } else {
-          startFallbackSynth();
-        }
-      }
-
-      function toggleMute() {
-        audioMuted = !audioMuted;
-        btnAudio.textContent = audioMuted ? '🔇' : '🔊';
-        if (CONFIG.videoSrc) {
-          partyVideo.muted = audioMuted;
-          return;
-        }
-        if (hasExternalAudio && bgAudio.src) {
-          bgAudio.muted = audioMuted;
-          if (!audioMuted && bgAudio.paused) bgAudio.play().catch(() => {});
-        } else if (actx) {
-          if (audioMuted) actx.suspend().catch(() => {});
-          else actx.resume().catch(() => {});
-        }
-      }
-
-      // ================================================================
-      // 3. SILKY 60FPS DANCING DITTO CANVAS ANIMATION (matias.ma/nsfw vibe!)
-      // ================================================================
-      let W = 0, H = 0, DPR = 1;
-      function resize() {
-        DPR = Math.min(window.devicePixelRatio || 1, 2);
-        W = window.innerWidth;
-        H = window.innerHeight;
-        canvas.width = Math.floor(W * DPR);
-        canvas.height = Math.floor(H * DPR);
-        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-      }
-      window.addEventListener('resize', resize);
-      resize();
-
-      // Confetti & sparkle particles
-      const CONFETTI_COLORS = ['#ff5fd2', '#60efff', '#ffe66d', '#7cff8a', '#ff9f43', '#ffffff', '#c77dff'];
-      const confetti = [];
-      for (let i = 0; i < 65; i++) {
-        confetti.push({
-          x: Math.random() * 1600,
-          y: Math.random() * 1200,
-          vx: (Math.random() - 0.5) * 55,
-          vy: 45 + Math.random() * 85,
-          size: 5 + Math.random() * 7,
-          rot: Math.random() * Math.PI * 2,
-          vrot: (Math.random() - 0.5) * 6,
-          col: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
-          shape: i % 3
-        });
-      }
-
-      const burstParticles = [];
-      let jumpBoost = 0;
-      let spinBoost = 0;
-
-      function spawnBurst(cx, cy) {
-        jumpBoost = 1.0;
-        spinBoost = (Math.random() > 0.5 ? 1 : -1) * Math.PI * 2;
-        for (let i = 0; i < 28; i++) {
-          const ang = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.3;
-          const spd = 140 + Math.random() * 240;
-          burstParticles.push({
-            x: cx,
-            y: cy,
-            vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd - 90,
-            life: 1.0,
-            size: 6 + Math.random() * 7,
-            col: CONFETTI_COLORS[i % CONFETTI_COLORS.length]
+      SpriteSheet.GeometryHorizontalLinear = function (frameWidth, frameHeight, count) {
+        var frames = [];
+        for (var i = 0; i < count; i += 1) {
+          frames.push({
+            x: frameWidth * i,
+            y: 0,
+            width: frameWidth,
+            height: frameHeight
           });
         }
+        return frames;
+      };
+
+      var nativeRaf =
+        window.requestAnimationFrame ||
+        window.webkitRequestAnimationFrame ||
+        window.mozRequestAnimationFrame ||
+        window.msRequestAnimationFrame ||
+        window.oRequestAnimationFrame;
+
+      var nextFrame = nativeRaf
+        ? function (callback) {
+            return nativeRaf.call(window, function (ts) {
+              callback(typeof ts === "number" && isFinite(ts) ? ts : Date.now());
+            });
+          }
+        : function (callback) {
+            return setTimeout(function () {
+              callback(Date.now());
+            }, 16);
+          };
+
+      function Scene() {
+        this.lastTime = null;
+        this.elapsedTime = 0;
+        this.element = document.createElement("canvas");
+        this.context = this.element.getContext("2d");
+        this.size = { width: 1, height: 1 };
+        var self = this;
+        this.boundStep = function (ts) {
+          self.step(ts);
+        };
       }
 
-      canvas.addEventListener('pointerdown', (e) => {
-        if (!started) return;
-        spawnBurst(e.clientX, e.clientY);
+      Scene.prototype.main = function () {
+        this.lastTime = null;
+        nextFrame(this.boundStep);
+      };
+
+      Scene.prototype.step = function (ts) {
+        if (this.lastTime === null) {
+          this.lastTime = ts;
+          nextFrame(this.boundStep);
+          return;
+        }
+        var dt = (ts - this.lastTime) / 1000;
+        if (!isFinite(dt)) {
+          this.lastTime = null;
+          nextFrame(this.boundStep);
+          return;
+        }
+        this.lastTime = ts;
+        if (dt > 0.1) dt = 0.1;
+        else if (dt < 0) dt = 0;
+
+        this.update(dt);
+        this.render();
+        nextFrame(this.boundStep);
+      };
+
+      Scene.prototype.update = function () {};
+      Scene.prototype.render = function () {};
+      Scene.prototype.sizeDidChange = function () {};
+
+      Object.defineProperty(Scene.prototype, "size", {
+        get: function () {
+          return { width: this._size.width, height: this._size.height };
+        },
+        set: function (size) {
+          var canvas = this.element;
+          var scale = CONFIG.canvasScale;
+          canvas.width = size.width * scale;
+          canvas.height = size.height * scale;
+          canvas.style.width = size.width + "px";
+          canvas.style.height = size.height + "px";
+          this.context.scale(scale, scale);
+          this._size = { width: size.width, height: size.height };
+          this.sizeDidChange(this._size);
+        }
       });
 
-      // Draw one adorable squishy Dancing Ditto!
-      function drawDitto(cx, cy, radius, phase, alpha = 1, isHero = true) {
-        ctx.save();
-        ctx.globalAlpha = alpha;
+      function DittoScene() {
+        Scene.call(this);
+        this.backgroundColor = "#000";
+        this.containerColor = "#000";
+        this.entities = [];
+        var self = this;
+        var img = new Image();
+        img.onload = function () {
+          var frames = SpriteSheet.GeometryHorizontalLinear(
+            CONFIG.frameWidth,
+            CONFIG.frameHeight,
+            CONFIG.frameCount
+          );
+          self.sprites = { ditto: new SpriteSheet(img, frames) };
+          self.main();
+        };
+        img.src = CONFIG.spriteSrc;
+      }
 
-        // Classic Ditto conga dance rhythm: bounce + sway + squash/stretch!
-        const beat = Math.sin(phase * 2);         // 2 bounces per cycle
-        const sway = Math.sin(phase);             // side-to-side conga hip sway
-        const hop = Math.abs(Math.sin(phase)) * radius * 0.24;
-        const extraJump = isHero ? jumpBoost * radius * 0.42 : 0;
-        const extraSpin = isHero ? spinBoost * jumpBoost : 0;
+      DittoScene.prototype = Object.create(Scene.prototype);
+      DittoScene.prototype.constructor = DittoScene;
 
-        const scaleX = 1 + beat * 0.085 - (isHero ? jumpBoost * 0.10 : 0);
-        const scaleY = 1 - beat * 0.085 + (isHero ? jumpBoost * 0.14 : 0);
-        const tilt = sway * 0.14 + extraSpin;
+      DittoScene.prototype.sizeDidChange = function () {
+        var ctx = this.context;
+        ctx.imageSmoothingEnabled = false;
+        ctx.msImageSmoothingEnabled = false;
+        ctx.mozImageSmoothingEnabled = false;
+        ctx.webkitImageSmoothingEnabled = false;
+      };
 
-        // Soft pulsing floor shadow under hero Ditto
-        if (isHero) {
-          const shadowScale = 1 - (hop + extraJump) / (radius * 2.2);
-          ctx.save();
-          ctx.translate(cx + sway * radius * 0.16, cy + radius * 0.96);
-          ctx.scale(shadowScale, 0.30 * shadowScale);
-          ctx.beginPath();
-          ctx.arc(0, 0, radius * 0.92, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(20, 6, 36, 0.32)';
+      DittoScene.prototype.createEntity = function () {
+        var sprite = this.sprites.ditto;
+        var frame = sprite.frames[0];
+        var movingRight = randomInt(0, 1);
+        var scale = randomInt(CONFIG.spawnScaleMin, CONFIG.spawnScaleMax);
+        var opacity = Math.random() * (1 - 0.1) + 0.1;
+        var speedX = randomInt(CONFIG.spawnSpeedMin, CONFIG.spawnSpeedMax) * (movingRight ? 1 : -1);
+        var sceneWidth = this.size.width;
+        var sceneHeight = this.size.height;
+        var intrinsicSize = { width: frame.width, height: frame.height };
+        var size = { width: intrinsicSize.width * scale, height: intrinsicSize.height * scale };
+
+        return {
+          sprite: sprite,
+          animationFrameDuration: CONFIG.animationFrameDuration,
+          animationFrame: 0,
+          time: 0,
+          speed: { x: speedX, y: 0 },
+          size: size,
+          origin: {
+            x: movingRight ? -size.width : sceneWidth,
+            y: randomInt(0, sceneHeight - size.height)
+          },
+          opacity: opacity,
+          intrinsicSize: intrinsicSize
+        };
+      };
+
+      DittoScene.prototype.render = function () {
+        var ctx = this.context;
+        var size = this.size;
+        var width = size.width;
+        var height = size.height;
+
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = this.backgroundColor;
+        ctx.fillRect(0, 0, width, height);
+
+        if (width > 24 && height > 24) {
+          var inset = CONFIG.borderInset;
+          ctx.roundedRect(inset, inset, width - inset * 2, height - inset * 2, CONFIG.borderRadius);
+          ctx.fillStyle = this.containerColor;
           ctx.fill();
-          ctx.restore();
         }
 
-        ctx.translate(cx + sway * radius * 0.24, cy - hop - extraJump);
-        ctx.rotate(tilt);
-        ctx.scale(scaleX, scaleY);
+        var entities = this.entities;
+        for (var i = 0; i < entities.length; i += 1) {
+          var entity = entities[i];
+          ctx.globalAlpha = entity.opacity;
+          entity.sprite.drawFrame(
+            ctx,
+            entity.animationFrame,
+            entity.origin.x,
+            entity.origin.y,
+            entity.size.width,
+            entity.size.height
+          );
+        }
+      };
 
-        // Wavy arm motion (arms wave opposite each other like the classic Conga Ditto!)
-        const leftArmWave = Math.sin(phase * 2 + 0.4) * 0.26;
-        const rightArmWave = Math.sin(phase * 2 + Math.PI + 0.4) * 0.26;
-        const r = radius;
-
-        // Build iconic Ditto blobby silhouette with stubby waving arms & squishy bottom folds
-        ctx.beginPath();
-        // Top wavy crown (2 gentle bumps)
-        ctx.moveTo(-r * 0.34, -r * 0.72);
-        ctx.bezierCurveTo(-r * 0.20, -r * 0.98,  r * 0.02, -r * 0.92,  r * 0.10, -r * 0.78);
-        ctx.bezierCurveTo( r * 0.22, -r * 0.96,  r * 0.50, -r * 0.86,  r * 0.52, -r * 0.54);
-
-        // Right waving stubby arm!
-        ctx.bezierCurveTo(
-          r * 0.66, -r * 0.44 + rightArmWave * r,
-          r * 1.12, -r * 0.58 + rightArmWave * r * 1.5,
-          r * 1.06, -r * 0.24 + rightArmWave * r * 1.1
-        );
-        ctx.bezierCurveTo(
-          r * 1.00, -r * 0.02 + rightArmWave * r * 0.5,
-          r * 0.72,  r * 0.04,
-          r * 0.74,  r * 0.24
-        );
-
-        // Right squishy hip & bottom jelly folds
-        ctx.bezierCurveTo( r * 0.94,  r * 0.58,  r * 0.86,  r * 0.86,  r * 0.52,  r * 0.84);
-        ctx.bezierCurveTo( r * 0.30,  r * 0.82,  r * 0.18,  r * 0.94,  r * 0.00,  r * 0.88);
-        ctx.bezierCurveTo(-r * 0.18,  r * 0.95, -r * 0.34,  r * 0.82, -r * 0.56,  r * 0.85);
-        ctx.bezierCurveTo(-r * 0.92,  r * 0.88, -r * 0.96,  r * 0.56, -r * 0.74,  r * 0.24);
-
-        // Left waving stubby arm!
-        ctx.bezierCurveTo(
-          -r * 0.72,  r * 0.04,
-          -r * 1.02, -r * 0.02 + leftArmWave * r * 0.5,
-          -r * 1.06, -r * 0.26 + leftArmWave * r * 1.1
-        );
-        ctx.bezierCurveTo(
-          -r * 1.12, -r * 0.58 + leftArmWave * r * 1.5,
-          -r * 0.64, -r * 0.44 + leftArmWave * r,
-          -r * 0.50, -r * 0.56
-        );
-        ctx.bezierCurveTo(-r * 0.48, -r * 0.74, -r * 0.42, -r * 0.76, -r * 0.34, -r * 0.72);
-        ctx.closePath();
-
-        // Soft volumetric lavender-pink jelly gradient
-        const grad = ctx.createRadialGradient(-r * 0.24, -r * 0.34, r * 0.10, 0, r * 0.10, r * 1.15);
-        grad.addColorStop(0, '#f3c6ff');
-        grad.addColorStop(0.45, '#dc94f9');
-        grad.addColorStop(0.85, '#be6be8');
-        grad.addColorStop(1, '#9d4ccf');
-        ctx.fillStyle = grad;
-        ctx.fill();
-
-        // Crisp dark-plum cartoon outline (makes Ditto pop over any rainbow hue!)
-        ctx.lineWidth = Math.max(2.5, r * 0.055);
-        ctx.strokeStyle = '#33164a';
-        ctx.lineJoin = 'round';
-        ctx.stroke();
-
-        // Marshmallow specular jelly highlight on upper-left cheek/forehead
-        ctx.beginPath();
-        ctx.ellipse(-r * 0.26, -r * 0.46, r * 0.16, r * 0.08, -0.45, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
-        ctx.fill();
-
-        // Soft bottom jelly fold shadow line
-        ctx.beginPath();
-        ctx.arc(0, r * 0.54, r * 0.46, 0.25, Math.PI - 0.25);
-        ctx.strokeStyle = 'rgba(116, 44, 166, 0.24)';
-        ctx.lineWidth = Math.max(2, r * 0.035);
-        ctx.lineCap = 'round';
-        ctx.stroke();
-
-        // ICONIC DITTO FACE (slightly shifts with the conga sway!)
-        const fx = sway * r * 0.07;
-        const fy = -r * 0.12 + beat * r * 0.03;
-
-        // Rosy party cheeks
-        ctx.fillStyle = 'rgba(255, 118, 178, 0.34)';
-        ctx.beginPath();
-        ctx.ellipse(fx - r * 0.34, fy + r * 0.10, r * 0.11, r * 0.065, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.beginPath();
-        ctx.ellipse(fx + r * 0.34, fy + r * 0.10, r * 0.11, r * 0.065, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Classic tiny black dot eyes
-        ctx.fillStyle = '#1f0d2e';
-        const eyeR = Math.max(3, r * 0.062);
-        ctx.beginPath();
-        ctx.arc(fx - r * 0.22, fy - r * 0.04, eyeR, 0, Math.PI * 2);
-        ctx.arc(fx + r * 0.22, fy - r * 0.04, eyeR, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Classic wide happy Ditto smile!
-        ctx.beginPath();
-        ctx.moveTo(fx - r * 0.28, fy + r * 0.10);
-        ctx.quadraticCurveTo(fx, fy + r * 0.30, fx + r * 0.28, fy + r * 0.10);
-        ctx.strokeStyle = '#1f0d2e';
-        ctx.lineWidth = Math.max(2.5, r * 0.052);
-        ctx.lineCap = 'round';
-        ctx.stroke();
-
-        // Optional festive New Year's party hat on hero Ditto!
-        if (isHero && CONFIG.partyHat) {
-          ctx.save();
-          ctx.translate(r * 0.16, -r * 0.80);
-          ctx.rotate(0.22 + sway * 0.08);
-          ctx.beginPath();
-          ctx.moveTo(-r * 0.24, 0);
-          ctx.lineTo(0, -r * 0.56);
-          ctx.lineTo(r * 0.24, 0);
-          ctx.closePath();
-          const hGrad = ctx.createLinearGradient(-r * 0.2, -r * 0.5, r * 0.2, 0);
-          hGrad.addColorStop(0, '#ffe066');
-          hGrad.addColorStop(0.5, '#ff6ec7');
-          hGrad.addColorStop(1, '#5ce1e6');
-          ctx.fillStyle = hGrad;
-          ctx.fill();
-          ctx.lineWidth = Math.max(2, r * 0.04);
-          ctx.strokeStyle = '#33164a';
-          ctx.stroke();
-          // Pom-pom on top of hat
-          ctx.beginPath();
-          ctx.arc(0, -r * 0.58, r * 0.095, 0, Math.PI * 2);
-          ctx.fillStyle = '#fff59d';
-          ctx.fill();
-          ctx.stroke();
-          ctx.restore();
+      DittoScene.prototype.update = function (dt) {
+        this.elapsedTime += dt;
+        if (this.elapsedTime >= CONFIG.colorChangeInterval) {
+          this.elapsedTime = 0;
+          this.backgroundColor = randomHexColor();
+          this.containerColor = randomHexColor();
+          this.entities.push(this.createEntity());
         }
 
-        ctx.restore();
-      }
+        var width = this.size.width;
+        var height = this.size.height;
+        var protagonist = this.protagonist;
 
-      let lastT = performance.now();
-      let elapsed = 0;
+        if (!protagonist) {
+          protagonist = this.createEntity();
+          protagonist.speed.x = 0;
+          protagonist.opacity = 1;
+          this.entities.push(protagonist);
+          this.protagonist = protagonist;
+        }
 
-      function render(now) {
-        const dt = Math.min(0.05, (now - lastT) / 1000);
-        lastT = now;
+        if (protagonist) {
+          var maxBox = {
+            width: Math.min(CONFIG.protagonistViewportRatio * width, CONFIG.protagonistMaxSize),
+            height: Math.min(CONFIG.protagonistViewportRatio * height, CONFIG.protagonistMaxSize)
+          };
+          var intrinsic = protagonist.intrinsicSize;
+          var ratio = Math.min(maxBox.width / intrinsic.width, maxBox.height / intrinsic.height);
+          var fitted = { width: intrinsic.width * ratio, height: intrinsic.height * ratio };
+          protagonist.size = fitted;
+          protagonist.origin.x = Math.round(0.5 * (width - fitted.width));
+          protagonist.origin.y = Math.round(0.5 * (height - fitted.height));
+        }
 
-        if (started && !CONFIG.videoSrc) {
-          elapsed += dt;
-          if (jumpBoost > 0) jumpBoost = Math.max(0, jumpBoost - dt * 2.6);
-
-          // Beat-synced phase (CONFIG.bpm)
-          const beats = elapsed * (CONFIG.bpm / 60);
-          const phase = beats * Math.PI;
-          const pulse = Math.pow(0.5 + 0.5 * Math.sin(phase * 2), 2);
-
-          // 1. Psychedelic rainbow party background (matias.ma/nsfw energy!)
-          const h1 = (elapsed * 68) % 360;
-          const h2 = (h1 + 75) % 360;
-          const h3 = (h1 + 155) % 360;
-          const bg = ctx.createLinearGradient(0, 0, W, H);
-          bg.addColorStop(0, `hsl(${h1}, 88%, ${48 + pulse * 8}%)`);
-          bg.addColorStop(0.5, `hsl(${h2}, 86%, ${45 + pulse * 8}%)`);
-          bg.addColorStop(1, `hsl(${h3}, 88%, ${46 + pulse * 8}%)`);
-          ctx.fillStyle = bg;
-          ctx.fillRect(0, 0, W, H);
-
-          // 2. Rotating disco sunbeams radiating behind Ditto
-          ctx.save();
-          ctx.translate(W * 0.5, H * 0.53);
-          ctx.rotate(elapsed * 0.55);
-          const rays = 14;
-          const maxDim = Math.hypot(W, H);
-          ctx.fillStyle = `rgba(255, 255, 255, ${0.10 + pulse * 0.08})`;
-          for (let i = 0; i < rays; i++) {
-            const a0 = (i / rays) * Math.PI * 2;
-            const a1 = a0 + (Math.PI / rays) * 0.85;
-            ctx.beginPath();
-            ctx.moveTo(0, 0);
-            ctx.arc(0, 0, maxDim, a0, a1);
-            ctx.closePath();
-            ctx.fill();
+        var toRemove = [];
+        var entities = this.entities;
+        for (var i = 0; i < entities.length; i += 1) {
+          var entity = entities[i];
+          entity.time += dt;
+          if (entity.time >= entity.animationFrameDuration) {
+            var next = entity.animationFrame + 1;
+            entity.time = 0;
+            entity.animationFrame = next < entity.sprite.frames.length ? next : 0;
           }
-          ctx.restore();
-
-          // 3. Subtle background mini dancing Ditto conga tiles!
-          const tileR = Math.max(24, Math.min(W, H) * 0.062);
-          const spacingX = tileR * 4.2;
-          const spacingY = tileR * 3.8;
-          const scrollX = (elapsed * 42) % spacingX;
-          for (let row = -1; row <= Math.ceil(H / spacingY) + 1; row++) {
-            for (let col = -1; col <= Math.ceil(W / spacingX) + 1; col++) {
-              const tx = col * spacingX + scrollX + (row % 2 ? spacingX * 0.5 : 0);
-              const ty = row * spacingY;
-              drawDitto(tx, ty, tileR, phase + (row + col) * 0.6, 0.22, false);
-            }
+          if (entity.speed.x !== 0) {
+            entity.origin.x += (entity.speed.x * dt) | 0;
           }
-
-          // 4. Falling party confetti
-          for (let i = 0; i < confetti.length; i++) {
-            const c = confetti[i];
-            c.y += c.vy * dt;
-            c.x += (c.vx + Math.sin(elapsed * 2 + i) * 28) * dt;
-            c.rot += c.vrot * dt;
-            if (c.y > H + 20) { c.y = -20; c.x = Math.random() * W; }
-            if (c.x < -20) c.x = W + 20;
-            if (c.x > W + 20) c.x = -20;
-
-            ctx.save();
-            ctx.translate(c.x, c.y);
-            ctx.rotate(c.rot);
-            ctx.fillStyle = c.col;
-            if (c.shape === 0) ctx.fillRect(-c.size * 0.5, -c.size * 0.3, c.size, c.size * 0.6);
-            else if (c.shape === 1) { ctx.beginPath(); ctx.arc(0, 0, c.size * 0.4, 0, Math.PI * 2); ctx.fill(); }
-            else {
-              ctx.beginPath();
-              ctx.moveTo(0, -c.size * 0.5);
-              ctx.lineTo(c.size * 0.45, c.size * 0.45);
-              ctx.lineTo(-c.size * 0.45, c.size * 0.45);
-              ctx.closePath();
-              ctx.fill();
-            }
-            ctx.restore();
-          }
-
-          // 5. HERO DANCING DITTO DEAD-CENTER!
-          const heroR = Math.min(W, H) * 0.26;
-          drawDitto(W * 0.5, H * 0.54, heroR, phase, 1.0, true);
-
-          // 6. Tap burst sparkles
-          for (let i = burstParticles.length - 1; i >= 0; i--) {
-            const p = burstParticles[i];
-            p.x += p.vx * dt;
-            p.y += p.vy * dt;
-            p.vy += 420 * dt;
-            p.life -= dt * 1.4;
-            if (p.life <= 0) {
-              burstParticles.splice(i, 1);
-              continue;
-            }
-            ctx.save();
-            ctx.globalAlpha = p.life;
-            ctx.fillStyle = p.col;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
+          if (entity.origin.x > width || entity.origin.x <= -entity.size.width) {
+            toRemove.push(i);
           }
         }
 
-        requestAnimationFrame(render);
-      }
-
-      // ================================================================
-      // 4. INTERACTIONS ("Trust me" -> UNLEASH THE PARTY!)
-      // ================================================================
-      function launchParty() {
-        if (started) return;
-        started = true;
-        gateEl.classList.add('hidden');
-        setTimeout(() => { gateEl.style.display = 'none'; }, 280);
-        stageEl.classList.add('active');
-        btnAudio.style.display = 'inline-flex';
-        startAudio();
-        spawnBurst(W * 0.5, H * 0.52);
-      }
-
-      btnTrust.addEventListener('click', launchParty);
-      btnAudio.addEventListener('click', (e) => {
-        e.stopPropagation();
-        toggleMute();
-      });
-      btnInfo.addEventListener('click', (e) => {
-        e.stopPropagation();
-        infoToast.classList.toggle('open');
-      });
-      window.addEventListener('pointerdown', (e) => {
-        if (infoToast.classList.contains('open') && e.target !== btnInfo && !infoToast.contains(e.target)) {
-          infoToast.classList.remove('open');
+        for (var j = toRemove.length - 1; j >= 0; j -= 1) {
+          if (entities.splice(toRemove[j], 1)[0] === this.protagonist) {
+            this.protagonist = null;
+          }
         }
-      });
+      };
 
-      window.addEventListener('keydown', (e) => {
-        if (!started && (e.key === 'Enter' || e.code === 'Space')) {
-          e.preventDefault();
-          launchParty();
-        } else if (started && (e.key === 'm' || e.key === 'M')) {
-          toggleMute();
+      // Respaldo Web Audio mientras no exista song.mp3 en la carpeta del proyecto
+      function startFallbackGroove() {
+        var AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        var ctx = new AudioCtx();
+        if (ctx.state === "suspended") ctx.resume();
+
+        var master = ctx.createGain();
+        master.gain.value = 0.28;
+        master.connect(ctx.destination);
+
+        var stepMs = (60 / 122 / 4) * 1000;
+        var step = 0;
+
+        var bassNotes = [164.81, 0, 164.81, 196.0, 220.0, 0, 196.0, 0, 164.81, 0, 220.0, 246.94, 196.0, 0, 146.83, 0];
+        var brassNotes = [659.25, 0, 0, 659.25, 0, 783.99, 659.25, 0, 587.33, 0, 659.25, 0, 783.99, 0, 880.0, 0];
+
+        function playKick(t) {
+          var osc = ctx.createOscillator();
+          var g = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(145, t);
+          osc.frequency.exponentialRampToValueAtTime(42, t + 0.12);
+          g.gain.setValueAtTime(0.9, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+          osc.connect(g);
+          g.connect(master);
+          osc.start(t);
+          osc.stop(t + 0.15);
         }
-      });
 
-      if (previewMode) {
-        started = true;
-        gateEl.style.display = 'none';
-        stageEl.classList.add('active');
-        btnAudio.style.display = 'inline-flex';
+        function playConga(t, freq) {
+          var osc = ctx.createOscillator();
+          var g = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq * 1.25, t);
+          osc.frequency.exponentialRampToValueAtTime(freq, t + 0.08);
+          g.gain.setValueAtTime(0.45, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+          osc.connect(g);
+          g.connect(master);
+          osc.start(t);
+          osc.stop(t + 0.12);
+        }
+
+        function playBass(t, freq) {
+          var osc = ctx.createOscillator();
+          var g = ctx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(freq, t);
+          var filter = ctx.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(520, t);
+          g.gain.setValueAtTime(0.32, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+          osc.connect(filter);
+          filter.connect(g);
+          g.connect(master);
+          osc.start(t);
+          osc.stop(t + 0.19);
+        }
+
+        function playBrass(t, freq) {
+          var osc = ctx.createOscillator();
+          var g = ctx.createGain();
+          osc.type = "square";
+          osc.frequency.setValueAtTime(freq, t);
+          var filter = ctx.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(1600, t);
+          g.gain.setValueAtTime(0.16, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+          osc.connect(filter);
+          filter.connect(g);
+          g.connect(master);
+          osc.start(t);
+          osc.stop(t + 0.15);
+        }
+
+        function tick() {
+          var t = ctx.currentTime + 0.02;
+          var s = step % 16;
+          if (s % 4 === 0) playKick(t);
+          if (s === 2 || s === 6 || s === 10 || s === 14) playConga(t, s === 6 || s === 14 ? 330 : 250);
+          if (bassNotes[s]) playBass(t, bassNotes[s]);
+          if (brassNotes[s]) playBrass(t, brassNotes[s]);
+          step += 1;
+        }
+
+        tick();
+        setInterval(tick, stepMs);
       }
 
-      requestAnimationFrame(render);
+      function Controller(container) {
+        this.container = container;
+        var self = this;
+        var scene = new DittoScene();
+        scene.element.style.display = "none";
+        container.appendChild(scene.element);
+
+        window.addEventListener("resize", function () {
+          self.handleResize();
+        });
+
+        this.scene = scene;
+        this.handleResize();
+
+        var preparing = document.createElement("span");
+        preparing.textContent = CONFIG.preparingText;
+
+        var audio = document.getElementById("music") || document.getElementsByTagName("audio")[0];
+        var source = audio ? audio.getElementsByTagName("source")[0] : null;
+        if (source && CONFIG.audioSrc) {
+          source.src = CONFIG.audioSrc;
+          audio.load();
+        }
+
+        var started = false;
+        var hasClicked = false;
+        var audioMissing = false;
+
+        function removePreparing() {
+          if (preparing.parentNode) {
+            preparing.parentNode.removeChild(preparing);
+          }
+        }
+
+        function revealScene() {
+          if (started) return;
+          started = true;
+          removePreparing();
+          scene.element.className += (scene.element.className ? " " : "") + "cue-in";
+          scene.element.style.display = "block";
+          document.title = CONFIG.playingTitle;
+        }
+
+        function launchFallback() {
+          if (started) return;
+          try {
+            startFallbackGroove();
+          } catch (e) {}
+          revealScene();
+        }
+
+        function handleAudioFailure() {
+          audioMissing = true;
+          if (hasClicked && !started) {
+            launchFallback();
+          }
+        }
+
+        if (source) {
+          source.addEventListener("error", handleAudioFailure);
+        }
+        if (audio) {
+          audio.addEventListener("error", handleAudioFailure);
+          audio.addEventListener("abort", handleAudioFailure);
+          audio.addEventListener("playing", revealScene);
+        }
+
+        var button = document.createElement("button");
+        button.textContent = CONFIG.buttonText;
+        button.addEventListener("click", function () {
+          hasClicked = true;
+          if (button.parentNode) {
+            button.parentNode.removeChild(button);
+          }
+          container.appendChild(preparing);
+
+          if (!audio || audioMissing || audio.networkState === 3) {
+            launchFallback();
+            return;
+          }
+
+          var playPromise = audio.play();
+          if (playPromise && playPromise.catch) {
+            playPromise.catch(function () {
+              launchFallback();
+            });
+          }
+        });
+
+        container.appendChild(button);
+      }
+
+      Controller.prototype.handleResize = function () {
+        this.scene.size = {
+          width: Math.floor(window.innerWidth),
+          height: Math.floor(window.innerHeight)
+        };
+      };
+
+      document.addEventListener("DOMContentLoaded", function () {
+        window.controller = new Controller(document.body);
+      });
     })();
   </script>
 </body>

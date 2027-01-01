@@ -1,27 +1,24 @@
-# Trust me — Dancing Ditto (`matias.ma/nsfw/` clone)
+# Trust me (`matias.me/nsfw/` — copia exacta 1 a 1)
 
-Clon editable estilo `matias.ma/nsfw/` en un solo archivo estático (`index.html`): pantalla inicial con el botón **Trust me** que desbloquea el audio en móvil y escritorio, seguida de un Dancing Ditto animado a 60 fps sobre fondo arcoíris con rayos disco, mini-Dittos en conga, confeti, gorrito de fiesta y banner flotante (`Feliz año nuevo tú 🐧👍`).
+Copia exacta 1 a 1 de `matias.me/nsfw/`, desminificada y organizada en un solo archivo estático (`index.html`) para que puedas editar cualquier detalle fácilmente:
+
+- Fondo negro `#000` con el botón morado exacto **`Trust me`** (`#ad68d9` → `#a960d7`) y título `?` → `Conga!`
+- Animación `Cue-In` 3D (`2s ease-in-out`, `scale(0.1) rotateX(45deg)` → `scale(1) rotateX(0)`)
+- `<canvas>` pixelado a escala `0.5x` (`image-rendering: pixelated` + `imageSmoothingEnabled = false`)
+- Borde exterior y contenedor interior redondeado (`32px`, radio `12px`) cambiando de color aleatorio cada `0.4s`
+- Spritesheet pixel-art original de 4 frames (`33×29`, `0.085s/frame`) con Ditto gigante centrado y Dittos semitransparentes cruzando la pantalla
 
 ## Cómo editarlo (`CONFIG` en `index.html`)
 
-Al inicio del `<script>` en `index.html` encontrarás el objeto `CONFIG` para personalizar todo rápido:
+Todo está agrupado en el objeto `CONFIG` al inicio del `<script>` en `index.html`:
 
-- `gateButtonText`: texto del botón inicial (`'Trust me'`)
-- `greetingText`: mensaje superior (`'Feliz año nuevo tú 🐧👍'`, también editable por URL con `?msg=...`)
-- `audioSrc`: ruta al audio real (`'./song.mp3'`). Si colocas un archivo `song.mp3` en la raíz del repo, se reproduce automáticamente en bucle; mientras no exista, suena una pista Conga sintetizada con Web Audio API.
-- `videoSrc`: ruta opcional a un `.mp4` (ej. `'./video.mp4'`) si prefieres usar video con audio.
-- `bpm`: velocidad del baile (`128`)
-- `partyHat`: mostrar u ocultar el gorrito de fiesta (`true` / `false`)
-
-## Controles
-
-- Clic / toque en la pantalla: Ditto salta, gira y lanza una explosión de confeti
-- Botón `🔊` / `🔇` o tecla `M`: silenciar o reactivar el audio
-- Botón `?`: información rápida
+- `buttonText` / `preparingText` / `playingTitle`: textos del botón, carga y pestaña
+- `audioSrc`: ruta del audio (`"./song.mp3"`). Coloca tu `song.mp3` en la raíz del repositorio para reproducir tu canción real en bucle; mientras no exista, reproduce un respaldo sintetizado para que el botón siempre funcione
+- `spriteSrc`, `frameWidth`, `frameHeight`, `frameCount`: spritesheet del personaje
+- `animationFrameDuration`, `colorChangeInterval`, `borderInset`, `borderRadius`, `protagonistMaxSize`, `spawnScaleMin/Max`, `spawnSpeedMin/Max`: parámetros exactos de la animación
 
 ## Deploy en Vercel
 
-Sitio 100% estático (sin paso de build, sirve `index.html` y `song.mp3` directamente):
+Sitio 100% estático (sin paso de build):
 
 - Producción: https://snowman-glyph.vercel.app
-
